@@ -14,6 +14,7 @@ import {
   type EditableEventProfile,
 } from "@/components/admin/EventProfileModal";
 import { AdminCmsPanel } from "@/components/admin/AdminCmsPanel";
+import { AdminAuditLogPanel, type AdminAuditLogRow } from "@/components/admin/AdminAuditLogPanel";
 import type { PlatformCmsSettings, PlatformMarqueeItemRow } from "@/lib/cms";
 import {
   ShieldCheck,
@@ -40,6 +41,7 @@ import {
   Sliders,
   Ticket,
   Trash2,
+  ScrollText,
 } from "lucide-react";
 
 export interface AdminEventFundRow {
@@ -176,6 +178,7 @@ interface AdminConsoleProps {
   contestants: AdminContestantRow[];
   settlements: AdminSettlementRow[];
   ticketOrders?: AdminTicketOrderRow[];
+  auditLogs?: AdminAuditLogRow[];
   cmsSettings: PlatformCmsSettings;
   marqueeItems: PlatformMarqueeItemRow[];
   totals: {
@@ -199,12 +202,15 @@ export function AdminConsoleClient({
   contestants,
   settlements,
   ticketOrders = [],
+  auditLogs = [],
   cmsSettings,
   marqueeItems,
   totals,
 }: AdminConsoleProps) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"treasury" | "tickets" | "contestants" | "approvals" | "refunds" | "cms">("treasury");
+  const [activeTab, setActiveTab] = useState<
+    "treasury" | "tickets" | "contestants" | "approvals" | "refunds" | "audit" | "cms"
+  >("treasury");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
@@ -268,6 +274,44 @@ export function AdminConsoleClient({
   const [editingEvent, setEditingEvent] = useState<EditableEventProfile | null>(null);
   const [deletingEvent, setDeletingEvent] = useState<AdminEventFundRow | null>(null);
   const [deleteReason, setDeleteReason] = useState("");
+  const [refundingOrder, setRefundingOrder] = useState<AdminUncreditedOrderRow | null>(null);
+  const [refundReason, setRefundReason] = useState("");
+
+  const handleConfirmRefund = async () => {
+    if (!refundingOrder) return;
+    const target = refundingOrder;
+    setBusyId(`refund-${target.id}`);
+    setNotice(null);
+    try {
+      const res = await fetch("/api/v1/admin/refunds", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: target.id,
+          reason: refundReason.trim() || "Post-close uncredited late payment refund (ND-01)",
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setNotice({
+          kind: "err",
+          text: data?.message || `Failed to execute Paystack refund for ${target.reference}.`,
+        });
+        return;
+      }
+      setRefundingOrder(null);
+      setRefundReason("");
+      setNotice({
+        kind: "ok",
+        text: `Executed Paystack refund for ${target.reference} (Refund Ref: ${data.providerRefundId}).`,
+      });
+      router.refresh();
+    } catch {
+      setNotice({ kind: "err", text: "Network error executing Paystack refund." });
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   const handleConfirmDeleteEvent = async () => {
     if (!deletingEvent) return;
@@ -608,6 +652,11 @@ export function AdminConsoleClient({
                   id: "refunds",
                   label: `Post-Event Uncredited Orders (${uncreditedOrders.length})`,
                   Icon: RotateCcw,
+                },
+                {
+                  id: "audit",
+                  label: `Audit Trail (${auditLogs.length})`,
+                  Icon: ScrollText,
                 },
                 {
                   id: "cms",
@@ -1526,13 +1575,25 @@ export function AdminConsoleClient({
                         <p className="text-xs font-bold text-[#0E1030]">{r.eventName}</p>
                         <p className="text-[11px] text-[#5B5F85]">{r.createdAt.replace("T", " ").slice(0, 19)} UTC</p>
                       </div>
-                      <div className="flex items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-3">
                         <span className="font-mono font-bold text-sm text-[#0E1030]">
                           {fmtGhs(r.amountMinor, r.currency)}
                         </span>
                         <span className="px-3 py-1 rounded-full bg-[#FDF3D6] text-[#C77700] text-xs font-bold">
                           paid_uncredited
                         </span>
+                        <button
+                          type="button"
+                          disabled={busyId === `refund-${r.id}`}
+                          onClick={() => {
+                            setRefundReason("Post-close uncredited late payment refund (ND-01)");
+                            setRefundingOrder(r);
+                          }}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#D13A3A] text-white text-xs font-bold hover:bg-[#B32D2D] disabled:opacity-50 cursor-pointer"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          <span>Execute Paystack Refund</span>
+                        </button>
                       </div>
                     </div>
                   ))}
@@ -1540,6 +1601,8 @@ export function AdminConsoleClient({
               )}
             </div>
           )}
+
+          {activeTab === "audit" && <AdminAuditLogPanel logs={auditLogs} />}
 
           {activeTab === "cms" && (
             <AdminCmsPanel
@@ -1656,6 +1719,68 @@ export function AdminConsoleClient({
                 )}
                 <span>
                   {busyId === `del-${deletingEvent.id}` ? "Deleting..." : "Permanently Delete Event"}
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {refundingOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-[#D9DBEA] shadow-2xl space-y-4 text-xs">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-[#FDECEC] text-[#D13A3A] flex items-center justify-center shrink-0">
+                <RotateCcw className="w-5 h-5" />
+              </div>
+              <div>
+                <span className="text-[11px] font-bold uppercase text-[#D13A3A] block">
+                  Live Paystack Refund Execution
+                </span>
+                <h3 className="font-heading font-extrabold text-lg text-[#0E1030]">
+                  Refund {fmtGhs(refundingOrder.amountMinor, refundingOrder.currency)}?
+                </h3>
+                <p className="text-[#5B5F85] mt-1">
+                  Order <code className="font-mono font-bold text-[#4B35E0]">{refundingOrder.reference}</code> for{" "}
+                  <strong>{refundingOrder.eventName}</strong> (Voter: {refundingOrder.maskedPhone}).
+                </p>
+              </div>
+            </div>
+
+            <div>
+              <label className="block font-bold uppercase text-[#5B5F85] mb-1">
+                Refund Audit Reason *
+              </label>
+              <input
+                type="text"
+                required
+                value={refundReason}
+                onChange={(e) => setRefundReason(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs text-[#0E1030]"
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                disabled={busyId === `refund-${refundingOrder.id}`}
+                onClick={() => setRefundingOrder(null)}
+                className="px-4 py-2.5 rounded-xl border border-[#D9DBEA] font-bold text-[#0E1030] hover:bg-[#F6F7FC] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={busyId === `refund-${refundingOrder.id}`}
+                onClick={() => void handleConfirmRefund()}
+                className="px-4 py-2.5 rounded-xl bg-[#D13A3A] text-white font-bold hover:bg-[#B32D2D] disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                {busyId === `refund-${refundingOrder.id}` ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <RotateCcw className="w-3.5 h-3.5" />
+                )}
+                <span>
+                  {busyId === `refund-${refundingOrder.id}` ? "Executing Refund..." : "Confirm Paystack Refund"}
                 </span>
               </button>
             </div>

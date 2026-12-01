@@ -15,6 +15,7 @@ import {
   type AdminUncreditedOrderRow,
 } from "./AdminConsoleClient";
 import { mapCmsRow, type PlatformMarqueeItemRow } from "@/lib/cms";
+import type { AdminAuditLogRow } from "@/components/admin/AdminAuditLogPanel";
 import { ShieldAlert } from "lucide-react";
 
 function maskPhone(raw: string | null | undefined): string {
@@ -74,6 +75,8 @@ export default async function SuperAdminPage() {
     { data: cmsRow },
     { data: marqueeRows },
     { data: ticketOrderRows },
+    { data: auditLogRows },
+    { data: profileRows },
   ] = await Promise.all([
     admin.from("v_event_funds").select("*"),
     admin
@@ -113,6 +116,12 @@ export default async function SuperAdminPage() {
       )
       .order("created_at", { ascending: false })
       .limit(250),
+    admin
+      .from("audit_logs")
+      .select("id, at, actor_id, actor_kind, action, resource_type, resource_id, organization_id, event_id, before, after, reason")
+      .order("at", { ascending: false })
+      .limit(250),
+    admin.from("profiles").select("id, email, display_name").limit(500),
   ]);
 
   const bannerByEventId = new Map((brandingRows ?? []).map((b) => [b.event_id as string, (b.banner_public_id as string | null) ?? ""]));
@@ -367,6 +376,35 @@ export default async function SuperAdminPage() {
     };
   });
 
+  const profileEmailById = new Map(
+    (profileRows ?? []).map((p) => [
+      String(p.id),
+      p.display_name ? `${String(p.display_name)} (${String(p.email)})` : String(p.email),
+    ])
+  );
+
+  const auditLogs: AdminAuditLogRow[] = (auditLogRows ?? []).map((l) => {
+    const actorId = l.actor_id ? String(l.actor_id) : null;
+    const evMeta = l.event_id ? eventMetaById.get(String(l.event_id)) : undefined;
+    const orgName = l.organization_id ? orgNameById.get(String(l.organization_id)) ?? null : null;
+    const snap = l.after ?? l.before ?? null;
+    const detailsSummary = snap ? JSON.stringify(snap).slice(0, 180) : "";
+
+    return {
+      id: Number(l.id),
+      at: String(l.at),
+      actorEmail: actorId ? profileEmailById.get(actorId) ?? actorId.slice(0, 8) : "System / Webhook",
+      actorKind: String(l.actor_kind ?? "user"),
+      action: String(l.action),
+      resourceType: String(l.resource_type),
+      resourceId: l.resource_id ? String(l.resource_id) : null,
+      orgName,
+      eventName: evMeta?.name ?? null,
+      reason: l.reason ? String(l.reason) : null,
+      detailsSummary,
+    };
+  });
+
   return (
     <AdminConsoleClient
       adminEmail={user.email ?? "super_admin"}
@@ -378,6 +416,7 @@ export default async function SuperAdminPage() {
       contestants={contestants}
       settlements={settlements}
       ticketOrders={ticketOrders}
+      auditLogs={auditLogs}
       cmsSettings={cmsSettings}
       marqueeItems={marqueeItems}
       totals={totals}
