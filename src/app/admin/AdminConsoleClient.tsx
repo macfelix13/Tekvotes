@@ -39,6 +39,7 @@ import {
   Download,
   Sliders,
   Ticket,
+  Trash2,
 } from "lucide-react";
 
 export interface AdminEventFundRow {
@@ -265,6 +266,43 @@ export function AdminConsoleClient({
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [editingProfile, setEditingProfile] = useState<EditableContestantProfile | null>(null);
   const [editingEvent, setEditingEvent] = useState<EditableEventProfile | null>(null);
+  const [deletingEvent, setDeletingEvent] = useState<AdminEventFundRow | null>(null);
+  const [deleteReason, setDeleteReason] = useState("");
+
+  const handleConfirmDeleteEvent = async () => {
+    if (!deletingEvent) return;
+    const target = deletingEvent;
+    setBusyId(`del-${target.id}`);
+    setNotice(null);
+    try {
+      const res = await fetch(`/api/v1/admin/events/${target.id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          reason: deleteReason.trim() || "Deleted by Super Admin",
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setNotice({
+          kind: "err",
+          text: data?.message || `Failed to delete event "${target.eventName}".`,
+        });
+        return;
+      }
+      setDeletingEvent(null);
+      setDeleteReason("");
+      setNotice({
+        kind: "ok",
+        text: `Permanently deleted event "${target.eventName}" (${target.eventCode}).`,
+      });
+      router.refresh();
+    } catch {
+      setNotice({ kind: "err", text: "Network error deleting event." });
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   const pendingApps = applications.filter((a) => a.status === "pending");
   const eventsNeedingAttention = eventFunds.filter(
@@ -831,6 +869,18 @@ export function AdminConsoleClient({
                                     <Lock className="w-3.5 h-3.5" /> Closed
                                   </span>
                                 )}
+                                <button
+                                  type="button"
+                                  disabled={isBusy || busyId === `del-${ef.id}`}
+                                  onClick={() => {
+                                    setDeleteReason("");
+                                    setDeletingEvent(ef);
+                                  }}
+                                  title={`Delete ${ef.eventName}`}
+                                  className="px-2.5 py-1 rounded-lg border border-[#D13A3A]/30 bg-white text-[#D13A3A] font-bold hover:bg-[#D13A3A]/10 disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
+                                >
+                                  <Trash2 className="w-3 h-3" /> Delete
+                                </button>
                               </div>
                             </td>
                           </tr>
@@ -1423,6 +1473,17 @@ export function AdminConsoleClient({
                                 </button>
                               </>
                             )}
+                            <button
+                              type="button"
+                              disabled={isBusy || busyId === `del-${ev.id}`}
+                              onClick={() => {
+                                setDeleteReason("");
+                                setDeletingEvent(ev);
+                              }}
+                              className="px-3 py-2 rounded-xl border border-[#D13A3A]/30 bg-white text-[#D13A3A] text-xs font-bold hover:bg-[#D13A3A]/10 disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" /> Delete
+                            </button>
                           </div>
                         </div>
                       );
@@ -1522,6 +1583,84 @@ export function AdminConsoleClient({
             router.refresh();
           }}
         />
+      )}
+      {deletingEvent && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-[#D9DBEA] shadow-2xl space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-[#FDECEC] text-[#D13A3A] flex items-center justify-center shrink-0">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <div>
+                <span className="text-[11px] font-bold uppercase text-[#D13A3A] block">
+                  Super Admin Permanent Action
+                </span>
+                <h3 className="font-heading font-extrabold text-lg text-[#0E1030]">
+                  Delete Event Permanently?
+                </h3>
+                <p className="text-xs text-[#5B5F85] mt-1">
+                  You are deleting <strong>{deletingEvent.eventName}</strong> (
+                  <code className="font-mono font-bold text-[#4B35E0]">{deletingEvent.eventCode}</code>) under{" "}
+                  <strong>{deletingEvent.orgName}</strong> (Status:{" "}
+                  <span className="font-bold">{deletingEvent.approvalStatus}</span> /{" "}
+                  <span className="font-bold">{deletingEvent.votingStatus}</span>).
+                </p>
+              </div>
+            </div>
+
+            {deletingEvent.grossCollectedMinor > 0 ? (
+              <div className="p-3 rounded-xl bg-[#FDF3D6] border border-[#C77700]/30 text-xs font-semibold text-[#C77700]">
+                Warning: This event has {fmtGhs(deletingEvent.grossCollectedMinor, deletingEvent.currency)} in recorded collections. Deleting it will permanently remove its categories, contestants, vote tallies, ticket passes, and event ledger entries.
+              </div>
+            ) : (
+              <div className="p-3 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs text-[#5B5F85]">
+                This removes the event, its categories, contestant entries, ticket tiers, and flyers from public and organiser pages immediately.
+              </div>
+            )}
+
+            <div className="text-xs">
+              <label className="block font-bold uppercase text-[#5B5F85] mb-1">
+                Audit Reason (Optional)
+              </label>
+              <input
+                type="text"
+                value={deleteReason}
+                onChange={(e) => setDeleteReason(e.target.value)}
+                placeholder="e.g. Duplicate test submission / Organiser requested removal"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs text-[#0E1030]"
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                disabled={busyId === `del-${deletingEvent.id}`}
+                onClick={() => {
+                  setDeletingEvent(null);
+                  setDeleteReason("");
+                }}
+                className="px-4 py-2.5 rounded-xl border border-[#D9DBEA] text-xs font-bold text-[#0E1030] hover:bg-[#F6F7FC] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={busyId === `del-${deletingEvent.id}`}
+                onClick={() => void handleConfirmDeleteEvent()}
+                className="px-4 py-2.5 rounded-xl bg-[#D13A3A] text-white text-xs font-bold hover:bg-[#B32D2D] disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                {busyId === `del-${deletingEvent.id}` ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Trash2 className="w-3.5 h-3.5" />
+                )}
+                <span>
+                  {busyId === `del-${deletingEvent.id}` ? "Deleting..." : "Permanently Delete Event"}
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
