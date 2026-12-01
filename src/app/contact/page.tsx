@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Navbar } from "@/components/navigation/Navbar";
 import { Reveal } from "@/components/ui/Reveal";
-import { MessageCircle, Mail, MapPin, Send, CheckCircle2, AlertCircle } from "lucide-react";
+import { ShieldCheck, Mail, MapPin, Send, CheckCircle2, AlertCircle } from "lucide-react";
 
 export default function ContactPage() {
   const [name, setName] = useState("");
@@ -46,147 +47,169 @@ export default function ContactPage() {
       setMessage("");
       setStatus({
         kind: "ok",
-        text: "Inquiry sent! Our support team will reply to your email shortly.",
+        text: "Message sent. Our team will reply to your email.",
       });
     } catch {
-      setStatus({ kind: "err", text: "Network error sending inquiry. Please email frametek93@gmail.com." });
+      setStatus({ kind: "err", text: `Network error sending message. Email ${supportEmail} directly.` });
     } finally {
       setSending(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F7FC]">
+    <div className="min-h-screen flex flex-col bg-[#F7F6F2] text-[#11131C]">
       <Navbar />
-      <main className="flex-1 py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <Reveal className="text-center space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#4B35E0]">Helpdesk &amp; Support</span>
-            <h1 className="font-heading font-extrabold text-3xl sm:text-4xl text-[#0E1030]">
+      <main className="flex-1 py-14 sm:py-16">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <Reveal className="max-w-2xl space-y-2">
+            <h1 className="font-heading font-extrabold text-3xl sm:text-4xl text-[#11131C]">
               Contact TekVotes Ghana
             </h1>
-            <p className="text-sm text-[#5B5F85]">
-              Our voter support and organizer onboarding teams are available 24/7.
+            <p className="text-sm sm:text-base text-[#575B70]">
+              Reach our operations desk for event onboarding, payout inquiries, or help verifying a vote or ticket reference.
             </p>
           </Reveal>
 
-          <Reveal delayMs={80}>
-            <div className="grid sm:grid-cols-3 gap-6">
-            <div className="bg-white p-6 rounded-2xl border border-[#D9DBEA] shadow-xs space-y-2">
-              <MessageCircle className="w-6 h-6 text-[#25D366]" />
-              <h3 className="font-heading font-bold text-base text-[#0E1030]">Voter Receipt Lookup</h3>
-              <p className="text-xs text-[#5B5F85]">Instant verification for MoMo &amp; Card vote orders.</p>
-              <a
-                href="/verify"
-                className="inline-block text-xs font-bold text-[#4B35E0] hover:underline pt-1"
-              >
-                Verify Vote Reference →
-              </a>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-[#D9DBEA] shadow-xs space-y-2">
-              <Mail className="w-6 h-6 text-[#4B35E0]" />
-              <h3 className="font-heading font-bold text-base text-[#0E1030]">Email Desk</h3>
-              <p className="text-xs text-[#5B5F85]">Official inquiries &amp; partnership applications.</p>
-              <a
-                href={`mailto:${supportEmail}`}
-                className="block font-mono text-xs font-bold text-[#0E1030] hover:text-[#4B35E0] pt-1"
-              >
-                {supportEmail}
-              </a>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-[#D9DBEA] shadow-xs space-y-2">
-              <MapPin className="w-6 h-6 text-[#F2A900]" />
-              <h3 className="font-heading font-bold text-base text-[#0E1030]">Headquarters</h3>
-              <p className="text-xs text-[#5B5F85]">{supportAddress}</p>
-            </div>
-          </div>
-          </Reveal>
-
-          <Reveal delayMs={140}>
-            <div className="bg-white rounded-3xl border border-[#D9DBEA] p-6 sm:p-8 shadow-xs space-y-5">
-            <div>
-              <h2 className="font-heading font-bold text-xl text-[#0E1030]">Send a Support Message</h2>
-              <p className="text-xs text-[#5B5F85] mt-0.5">
-                Need help with an event, payout, or vote reference? Send us a direct message below.
-              </p>
-            </div>
-
-            {status ? (
-              <div
-                className={`p-3.5 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
-                  status.kind === "ok"
-                    ? "bg-[#E6F8F0] border-[#0F9D6B]/30 text-[#0F9D6B]"
-                    : "bg-[#D13A3A]/10 border-[#D13A3A]/30 text-[#D13A3A]"
-                }`}
-              >
-                {status.kind === "ok" ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
-                <span>{status.text}</span>
-              </div>
-            ) : null}
-
-            <form onSubmit={handleSubmit} className="space-y-4 text-xs">
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block font-bold text-[#5B5F85] uppercase mb-1">Your Name *</label>
-                  <input
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Ama Serwaa"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
-                  />
+          <Reveal delayMs={60}>
+            <div className="grid lg:grid-cols-12 gap-8 items-start">
+              {/* Contact Channels Ledger */}
+              <div className="lg:col-span-4 bg-white rounded-2xl border border-[#E2E0D8] divide-y divide-[#E2E0D8]">
+                <div className="p-5 space-y-2">
+                  <div className="flex items-center gap-2 text-[#0D8A5B] font-heading font-bold text-sm">
+                    <ShieldCheck className="w-4 h-4" />
+                    <span>Receipt &amp; Pass Lookup</span>
+                  </div>
+                  <p className="text-xs text-[#575B70] leading-relaxed">
+                    Check any <span className="font-mono font-semibold text-[#11131C]">TV-...</span> vote or{" "}
+                    <span className="font-mono font-semibold text-[#11131C]">TT-...</span> ticket immediately without waiting for a reply.
+                  </p>
+                  <Link
+                    href="/verify"
+                    className="inline-block text-xs font-bold text-[#2E269E] hover:underline pt-1"
+                  >
+                    Open Receipt Verifier →
+                  </Link>
                 </div>
-                <div>
-                  <label className="block font-bold text-[#5B5F85] uppercase mb-1">Email Address *</label>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="ama@example.com"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
-                  />
+
+                <div className="p-5 space-y-2">
+                  <div className="flex items-center gap-2 text-[#2E269E] font-heading font-bold text-sm">
+                    <Mail className="w-4 h-4" />
+                    <span>Support Email</span>
+                  </div>
+                  <p className="text-xs text-[#575B70]">Organiser onboarding and settlement desk.</p>
+                  <a
+                    href={`mailto:${supportEmail}`}
+                    className="block font-mono text-xs font-bold text-[#11131C] hover:text-[#2E269E] pt-1"
+                  >
+                    {supportEmail}
+                  </a>
+                </div>
+
+                <div className="p-5 space-y-2">
+                  <div className="flex items-center gap-2 text-[#A36E0A] font-heading font-bold text-sm">
+                    <MapPin className="w-4 h-4" />
+                    <span>Accra Office</span>
+                  </div>
+                  <p className="text-xs text-[#575B70] leading-relaxed">{supportAddress}</p>
                 </div>
               </div>
 
-              <div>
-                <label className="block font-bold text-[#5B5F85] uppercase mb-1">Subject *</label>
-                <input
-                  type="text"
-                  required
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  placeholder="Event onboarding / Vote verification / Payout support"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
-                />
-              </div>
+              {/* Support Form */}
+              <div className="lg:col-span-8 bg-white rounded-2xl border border-[#E2E0D8] p-6 sm:p-8 space-y-5">
+                <div>
+                  <h2 className="font-heading font-bold text-xl text-[#11131C]">Send a message</h2>
+                  <p className="text-xs text-[#575B70] mt-1">
+                    Include your event name or reference code (<span className="font-mono">TV-...</span> / <span className="font-mono">TT-...</span>) so we can pull up the record right away.
+                  </p>
+                </div>
 
-              <div>
-                <label className="block font-bold text-[#5B5F85] uppercase mb-1">Message *</label>
-                <textarea
-                  rows={4}
-                  required
-                  minLength={10}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Include your event code or vote reference (TV-...) if applicable..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
-                />
-              </div>
+                {status ? (
+                  <div
+                    className={`p-3.5 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
+                      status.kind === "ok"
+                        ? "bg-[#E6F6EF] border-[#0D8A5B]/30 text-[#0D8A5B]"
+                        : "bg-red-50 border-red-200 text-[#C43232]"
+                    }`}
+                  >
+                    {status.kind === "ok" ? (
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    ) : (
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                    )}
+                    <span>{status.text}</span>
+                  </div>
+                ) : null}
 
-              <button
-                type="submit"
-                disabled={sending}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#4B35E0] text-white font-bold text-sm hover:bg-[#3B28B8] disabled:opacity-50 cursor-pointer"
-              >
-                <Send className="w-4 h-4" />
-                <span>{sending ? "Sending..." : "Send Message"}</span>
-              </button>
-            </form>
-          </div>
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-[#11131C] mb-1.5">
+                        Your Name *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="Ama Serwaa"
+                        className="w-full px-3.5 py-2.5 rounded-lg bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C] focus:outline-none focus:border-[#2E269E]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#11131C] mb-1.5">
+                        Email Address *
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="ama@example.com"
+                        className="w-full px-3.5 py-2.5 rounded-lg bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C] focus:outline-none focus:border-[#2E269E]"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#11131C] mb-1.5">
+                      Subject *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={subject}
+                      onChange={(e) => setSubject(e.target.value)}
+                      placeholder="Event onboarding, receipt check, or payout question"
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C] focus:outline-none focus:border-[#2E269E]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#11131C] mb-1.5">
+                      Message *
+                    </label>
+                    <textarea
+                      rows={4}
+                      required
+                      minLength={10}
+                      value={message}
+                      onChange={(e) => setMessage(e.target.value)}
+                      placeholder="Describe what you need help with and include any TV-... or TT-... reference..."
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C] focus:outline-none focus:border-[#2E269E]"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={sending}
+                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-[#2E269E] text-white font-semibold text-sm hover:bg-[#221B7A] disabled:opacity-50 cursor-pointer transition-colors"
+                  >
+                    <Send className="w-4 h-4" />
+                    <span>{sending ? "Sending..." : "Send Message"}</span>
+                  </button>
+                </form>
+              </div>
+            </div>
           </Reveal>
         </div>
       </main>

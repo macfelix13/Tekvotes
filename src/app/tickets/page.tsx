@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default async function TicketsPage() {
   const events = await listPublicTicketedEvents();
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F7FC]">
+    <div className="min-h-screen flex flex-col bg-[#F7F6F2]">
       <Navbar />
       <main className="flex-1 py-12">
         <TicketsClient events={events} />

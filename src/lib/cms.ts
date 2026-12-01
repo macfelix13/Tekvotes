@@ -42,11 +42,11 @@ export const DEFAULT_CMS_SETTINGS: PlatformCmsSettings = {
   announcementEnabled: false,
   announcementText: "",
   announcementLink: "",
-  heroTitle: "Cast Your Vote for Ghana's Next",
+  heroTitle: "Vote for Ghana's Next",
   heroHighlight: "Champions",
   heroHighlightWords: ["Champions", "Winners", "Icons", "Royalty", "Headliners"],
   heroSubtitle:
-    "Instant, transparent and fraud-free digital voting for awards, pageants, and talent competitions. Pay securely with MTN MoMo, Telecel Cash, and AT Money.",
+    "Cast verified votes and buy event passes for Ghanaian awards, pageants, and live shows. Pay with MTN MoMo, Telecel Cash, AT Money, card, or USSD.",
   heroImageUrl: "/images/hero-voter.jpg",
   heroSlideUrls: [
     "/images/hero-voter.jpg",
@@ -54,24 +54,24 @@ export const DEFAULT_CMS_SETTINGS: PlatformCmsSettings = {
     "/images/hero-awards.jpg",
     "/images/hero-tickets.jpg",
   ],
-  heroPrimaryCta: "Browse Active Competitions",
+  heroPrimaryCta: "Browse Competitions",
   heroSecondaryCta: "Host an Event",
   marqueeEnabled: true,
-  marqueeHeading: "Trusted Events, Official Sponsors & Payment Partners",
-  marqueeSubheading: "Powering verified digital competitions & instant MoMo voting across Ghana",
+  marqueeHeading: "Active Events, Sponsors & Payment Rails",
+  marqueeSubheading: "Live competitions and Ghana payment channels connected to TekVotes",
   organiserHeading:
-    "Join our platform as an organiser and create your events for voting and ticketing",
+    "Run your voting competition and box office from one audited ledger",
   organiserDescription:
-    "All you need to do is to create an account and verify your email. That's it. Your account is ready to be used with comprehensive category setups, custom vote pricing, and real-time bank settlements.",
+    "Apply for an organiser account to publish categories, set GHS vote packages, sell QR tickets, delegate roles to your team, and request settlements once voting closes.",
   aboutHeading:
-    "It's an e-voting platform where Organisers create and run their award & pageant events with ease",
+    "Built for Ghanaian awards, pageants, and live shows",
   aboutDescription:
-    "All they have to do is create an account and verify their email address, and they are ready to start using our platform.",
-  pricingCommissionLabel: "10-35% on Base Votes",
+    "Control live leaderboard visibility, combine public votes with judge scores, scan QR passes at the gate, and reconcile every cedi without spreadsheets.",
+  pricingCommissionLabel: "10–35% on Base Votes",
   supportEmail: "frametek93@gmail.com",
   supportAddress: "Accra Digital Centre, Ring Road West, Accra, Ghana.",
   footerTagline:
-    "Ghana's premier multi-tenant digital competition management and voting infrastructure.",
+    "Digital voting, event ticketing, and awards management for Ghana.",
   footerCopyright: "© 2026 TekVotes Ghana Ltd. All rights reserved.",
 };
 

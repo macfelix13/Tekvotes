@@ -163,24 +163,24 @@ export function InviteAcceptClient() {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-3xl p-8 border border-[#D9DBEA] shadow-xl max-w-md w-full text-center space-y-3">
-        <Loader2 className="w-8 h-8 animate-spin text-[#4B35E0] mx-auto" />
-        <p className="text-sm font-semibold text-[#0E1030]">Verifying invitation...</p>
+      <div className="bg-white rounded-2xl p-8 border border-[#E2E0D8] shadow-xl max-w-md w-full text-center space-y-3">
+        <Loader2 className="w-8 h-8 animate-spin text-[#2E269E] mx-auto" />
+        <p className="text-sm font-semibold text-[#11131C]">Verifying invitation...</p>
       </div>
     );
   }
 
   if (!invitation) {
     return (
-      <div className="bg-white rounded-3xl p-8 border border-[#D13A3A]/30 shadow-xl max-w-md w-full text-center space-y-4">
-        <AlertCircle className="w-10 h-10 text-[#D13A3A] mx-auto" />
-        <h1 className="font-heading font-extrabold text-xl text-[#0E1030]">
+      <div className="bg-white rounded-2xl p-8 border border-[#C43232]/30 shadow-xl max-w-md w-full text-center space-y-4">
+        <AlertCircle className="w-10 h-10 text-[#C43232] mx-auto" />
+        <h1 className="font-heading font-extrabold text-xl text-[#11131C]">
           Invitation Unavailable
         </h1>
-        <p className="text-sm text-[#5B5F85]">{errorMsg || "Invalid invitation link."}</p>
+        <p className="text-sm text-[#575B70]">{errorMsg || "Invalid invitation link."}</p>
         <Link
           href="/"
-          className="inline-block px-5 py-2.5 rounded-xl bg-[#4B35E0] text-white text-xs font-bold hover:bg-[#3B28B8]"
+          className="inline-block px-5 py-2.5 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A]"
         >
           Return Home
         </Link>
@@ -192,38 +192,38 @@ export function InviteAcceptClient() {
     viewerEmail && viewerEmail.toLowerCase() === invitation.invitedEmail.toLowerCase();
 
   return (
-    <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#D9DBEA] shadow-xl max-w-md w-full space-y-5">
+    <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#E2E0D8] shadow-xl max-w-md w-full space-y-5">
       <div className="text-center space-y-1.5">
-        <div className="w-12 h-12 rounded-2xl bg-[#E8E5FD] text-[#4B35E0] flex items-center justify-center mx-auto">
+        <div className="w-12 h-12 rounded-2xl bg-[#ECEBFF] text-[#2E269E] flex items-center justify-center mx-auto">
           <ShieldCheck className="w-6 h-6" />
         </div>
-        <span className="text-[11px] font-bold uppercase tracking-wider text-[#4B35E0] block">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-[#2E269E] block">
           TekVotes Team Delegation
         </span>
-        <h1 className="font-heading font-extrabold text-2xl text-[#0E1030]">
+        <h1 className="font-heading font-extrabold text-2xl text-[#11131C]">
           Join {invitation.organizationName}
         </h1>
       </div>
 
-      <div className="p-4 rounded-2xl bg-[#F6F7FC] border border-[#D9DBEA] space-y-2 text-xs">
+      <div className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] space-y-2 text-xs">
         <div className="flex justify-between">
-          <span className="text-[#5B5F85]">Invited Email</span>
-          <strong className="text-[#0E1030]">{invitation.invitedEmail}</strong>
+          <span className="text-[#575B70]">Invited Email</span>
+          <strong className="text-[#11131C]">{invitation.invitedEmail}</strong>
         </div>
         <div className="flex justify-between">
-          <span className="text-[#5B5F85]">Assigned Role</span>
-          <strong className="text-[#4B35E0]">{invitation.roleName}</strong>
+          <span className="text-[#575B70]">Assigned Role</span>
+          <strong className="text-[#2E269E]">{invitation.roleName}</strong>
         </div>
         {invitation.eventName ? (
           <div className="flex justify-between">
-            <span className="text-[#5B5F85]">Scoped Event</span>
-            <strong className="text-[#0E1030]">{invitation.eventName}</strong>
+            <span className="text-[#575B70]">Scoped Event</span>
+            <strong className="text-[#11131C]">{invitation.eventName}</strong>
           </div>
         ) : null}
         {invitation.contestantName ? (
           <div className="flex justify-between">
-            <span className="text-[#5B5F85]">Assigned Nominee</span>
-            <strong className="text-[#0F9D6B]">
+            <span className="text-[#575B70]">Assigned Nominee</span>
+            <strong className="text-[#0D8A5B]">
               {invitation.contestantName} ({invitation.contestantCode})
             </strong>
           </div>
@@ -231,33 +231,33 @@ export function InviteAcceptClient() {
       </div>
 
       {errorMsg ? (
-        <div className="p-3 rounded-xl bg-[#FDECEC] border border-[#D13A3A]/30 text-xs font-semibold text-[#D13A3A]">
+        <div className="p-3 rounded-xl bg-[#FDECEC] border border-[#C43232]/30 text-xs font-semibold text-[#C43232]">
           {errorMsg}
         </div>
       ) : null}
 
       {invitation.status !== "pending" ? (
-        <div className="p-4 rounded-2xl bg-[#FDF3D6] border border-[#C77700]/30 text-center space-y-3 text-xs">
-          <p className="font-bold text-[#C77700]">
+        <div className="p-4 rounded-2xl bg-[#FDF5E2] border border-[#A36E0A]/30 text-center space-y-3 text-xs">
+          <p className="font-bold text-[#A36E0A]">
             This invitation is {invitation.status.toUpperCase()}.
           </p>
           <Link
             href="/org"
-            className="inline-block px-5 py-2.5 rounded-xl bg-[#4B35E0] text-white font-bold hover:bg-[#3B28B8]"
+            className="inline-block px-5 py-2.5 rounded-xl bg-[#2E269E] text-white font-bold hover:bg-[#221B7A]"
           >
             Go to Workspace
           </Link>
         </div>
       ) : emailMatches ? (
         <div className="space-y-3">
-          <p className="text-xs text-[#5B5F85] text-center">
+          <p className="text-xs text-[#575B70] text-center">
             Signed in as <strong>{viewerEmail}</strong>.
           </p>
           <button
             type="button"
             disabled={submitting}
             onClick={() => void handleAcceptSignedIn()}
-            className="w-full py-3.5 rounded-xl bg-[#0F9D6B] text-white font-bold text-sm hover:bg-[#0C8258] disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-3.5 rounded-xl bg-[#0D8A5B] text-white font-bold text-sm hover:bg-[#0C8258] disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
           >
             {submitting ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -269,14 +269,14 @@ export function InviteAcceptClient() {
         </div>
       ) : viewerEmail ? (
         <div className="space-y-3 text-xs text-center">
-          <p className="text-[#5B5F85]">
+          <p className="text-[#575B70]">
             You are currently signed in as <strong>{viewerEmail}</strong>, but this invite was sent to{" "}
             <strong>{invitation.invitedEmail}</strong>.
           </p>
           <button
             type="button"
             onClick={() => void handleSwitchAccount()}
-            className="w-full py-3 rounded-xl border border-[#D9DBEA] bg-[#F6F7FC] text-[#0E1030] font-bold hover:border-[#4B35E0] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            className="w-full py-3 rounded-xl border border-[#E2E0D8] bg-[#F7F6F2] text-[#11131C] font-bold hover:border-[#2E269E] inline-flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
             <span>Sign Out &amp; Continue as {invitation.invitedEmail}</span>
@@ -286,7 +286,7 @@ export function InviteAcceptClient() {
         <form onSubmit={handleAuthAndAccept} className="space-y-3.5 text-xs">
           {!invitation.existingAccount ? (
             <div>
-              <label className="block font-bold uppercase text-[#5B5F85] mb-1">
+              <label className="block font-bold uppercase text-[#575B70] mb-1">
                 Your Full Name *
               </label>
               <input
@@ -295,13 +295,13 @@ export function InviteAcceptClient() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="e.g. Kofi Boateng"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
               />
             </div>
           ) : null}
 
           <div>
-            <label className="block font-bold uppercase text-[#5B5F85] mb-1">
+            <label className="block font-bold uppercase text-[#575B70] mb-1">
               {invitation.existingAccount
                 ? "Enter Your TekVotes Password *"
                 : "Create Password (8+ characters) *"}
@@ -313,14 +313,14 @@ export function InviteAcceptClient() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting || password.length < 8}
-            className="w-full py-3.5 rounded-xl bg-[#4B35E0] text-white font-bold text-sm hover:bg-[#3B28B8] disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-3.5 rounded-xl bg-[#2E269E] text-white font-bold text-sm hover:bg-[#221B7A] disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
           >
             {submitting ? (
               <Loader2 className="w-4 h-4 animate-spin" />

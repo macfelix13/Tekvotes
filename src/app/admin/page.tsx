@@ -30,25 +30,25 @@ export default async function SuperAdminPage() {
 
   if (!authorized) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#F6F7FC]">
+      <div className="min-h-screen flex flex-col bg-[#F7F6F2]">
         <Navbar />
         <main className="flex-1 flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-white rounded-3xl border border-[#D9DBEA] p-8 text-center space-y-4 shadow-sm">
-            <ShieldAlert className="w-10 h-10 text-[#D13A3A] mx-auto" />
-            <h1 className="font-heading font-extrabold text-xl text-[#0E1030]">Super Admin Access Required</h1>
-            <p className="text-sm text-[#5B5F85]">
+          <div className="max-w-md w-full bg-white rounded-2xl border border-[#E2E0D8] p-8 text-center space-y-4 shadow-sm">
+            <ShieldAlert className="w-10 h-10 text-[#C43232] mx-auto" />
+            <h1 className="font-heading font-extrabold text-xl text-[#11131C]">Super Admin Access Required</h1>
+            <p className="text-sm text-[#575B70]">
               Signed in as <strong>{user.email}</strong>, which does not hold <code className="font-mono">super_admin</code> authority.
             </p>
             <div className="flex items-center justify-center gap-3 pt-2">
               <Link
                 href="/org"
-                className="px-4 py-2.5 rounded-xl bg-[#4B35E0] text-white text-xs font-bold hover:bg-[#3B28B8]"
+                className="px-4 py-2.5 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A]"
               >
                 Go to Organiser Portal
               </Link>
               <Link
                 href="/"
-                className="px-4 py-2.5 rounded-xl border border-[#D9DBEA] text-xs font-bold text-[#0E1030] hover:bg-[#F6F7FC]"
+                className="px-4 py-2.5 rounded-xl border border-[#E2E0D8] text-xs font-bold text-[#11131C] hover:bg-[#F7F6F2]"
               >
                 Home
               </Link>

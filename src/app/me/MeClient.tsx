@@ -27,7 +27,6 @@ import {
   Calendar,
   MapPin,
   Trash2,
-  Sparkles,
 } from "lucide-react";
 
 const fmtMoney = (minor: number, currency = "GHS") =>
@@ -50,21 +49,21 @@ function StatusBadge({ status }: { status: string }) {
   const checkedIn = status === "checked_in";
   if (ok) {
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#E6F8F0] text-[#0F9D6B]">
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#E6F6EF] text-[#0D8A5B]">
         <CheckCircle2 className="w-3 h-3" /> {status.replace("_", " ")}
       </span>
     );
   }
   if (checkedIn) {
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#E8E5FD] text-[#4B35E0]">
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#ECEBFF] text-[#2E269E]">
         <CheckCircle2 className="w-3 h-3" /> Checked In
       </span>
     );
   }
   if (pending) {
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FDF3D6] text-[#C77700]">
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FDF5E2] text-[#A36E0A]">
         <Clock className="w-3 h-3" /> {status.replace("_", " ")}
       </span>
     );
@@ -159,22 +158,19 @@ export function MeClient({ signedInEmail }: { signedInEmail: string | null }) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F7FC]">
+    <div className="min-h-screen flex flex-col bg-[#F7F6F2]">
       <Navbar />
 
-      <section className="bg-[#0E1030] text-white py-12 sm:py-16">
+      <section className="bg-[#11131C] text-white py-12 sm:py-16">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="space-y-2">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#F2A900] text-xs font-bold uppercase tracking-wider">
-              <Sparkles className="w-3.5 h-3.5" /> Voter &amp; Ticket Wallet
-            </span>
-            <h1 className="font-heading font-extrabold text-3xl sm:text-4xl">
+            <h1 className="font-heading font-extrabold text-3xl sm:text-4xl text-white">
               My Votes, Tickets &amp; Favourites
             </h1>
-            <p className="text-sm text-white/75 max-w-2xl">
-              Enter the mobile number or email address you used at checkout to retrieve all your{" "}
-              <span className="font-mono text-[#F2A900]">TV-...</span> voting receipts and{" "}
-              <span className="font-mono text-[#F2A900]">TT-...</span> event passes in one place.
+            <p className="text-sm text-[#C9CBD6] max-w-2xl">
+              Enter the mobile number or email address you used at checkout to retrieve your{" "}
+              <span className="font-mono text-[#EAB338]">TV-...</span> voting receipts and{" "}
+              <span className="font-mono text-[#EAB338]">TT-...</span> event passes.
             </p>
           </div>
 
@@ -183,19 +179,19 @@ export function MeClient({ signedInEmail }: { signedInEmail: string | null }) {
             className="bg-white rounded-2xl p-2 sm:p-2.5 flex flex-col sm:flex-row gap-2 shadow-xl max-w-2xl"
           >
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-[#5B5F85] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#575B70] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Enter mobile (e.g. 0241234567) or email address..."
-                className="w-full pl-10 pr-4 py-3 rounded-xl text-sm text-[#0E1030] placeholder:text-[#5B5F85] focus:outline-none"
+                className="w-full pl-10 pr-4 py-3 rounded-xl text-sm text-[#11131C] placeholder:text-[#575B70] focus:outline-none"
               />
             </div>
             <button
               type="submit"
               disabled={loading || !query.trim()}
-              className="px-6 py-3 rounded-xl bg-[#4B35E0] text-white font-bold text-sm hover:bg-[#3B28B8] disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer shrink-0"
+              className="px-6 py-3 rounded-xl bg-[#2E269E] text-white font-bold text-sm hover:bg-[#221B7A] disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer shrink-0"
             >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
               <span>{loading ? "Searching..." : "Find My History"}</span>
@@ -219,14 +215,14 @@ export function MeClient({ signedInEmail }: { signedInEmail: string | null }) {
         )}
 
         {/* Tabs */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-[#D9DBEA] pb-3">
+        <div className="flex flex-wrap items-center gap-2 border-b border-[#E2E0D8] pb-3">
           <button
             type="button"
             onClick={() => setActiveTab("tickets")}
             className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
               activeTab === "tickets"
-                ? "bg-[#4B35E0] text-white shadow-xs"
-                : "bg-white text-[#5B5F85] border border-[#D9DBEA] hover:text-[#0E1030]"
+                ? "bg-[#2E269E] text-white shadow-xs"
+                : "bg-white text-[#575B70] border border-[#E2E0D8] hover:text-[#11131C]"
             }`}
           >
             <Ticket className="w-4 h-4" />
@@ -237,8 +233,8 @@ export function MeClient({ signedInEmail }: { signedInEmail: string | null }) {
             onClick={() => setActiveTab("votes")}
             className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
               activeTab === "votes"
-                ? "bg-[#4B35E0] text-white shadow-xs"
-                : "bg-white text-[#5B5F85] border border-[#D9DBEA] hover:text-[#0E1030]"
+                ? "bg-[#2E269E] text-white shadow-xs"
+                : "bg-white text-[#575B70] border border-[#E2E0D8] hover:text-[#11131C]"
             }`}
           >
             <Flame className="w-4 h-4" />
@@ -249,8 +245,8 @@ export function MeClient({ signedInEmail }: { signedInEmail: string | null }) {
             onClick={() => setActiveTab("favourites")}
             className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
               activeTab === "favourites"
-                ? "bg-[#4B35E0] text-white shadow-xs"
-                : "bg-white text-[#5B5F85] border border-[#D9DBEA] hover:text-[#0E1030]"
+                ? "bg-[#2E269E] text-white shadow-xs"
+                : "bg-white text-[#575B70] border border-[#E2E0D8] hover:text-[#11131C]"
             }`}
           >
             <Heart className="w-4 h-4" />
@@ -262,24 +258,24 @@ export function MeClient({ signedInEmail }: { signedInEmail: string | null }) {
         {activeTab === "tickets" && (
           <section className="space-y-4">
             {!hasSearched && !loading ? (
-              <div className="bg-white rounded-3xl p-8 border border-[#D9DBEA] text-center space-y-2">
-                <Ticket className="w-10 h-10 text-[#4B35E0] mx-auto opacity-80" />
-                <h2 className="font-heading font-bold text-lg text-[#0E1030]">
+              <div className="bg-white rounded-2xl p-8 border border-[#E2E0D8] text-center space-y-2">
+                <Ticket className="w-10 h-10 text-[#2E269E] mx-auto opacity-80" />
+                <h2 className="font-heading font-bold text-lg text-[#11131C]">
                   Look up your event passes
                 </h2>
-                <p className="text-sm text-[#5B5F85] max-w-md mx-auto">
+                <p className="text-sm text-[#575B70] max-w-md mx-auto">
                   Enter your mobile number or email above to view all{" "}
                   <span className="font-mono font-semibold">TT-...</span> ticket orders and QR passes.
                 </p>
               </div>
             ) : tickets.length === 0 ? (
-              <div className="bg-white rounded-3xl p-8 border border-[#D9DBEA] text-center space-y-3">
-                <p className="text-sm text-[#5B5F85]">
+              <div className="bg-white rounded-2xl p-8 border border-[#E2E0D8] text-center space-y-3">
+                <p className="text-sm text-[#575B70]">
                   No ticket orders found{matchedBy ? ` for that ${matchedBy}` : ""}.
                 </p>
                 <Link
                   href="/tickets"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#4B35E0] text-white text-xs font-bold hover:bg-[#3B28B8]"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A]"
                 >
                   Browse Ticketed Events
                 </Link>
@@ -288,22 +284,22 @@ export function MeClient({ signedInEmail }: { signedInEmail: string | null }) {
               tickets.map((t) => (
                 <div
                   key={t.id}
-                  className="bg-white rounded-3xl p-5 sm:p-6 border border-[#D9DBEA] shadow-xs space-y-4"
+                  className="bg-white rounded-2xl p-5 sm:p-6 border border-[#E2E0D8] shadow-xs space-y-4"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-[#4B35E0] bg-[#E8E5FD] px-2.5 py-1 rounded-lg">
+                        <span className="font-mono text-xs font-bold text-[#2E269E] bg-[#ECEBFF] px-2.5 py-1 rounded-lg">
                           {t.reference}
                         </span>
                         <StatusBadge status={t.status} />
                       </div>
-                      <h3 className="font-heading font-extrabold text-lg text-[#0E1030]">
+                      <h3 className="font-heading font-extrabold text-lg text-[#11131C]">
                         {t.eventName}
                       </h3>
-                      <div className="flex flex-wrap items-center gap-4 text-xs text-[#5B5F85]">
+                      <div className="flex flex-wrap items-center gap-4 text-xs text-[#575B70]">
                         <span>
-                          Tier: <strong className="text-[#0E1030]">{t.tierName}</strong> × {t.quantity}
+                          Tier: <strong className="text-[#11131C]">{t.tierName}</strong> × {t.quantity}
                         </span>
                         {t.venue ? (
                           <span className="inline-flex items-center gap-1">
@@ -318,15 +314,15 @@ export function MeClient({ signedInEmail }: { signedInEmail: string | null }) {
                       </div>
                     </div>
                     <div className="sm:text-right space-y-1.5">
-                      <div className="font-heading font-extrabold text-lg text-[#0E1030]">
+                      <div className="font-heading font-extrabold text-lg text-[#11131C]">
                         {fmtMoney(t.totalAmountMinor, t.currency)}
                       </div>
-                      <div className="text-[11px] text-[#5B5F85]">
+                      <div className="text-[11px] text-[#575B70]">
                         Ordered {fmtDate(t.createdAt)}
                       </div>
                       <Link
                         href={`/verify?ref=${encodeURIComponent(t.reference)}`}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4B35E0] hover:underline"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2E269E] hover:underline"
                       >
                         <span>View Pass &amp; Receipt</span>
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -335,17 +331,17 @@ export function MeClient({ signedInEmail }: { signedInEmail: string | null }) {
                   </div>
 
                   {t.passes.length > 0 && (
-                    <div className="pt-3 border-t border-[#D9DBEA]/80 grid sm:grid-cols-2 gap-2.5">
+                    <div className="pt-3 border-t border-[#E2E0D8]/80 grid sm:grid-cols-2 gap-2.5">
                       {t.passes.map((p) => (
                         <div
                           key={p.id}
-                          className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#F6F7FC] border border-[#D9DBEA]"
+                          className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8]"
                         >
                           <div className="min-w-0">
-                            <div className="font-mono text-xs font-bold text-[#0E1030] truncate">
+                            <div className="font-mono text-xs font-bold text-[#11131C] truncate">
                               {p.ticketCode}
                             </div>
-                            <div className="text-[11px] text-[#5B5F85] truncate">{p.holderName}</div>
+                            <div className="text-[11px] text-[#575B70] truncate">{p.holderName}</div>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
                             <StatusBadge status={p.status} />
@@ -354,7 +350,7 @@ export function MeClient({ signedInEmail }: { signedInEmail: string | null }) {
                               target="_blank"
                               rel="noreferrer"
                               title="Open QR Code"
-                              className="p-1.5 rounded-lg bg-white border border-[#D9DBEA] text-[#4B35E0] hover:bg-[#E8E5FD]"
+                              className="p-1.5 rounded-lg bg-white border border-[#E2E0D8] text-[#2E269E] hover:bg-[#ECEBFF]"
                             >
                               <QrCode className="w-4 h-4" />
                             </a>
@@ -373,24 +369,24 @@ export function MeClient({ signedInEmail }: { signedInEmail: string | null }) {
         {activeTab === "votes" && (
           <section className="space-y-4">
             {!hasSearched && !loading ? (
-              <div className="bg-white rounded-3xl p-8 border border-[#D9DBEA] text-center space-y-2">
-                <Flame className="w-10 h-10 text-[#4B35E0] mx-auto opacity-80" />
-                <h2 className="font-heading font-bold text-lg text-[#0E1030]">
+              <div className="bg-white rounded-2xl p-8 border border-[#E2E0D8] text-center space-y-2">
+                <Flame className="w-10 h-10 text-[#2E269E] mx-auto opacity-80" />
+                <h2 className="font-heading font-bold text-lg text-[#11131C]">
                   Look up your voting receipts
                 </h2>
-                <p className="text-sm text-[#5B5F85] max-w-md mx-auto">
+                <p className="text-sm text-[#575B70] max-w-md mx-auto">
                   Enter your mobile number or email above to view all{" "}
                   <span className="font-mono font-semibold">TV-...</span> vote orders and audit receipts.
                 </p>
               </div>
             ) : votes.length === 0 ? (
-              <div className="bg-white rounded-3xl p-8 border border-[#D9DBEA] text-center space-y-3">
-                <p className="text-sm text-[#5B5F85]">
+              <div className="bg-white rounded-2xl p-8 border border-[#E2E0D8] text-center space-y-3">
+                <p className="text-sm text-[#575B70]">
                   No voting receipts found{matchedBy ? ` for that ${matchedBy}` : ""}.
                 </p>
                 <Link
                   href="/competitions"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#4B35E0] text-white text-xs font-bold hover:bg-[#3B28B8]"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A]"
                 >
                   Explore Competitions
                 </Link>
@@ -400,34 +396,34 @@ export function MeClient({ signedInEmail }: { signedInEmail: string | null }) {
                 {votes.map((v) => (
                   <div
                     key={v.id}
-                    className="bg-white rounded-3xl p-5 sm:p-6 border border-[#D9DBEA] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    className="bg-white rounded-2xl p-5 sm:p-6 border border-[#E2E0D8] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-[#4B35E0] bg-[#E8E5FD] px-2.5 py-1 rounded-lg">
+                        <span className="font-mono text-xs font-bold text-[#2E269E] bg-[#ECEBFF] px-2.5 py-1 rounded-lg">
                           {v.reference}
                         </span>
                         <StatusBadge status={v.status} />
                       </div>
-                      <h3 className="font-heading font-extrabold text-lg text-[#0E1030]">
+                      <h3 className="font-heading font-extrabold text-lg text-[#11131C]">
                         {v.contestantName}{" "}
-                        <span className="font-mono text-xs font-bold text-[#5B5F85]">
+                        <span className="font-mono text-xs font-bold text-[#575B70]">
                           ({v.contestantCode})
                         </span>
                       </h3>
-                      <p className="text-xs text-[#5B5F85]">
-                        {v.eventName} · <strong className="text-[#0E1030]">{v.categoryName}</strong>
+                      <p className="text-xs text-[#575B70]">
+                        {v.eventName} · <strong className="text-[#11131C]">{v.categoryName}</strong>
                       </p>
                     </div>
                     <div className="sm:text-right space-y-1.5">
-                      <div className="font-heading font-extrabold text-lg text-[#0E1030]">
+                      <div className="font-heading font-extrabold text-lg text-[#11131C]">
                         {v.votes.toLocaleString()} {v.votes === 1 ? "vote" : "votes"} ·{" "}
                         {fmtMoney(v.totalAmountMinor, v.currency)}
                       </div>
-                      <div className="text-[11px] text-[#5B5F85]">{fmtDate(v.createdAt)}</div>
+                      <div className="text-[11px] text-[#575B70]">{fmtDate(v.createdAt)}</div>
                       <Link
                         href={`/verify?ref=${encodeURIComponent(v.reference)}`}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4B35E0] hover:underline"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2E269E] hover:underline"
                       >
                         <span>Verify Audit Receipt</span>
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -444,17 +440,17 @@ export function MeClient({ signedInEmail }: { signedInEmail: string | null }) {
         {activeTab === "favourites" && (
           <section className="space-y-4">
             {favourites.length === 0 ? (
-              <div className="bg-white rounded-3xl p-8 border border-[#D9DBEA] text-center space-y-3">
+              <div className="bg-white rounded-2xl p-8 border border-[#E2E0D8] text-center space-y-3">
                 <Heart className="w-10 h-10 text-rose-400 mx-auto" />
-                <h2 className="font-heading font-bold text-lg text-[#0E1030]">
+                <h2 className="font-heading font-bold text-lg text-[#11131C]">
                   No saved favourites yet
                 </h2>
-                <p className="text-sm text-[#5B5F85] max-w-md mx-auto">
+                <p className="text-sm text-[#575B70] max-w-md mx-auto">
                   Tap the heart icon on any contestant card in a competition to bookmark them here for quick voting.
                 </p>
                 <Link
                   href="/competitions"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#4B35E0] text-white text-xs font-bold hover:bg-[#3B28B8]"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A]"
                 >
                   Browse Competitions
                 </Link>
@@ -464,10 +460,10 @@ export function MeClient({ signedInEmail }: { signedInEmail: string | null }) {
                 {favourites.map((fav) => (
                   <div
                     key={fav.categoryEntryId}
-                    className="bg-white rounded-3xl p-4 border border-[#D9DBEA] shadow-xs flex flex-col justify-between gap-4"
+                    className="bg-white rounded-2xl p-4 border border-[#E2E0D8] shadow-xs flex flex-col justify-between gap-4"
                   >
                     <div className="flex items-center gap-3.5">
-                      <div className="w-14 h-14 rounded-2xl bg-[#0E1030] overflow-hidden flex items-center justify-center shrink-0">
+                      <div className="w-14 h-14 rounded-2xl bg-[#11131C] overflow-hidden flex items-center justify-center shrink-0">
                         {fav.photoUrl ? (
                           <img
                             src={fav.photoUrl}
@@ -481,31 +477,31 @@ export function MeClient({ signedInEmail }: { signedInEmail: string | null }) {
                         )}
                       </div>
                       <div className="min-w-0">
-                        <span className="font-mono text-[11px] font-bold text-[#4B35E0]">
+                        <span className="font-mono text-[11px] font-bold text-[#2E269E]">
                           {fav.code}
                         </span>
-                        <h3 className="font-heading font-bold text-sm text-[#0E1030] truncate">
+                        <h3 className="font-heading font-bold text-sm text-[#11131C] truncate">
                           {fav.name}
                         </h3>
-                        <p className="text-[11px] text-[#5B5F85] truncate">
+                        <p className="text-[11px] text-[#575B70] truncate">
                           {fav.eventName} · {fav.categoryName}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 pt-2 border-t border-[#D9DBEA]/80">
+                    <div className="flex items-center gap-2 pt-2 border-t border-[#E2E0D8]/80">
                       <Link
                         href={`/competitions/${fav.eventSlug}?code=${encodeURIComponent(fav.code)}`}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#4B35E0] text-white text-xs font-bold hover:bg-[#3B28B8]"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A]"
                       >
-                        <Flame className="w-3.5 h-3.5 fill-[#F2A900] text-[#F2A900]" />
+                        <Flame className="w-3.5 h-3.5 fill-[#EAB338] text-[#EAB338]" />
                         <span>Vote</span>
                       </Link>
                       <button
                         type="button"
                         onClick={() => setFavourites(removeFavouriteContestant(fav.categoryEntryId))}
                         aria-label={`Remove ${fav.name} from favourites`}
-                        className="p-2 rounded-xl border border-[#D9DBEA] text-[#5B5F85] hover:text-red-600 hover:border-red-200 cursor-pointer"
+                        className="p-2 rounded-xl border border-[#E2E0D8] text-[#575B70] hover:text-red-600 hover:border-red-200 cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

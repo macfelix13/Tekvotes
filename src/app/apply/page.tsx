@@ -71,38 +71,39 @@ export default function ApplyPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F7FC]">
+    <div className="min-h-screen flex flex-col bg-[#F7F6F2]">
       <Navbar />
 
       <main className="flex-1 py-12 md:py-20">
         <div className="max-w-2xl mx-auto px-4 sm:px-6">
-          <div className="text-center mb-8">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#4B35E0]">Organizer Application</span>
-            <h1 className="text-3xl font-extrabold text-[#0E1030] mt-1">Host Competitions on TekVotes</h1>
-            <p className="text-sm text-[#5B5F85] mt-2">
-              All platform features and event creation are 100% free. TekVotes charges a transparent commission on successful voting transactions only.
+          <div className="mb-8 space-y-2">
+            <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#11131C]">
+              Apply to host events on TekVotes
+            </h1>
+            <p className="text-sm text-[#575B70] leading-relaxed">
+              Account setup and event creation are free. TekVotes deducts a percentage commission only from paid votes and tickets collected.
             </p>
           </div>
 
-          <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-[#D9DBEA]">
+          <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-[#E2E0D8]">
             {status === "success" ? (
               <div className="text-center py-8 space-y-4">
-                <div className="w-14 h-14 rounded-full bg-[#0F9D6B]/10 text-[#0F9D6B] flex items-center justify-center mx-auto">
+                <div className="w-14 h-14 rounded-full bg-[#0D8A5B]/10 text-[#0D8A5B] flex items-center justify-center mx-auto">
                   <CheckCircle className="w-8 h-8" />
                 </div>
-                <h3 className="font-heading font-bold text-xl text-[#0E1030]">Application Submitted!</h3>
-                <p className="text-sm text-[#5B5F85] max-w-md mx-auto">
+                <h3 className="font-heading font-bold text-xl text-[#11131C]">Application Submitted!</h3>
+                <p className="text-sm text-[#575B70] max-w-md mx-auto">
                   {accountCreated ? (
                     <>
                       Your organizer account has been created for{" "}
-                      <strong className="text-[#0E1030]">{formData.applicantEmail}</strong>. Sign in at{" "}
-                      <code className="font-mono text-[#4B35E0]">/auth/login</code> using your email and the password
+                      <strong className="text-[#11131C]">{formData.applicantEmail}</strong>. Sign in at{" "}
+                      <code className="font-mono text-[#2E269E]">/auth/login</code> using your email and the password
                       you just set. Your Organiser Portal unlocks as soon as Super Admin approves your application.
                     </>
                   ) : (
                     <>
                       Your application has been saved for Super Admin review. Sign in at{" "}
-                      <code className="font-mono text-[#4B35E0]">/auth/login</code> using your existing password (or
+                      <code className="font-mono text-[#2E269E]">/auth/login</code> using your existing password (or
                       Email Magic Link) to check your approval status.
                     </>
                   )}
@@ -110,13 +111,13 @@ export default function ApplyPage() {
                 <div className="pt-3 flex flex-wrap items-center justify-center gap-3">
                   <Link
                     href="/auth/login?redirectTo=/org"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#4B35E0] text-white text-xs font-bold hover:bg-[#3B28B8] transition-colors"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A] transition-colors"
                   >
                     Sign In to Workspace →
                   </Link>
                   <Link
                     href="/competitions"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#D9DBEA] text-[#0E1030] text-xs font-bold hover:bg-[#F6F7FC] transition-colors"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#E2E0D8] text-[#11131C] text-xs font-bold hover:bg-[#F7F6F2] transition-colors"
                   >
                     Browse Competitions
                   </Link>
@@ -125,19 +126,19 @@ export default function ApplyPage() {
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
                 {status === "error" && (
-                  <div className="p-4 rounded-xl bg-[#D13A3A]/10 border border-[#D13A3A]/20 flex items-start gap-3 text-sm text-[#D13A3A]">
+                  <div className="p-4 rounded-xl bg-[#C43232]/10 border border-[#C43232]/20 flex items-start gap-3 text-sm text-[#C43232]">
                     <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
                     <span>{errorMessage}</span>
                   </div>
                 )}
 
                 <div className="space-y-4">
-                  <h3 className="text-xs font-bold uppercase text-[#5B5F85] tracking-wider border-b border-[#D9DBEA] pb-2">
+                  <h3 className="text-xs font-bold uppercase text-[#575B70] tracking-wider border-b border-[#E2E0D8] pb-2">
                     Organization Information
                   </h3>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#0E1030] mb-1.5">
+                    <label className="block text-xs font-semibold text-[#11131C] mb-1.5">
                       Organization Name *
                     </label>
                     <input
@@ -146,19 +147,19 @@ export default function ApplyPage() {
                       placeholder="e.g. Miss Campus Media Ltd"
                       value={formData.orgName}
                       onChange={(e) => setFormData({ ...formData, orgName: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DBEA] text-sm focus:outline-none focus:ring-2 focus:ring-[#4B35E0] focus:border-transparent bg-[#F6F7FC]/50"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#2E269E] focus:border-transparent bg-[#F7F6F2]/50"
                     />
                   </div>
 
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#0E1030] mb-1.5">
+                      <label className="block text-xs font-semibold text-[#11131C] mb-1.5">
                         Competition Type *
                       </label>
                       <select
                         value={formData.orgType}
                         onChange={(e) => setFormData({ ...formData, orgType: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DBEA] text-sm focus:outline-none focus:ring-2 focus:ring-[#4B35E0] bg-[#F6F7FC]/50"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#2E269E] bg-[#F7F6F2]/50"
                       >
                         <option value="beauty_pageant">Beauty Pageant</option>
                         <option value="award_show">Award Show</option>
@@ -169,7 +170,7 @@ export default function ApplyPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#0E1030] mb-1.5">
+                      <label className="block text-xs font-semibold text-[#11131C] mb-1.5">
                         Website / Social Page
                       </label>
                       <input
@@ -177,13 +178,13 @@ export default function ApplyPage() {
                         placeholder="https://instagram.com/pageant"
                         value={formData.website}
                         onChange={(e) => setFormData({ ...formData, website: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DBEA] text-sm focus:outline-none focus:ring-2 focus:ring-[#4B35E0] bg-[#F6F7FC]/50"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#2E269E] bg-[#F7F6F2]/50"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#0E1030] mb-1.5">
+                    <label className="block text-xs font-semibold text-[#11131C] mb-1.5">
                       Description / Past Events
                     </label>
                     <textarea
@@ -191,19 +192,19 @@ export default function ApplyPage() {
                       placeholder="Briefly tell us about your competition history or goals..."
                       value={formData.description}
                       onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DBEA] text-sm focus:outline-none focus:ring-2 focus:ring-[#4B35E0] bg-[#F6F7FC]/50"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#2E269E] bg-[#F7F6F2]/50"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-4 pt-2">
-                  <h3 className="text-xs font-bold uppercase text-[#5B5F85] tracking-wider border-b border-[#D9DBEA] pb-2">
+                  <h3 className="text-xs font-bold uppercase text-[#575B70] tracking-wider border-b border-[#E2E0D8] pb-2">
                     Primary Contact / Owner
                   </h3>
 
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#0E1030] mb-1.5">
+                      <label className="block text-xs font-semibold text-[#11131C] mb-1.5">
                         Your Full Name *
                       </label>
                       <input
@@ -212,12 +213,12 @@ export default function ApplyPage() {
                         placeholder="Kofi Mensah"
                         value={formData.applicantName}
                         onChange={(e) => setFormData({ ...formData, applicantName: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DBEA] text-sm focus:outline-none focus:ring-2 focus:ring-[#4B35E0] bg-[#F6F7FC]/50"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#2E269E] bg-[#F7F6F2]/50"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#0E1030] mb-1.5">
+                      <label className="block text-xs font-semibold text-[#11131C] mb-1.5">
                         Phone Number (WhatsApp) *
                       </label>
                       <input
@@ -226,13 +227,13 @@ export default function ApplyPage() {
                         placeholder="+233 24 123 4567"
                         value={formData.applicantPhone}
                         onChange={(e) => setFormData({ ...formData, applicantPhone: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DBEA] text-sm focus:outline-none focus:ring-2 focus:ring-[#4B35E0] bg-[#F6F7FC]/50"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#2E269E] bg-[#F7F6F2]/50"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#0E1030] mb-1.5">
+                    <label className="block text-xs font-semibold text-[#11131C] mb-1.5">
                       Email Address *
                     </label>
                     <input
@@ -241,13 +242,13 @@ export default function ApplyPage() {
                       placeholder="kofi@organization.com"
                       value={formData.applicantEmail}
                       onChange={(e) => setFormData({ ...formData, applicantEmail: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DBEA] text-sm focus:outline-none focus:ring-2 focus:ring-[#4B35E0] bg-[#F6F7FC]/50"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#2E269E] bg-[#F7F6F2]/50"
                     />
                   </div>
 
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#0E1030] mb-1.5">
+                      <label className="block text-xs font-semibold text-[#11131C] mb-1.5">
                         Account Password *
                       </label>
                       <input
@@ -257,12 +258,12 @@ export default function ApplyPage() {
                         placeholder="At least 8 characters"
                         value={formData.password}
                         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DBEA] text-sm focus:outline-none focus:ring-2 focus:ring-[#4B35E0] bg-[#F6F7FC]/50"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#2E269E] bg-[#F7F6F2]/50"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#0E1030] mb-1.5">
+                      <label className="block text-xs font-semibold text-[#11131C] mb-1.5">
                         Confirm Password *
                       </label>
                       <input
@@ -272,7 +273,7 @@ export default function ApplyPage() {
                         placeholder="Repeat password"
                         value={formData.confirmPassword}
                         onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DBEA] text-sm focus:outline-none focus:ring-2 focus:ring-[#4B35E0] bg-[#F6F7FC]/50"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#2E269E] bg-[#F7F6F2]/50"
                       />
                     </div>
                   </div>
@@ -281,7 +282,7 @@ export default function ApplyPage() {
                 <button
                   type="submit"
                   disabled={status === "submitting"}
-                  className="w-full py-3 rounded-xl bg-[#4B35E0] text-white font-semibold text-sm hover:bg-[#3B28B8] disabled:opacity-50 transition-all flex items-center justify-center gap-2 mt-6 cursor-pointer"
+                  className="w-full py-3 rounded-xl bg-[#2E269E] text-white font-semibold text-sm hover:bg-[#221B7A] disabled:opacity-50 transition-all flex items-center justify-center gap-2 mt-6 cursor-pointer"
                 >
                   {status === "submitting" ? "Submitting Application..." : "Submit Application for Review"}
                   <ArrowRight className="w-4 h-4" />

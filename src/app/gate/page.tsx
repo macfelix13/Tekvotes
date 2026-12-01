@@ -11,7 +11,7 @@ export default function GatePage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#0E1030] text-white flex items-center justify-center text-sm font-bold">
+        <div className="min-h-screen bg-[#11131C] text-white flex items-center justify-center text-sm font-bold">
           Loading Gate Scanner...
         </div>
       }

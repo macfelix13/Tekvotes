@@ -34,15 +34,15 @@ function classifyAction(action: string): Exclude<AuditFilter, "all"> | "other" {
 function badgeClass(action: string): string {
   const lower = action.toLowerCase();
   if (lower.includes("delete") || lower.includes("reject") || lower.includes("revoke")) {
-    return "bg-[#FDECEC] text-[#D13A3A]";
+    return "bg-[#FDECEC] text-[#C43232]";
   }
   if (lower.includes("refund") || lower.includes("pause")) {
-    return "bg-[#FDF3D6] text-[#C77700]";
+    return "bg-[#FDF5E2] text-[#A36E0A]";
   }
   if (lower.includes("approve") || lower.includes("release") || lower.includes("accept")) {
-    return "bg-[#E6F8F0] text-[#0F9D6B]";
+    return "bg-[#E6F6EF] text-[#0D8A5B]";
   }
-  return "bg-[#E8E5FD] text-[#4B35E0]";
+  return "bg-[#ECEBFF] text-[#2E269E]";
 }
 
 export function AdminAuditLogPanel({ logs }: { logs: AdminAuditLogRow[] }) {
@@ -66,16 +66,16 @@ export function AdminAuditLogPanel({ logs }: { logs: AdminAuditLogRow[] }) {
   });
 
   return (
-    <div className="bg-white rounded-2xl border border-[#D9DBEA] p-6 space-y-5 shadow-xs">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#D9DBEA] pb-4">
+    <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-5 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E0D8] pb-4">
         <div>
-          <span className="text-xs font-bold uppercase text-[#4B35E0] inline-flex items-center gap-1.5">
+          <span className="text-xs font-bold uppercase text-[#2E269E] inline-flex items-center gap-1.5">
             <ScrollText className="w-3.5 h-3.5" /> Immutable Governance Ledger (public.audit_logs)
           </span>
-          <h2 className="font-heading font-bold text-lg text-[#0E1030] mt-0.5">
+          <h2 className="font-heading font-bold text-lg text-[#11131C] mt-0.5">
             Platform Audit Trail ({filtered.length} of {logs.length} records)
           </h2>
-          <p className="text-xs text-[#5B5F85]">
+          <p className="text-xs text-[#575B70]">
             Tamper-proof log of approvals, pauses, settlements, refunds, role grants/revocations, and event deletions.
           </p>
         </div>
@@ -100,7 +100,7 @@ export function AdminAuditLogPanel({ logs }: { logs: AdminAuditLogRow[] }) {
               ])
             )
           }
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#D9DBEA] bg-white text-xs font-bold text-[#0E1030] hover:border-[#4B35E0] disabled:opacity-50 shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E2E0D8] bg-white text-xs font-bold text-[#11131C] hover:border-[#2E269E] disabled:opacity-50 shrink-0 cursor-pointer"
         >
           <Download className="w-3.5 h-3.5" /> Export Audit CSV
         </button>
@@ -113,9 +113,9 @@ export function AdminAuditLogPanel({ logs }: { logs: AdminAuditLogRow[] }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter by action, email, event, reason, or ID..."
-            className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs text-[#0E1030]"
+            className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-xs text-[#11131C]"
           />
-          <Search className="w-4 h-4 text-[#5B5F85] absolute left-3 top-2.5 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#575B70] absolute left-3 top-2.5 pointer-events-none" />
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 text-xs">
@@ -134,8 +134,8 @@ export function AdminAuditLogPanel({ logs }: { logs: AdminAuditLogRow[] }) {
               onClick={() => setCategory(f.id)}
               className={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
                 category === f.id
-                  ? "bg-[#0E1030] text-white"
-                  : "bg-[#F6F7FC] text-[#5B5F85] hover:text-[#0E1030]"
+                  ? "bg-[#11131C] text-white"
+                  : "bg-[#F7F6F2] text-[#575B70] hover:text-[#11131C]"
               }`}
             >
               {f.label}
@@ -147,7 +147,7 @@ export function AdminAuditLogPanel({ logs }: { logs: AdminAuditLogRow[] }) {
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="border-b border-[#D9DBEA] text-[#5B5F85] uppercase">
+            <tr className="border-b border-[#E2E0D8] text-[#575B70] uppercase">
               <th className="py-3 px-3">Timestamp (UTC)</th>
               <th className="py-3 px-3">Actor</th>
               <th className="py-3 px-3">Action</th>
@@ -155,15 +155,15 @@ export function AdminAuditLogPanel({ logs }: { logs: AdminAuditLogRow[] }) {
               <th className="py-3 px-3">Reason &amp; Details</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#D9DBEA]">
+          <tbody className="divide-y divide-[#E2E0D8]">
             {filtered.map((row) => (
-              <tr key={row.id} className="hover:bg-[#F6F7FC] align-top">
-                <td className="py-3 px-3 font-mono text-[11px] text-[#5B5F85] whitespace-nowrap">
+              <tr key={row.id} className="hover:bg-[#F7F6F2] align-top">
+                <td className="py-3 px-3 font-mono text-[11px] text-[#575B70] whitespace-nowrap">
                   {row.at.replace("T", " ").slice(0, 19)}
                 </td>
                 <td className="py-3 px-3">
-                  <div className="font-semibold text-[#0E1030]">{row.actorEmail}</div>
-                  <div className="text-[10px] uppercase text-[#5B5F85]">{row.actorKind}</div>
+                  <div className="font-semibold text-[#11131C]">{row.actorEmail}</div>
+                  <div className="text-[10px] uppercase text-[#575B70]">{row.actorKind}</div>
                 </td>
                 <td className="py-3 px-3 whitespace-nowrap">
                   <span className={`px-2.5 py-1 rounded-full font-mono text-[10px] font-bold ${badgeClass(row.action)}`}>
@@ -171,20 +171,20 @@ export function AdminAuditLogPanel({ logs }: { logs: AdminAuditLogRow[] }) {
                   </span>
                 </td>
                 <td className="py-3 px-3">
-                  <div className="font-semibold text-[#0E1030]">
+                  <div className="font-semibold text-[#11131C]">
                     {row.eventName || row.orgName || row.resourceType}
                   </div>
-                  <div className="text-[11px] text-[#5B5F85]">
+                  <div className="text-[11px] text-[#575B70]">
                     {row.resourceType}
                     {row.resourceId ? ` · ${row.resourceId.slice(0, 8)}…` : ""}
                   </div>
                 </td>
                 <td className="py-3 px-3 max-w-sm">
                   {row.reason ? (
-                    <div className="font-semibold text-[#0E1030]">{row.reason}</div>
+                    <div className="font-semibold text-[#11131C]">{row.reason}</div>
                   ) : null}
                   {row.detailsSummary ? (
-                    <div className="font-mono text-[10px] text-[#5B5F85] break-all mt-0.5">
+                    <div className="font-mono text-[10px] text-[#575B70] break-all mt-0.5">
                       {row.detailsSummary}
                     </div>
                   ) : null}
@@ -193,7 +193,7 @@ export function AdminAuditLogPanel({ logs }: { logs: AdminAuditLogRow[] }) {
             ))}
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={5} className="py-8 text-center text-[#5B5F85]">
+                <td colSpan={5} className="py-8 text-center text-[#575B70]">
                   No audit entries match your current filter.
                 </td>
               </tr>

@@ -47,15 +47,15 @@ export function CompetitionsClient({ events }: { events: PublicEventSummary[] })
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="mb-8">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0E1030]">Discover Competitions</h1>
-        <p className="text-sm sm:text-base text-[#5B5F85] mt-1.5">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-[#11131C]">Discover Competitions</h1>
+        <p className="text-sm sm:text-base text-[#575B70] mt-1.5">
           Browse ongoing pageants, awards ceremonies, and talent shows across Ghana.
         </p>
       </div>
 
-      <div className="bg-white rounded-2xl p-4 border border-[#D9DBEA] shadow-xs mb-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl p-4 border border-[#E2E0D8] shadow-xs mb-8 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto pb-2 sm:pb-0">
-          <span className="text-xs font-bold uppercase text-[#5B5F85] flex items-center gap-1 mr-2">
+          <span className="text-xs font-bold uppercase text-[#575B70] flex items-center gap-1 mr-2">
             <Filter className="w-3.5 h-3.5" /> Category:
           </span>
           {(
@@ -72,8 +72,8 @@ export function CompetitionsClient({ events }: { events: PublicEventSummary[] })
               onClick={() => setActiveCategory(cat.id)}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeCategory === cat.id
-                  ? "bg-[#4B35E0] text-white shadow-xs"
-                  : "bg-[#F6F7FC] text-[#5B5F85] hover:text-[#0E1030]"
+                  ? "bg-[#2E269E] text-white shadow-xs"
+                  : "bg-[#F7F6F2] text-[#575B70] hover:text-[#11131C]"
               }`}
             >
               {cat.label}
@@ -88,14 +88,14 @@ export function CompetitionsClient({ events }: { events: PublicEventSummary[] })
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search events or organizers..."
             aria-label="Search events or organizers"
-            className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs text-[#0E1030] focus:outline-none focus:ring-2 focus:ring-[#4B35E0]"
+            className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-xs text-[#11131C] focus:outline-none focus:ring-2 focus:ring-[#2E269E]"
           />
-          <Search className="w-4 h-4 text-[#5B5F85] absolute left-3 top-2.5 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#575B70] absolute left-3 top-2.5 pointer-events-none" />
         </div>
       </div>
 
       {filteredEvents.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[#D9DBEA] p-12 text-center text-sm text-[#5B5F85]">
+        <div className="bg-white rounded-2xl border border-[#E2E0D8] p-12 text-center text-sm text-[#575B70]">
           {events.length === 0 ? "No competitions are published yet." : "No competitions match your search."}
         </div>
       ) : (
@@ -104,8 +104,8 @@ export function CompetitionsClient({ events }: { events: PublicEventSummary[] })
             const bucket = bucketFor(event.eventType);
             return (
               <Reveal key={event.id} delayMs={Math.min(idx, 5) * 60}>
-                <div className="bg-white rounded-3xl overflow-hidden border border-[#D9DBEA] shadow-xs hover:shadow-xl transition-all flex flex-col group h-full">
-                <div className="relative aspect-[4/5] w-full bg-[#0E1030] overflow-hidden flex items-end p-5">
+                <div className="bg-white rounded-2xl overflow-hidden border border-[#E2E0D8] shadow-xs hover:shadow-xl transition-all flex flex-col group h-full">
+                <div className="relative aspect-[4/5] w-full bg-[#11131C] overflow-hidden flex items-end p-5">
                   {event.bannerUrl ? (
                     <>
                       <img
@@ -113,18 +113,18 @@ export function CompetitionsClient({ events }: { events: PublicEventSummary[] })
                         alt={event.name}
                         className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0E1030] via-[#0E1030]/45 to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#11131C] via-[#11131C]/45 to-transparent" />
                     </>
                   ) : null}
                   <span className="relative z-10 font-heading font-extrabold text-white text-2xl leading-tight line-clamp-2 drop-shadow-md">
                     {event.name}
                   </span>
-                  <span className="relative z-10 absolute top-3.5 left-3.5 text-xs font-bold text-white px-3 py-1 rounded-full bg-[#4B35E0] shadow-xs">
+                  <span className="relative z-10 absolute top-3.5 left-3.5 text-xs font-bold text-white px-3 py-1 rounded-full bg-[#2E269E] shadow-xs">
                     {bucket}
                   </span>
                   <span
                     className={`relative z-10 absolute top-3.5 right-3.5 text-xs font-bold px-3 py-1 rounded-full ${
-                      event.votingOpen ? "bg-[#E6F8F0] text-[#0F9D6B]" : "bg-[#FDF3D6] text-[#C77700]"
+                      event.votingOpen ? "bg-[#E6F6EF] text-[#0D8A5B]" : "bg-[#FDF5E2] text-[#A36E0A]"
                     }`}
                   >
                     {event.votingOpen ? "Voting Open" : event.votingStatus === "closed" ? "Closed" : "Coming Soon"}
@@ -133,14 +133,14 @@ export function CompetitionsClient({ events }: { events: PublicEventSummary[] })
 
                 <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                   <div>
-                    <h3 className="font-heading font-bold text-lg text-[#0E1030] line-clamp-2 leading-snug group-hover:text-[#4B35E0] transition-colors">
+                    <h3 className="font-heading font-bold text-lg text-[#11131C] line-clamp-2 leading-snug group-hover:text-[#2E269E] transition-colors">
                       {event.name}
                     </h3>
-                    <div className="mt-2 flex items-center justify-between text-xs text-[#5B5F85]">
+                    <div className="mt-2 flex items-center justify-between text-xs text-[#575B70]">
                       {event.organizerSlug ? (
                         <Link
                           href={`/organisers/${event.organizerSlug}`}
-                          className="flex items-center gap-1.5 hover:text-[#4B35E0] transition-colors"
+                          className="flex items-center gap-1.5 hover:text-[#2E269E] transition-colors"
                         >
                           <Building2 className="w-3.5 h-3.5" />
                           {event.organizerName}
@@ -153,22 +153,22 @@ export function CompetitionsClient({ events }: { events: PublicEventSummary[] })
                       )}
                       <span>{event.contestantsCount} contestants</span>
                     </div>
-                    <div className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-[#4B35E0]">
+                    <div className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-[#2E269E]">
                       <Calendar className="w-3.5 h-3.5" />
                       <span>{formatCardSchedule(event)}</span>
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-[#D9DBEA] flex items-center justify-between">
+                  <div className="pt-3 border-t border-[#E2E0D8] flex items-center justify-between">
                     <div>
-                      <span className="text-[11px] text-[#5B5F85] block">Price per vote</span>
-                      <span className="font-heading font-bold text-sm text-[#0E1030]">
+                      <span className="text-[11px] text-[#575B70] block">Price per vote</span>
+                      <span className="font-heading font-bold text-sm text-[#11131C]">
                         {formatGhs(event.minUnitPriceMinor)}
                       </span>
                     </div>
                     <Link
                       href={`/competitions/${event.slug}`}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4B35E0] text-white font-semibold text-xs hover:bg-[#3B28B8] transition-all shadow-xs"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E269E] text-white font-semibold text-xs hover:bg-[#221B7A] transition-all shadow-xs"
                     >
                       {event.votingOpen ? "Vote Contestants" : "View Event"}
                       <ArrowRight className="w-3.5 h-3.5" />

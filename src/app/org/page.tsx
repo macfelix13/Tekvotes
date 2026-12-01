@@ -38,24 +38,24 @@ export default async function OrganiserPortalPage({
       .maybeSingle();
 
     return (
-      <div className="min-h-screen flex flex-col bg-[#F6F7FC]">
+      <div className="min-h-screen flex flex-col bg-[#F7F6F2]">
         <Navbar />
         <main className="flex-1 flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-white rounded-3xl border border-[#D9DBEA] p-8 text-center space-y-4 shadow-sm">
-            <Building2 className="w-10 h-10 text-[#4B35E0] mx-auto" />
-            <h1 className="font-heading font-extrabold text-xl text-[#0E1030]">
+          <div className="max-w-md w-full bg-white rounded-2xl border border-[#E2E0D8] p-8 text-center space-y-4 shadow-sm">
+            <Building2 className="w-10 h-10 text-[#2E269E] mx-auto" />
+            <h1 className="font-heading font-extrabold text-xl text-[#11131C]">
               {latestApp?.status === "pending"
                 ? "Application Under Review"
                 : latestApp?.status === "rejected"
                 ? "Application Not Approved"
                 : "No Active Organization Workspace"}
             </h1>
-            <p className="text-sm text-[#5B5F85]">
+            <p className="text-sm text-[#575B70]">
               Signed in as <strong>{user.email}</strong>.{" "}
               {latestApp?.status === "pending" ? (
                 <>
                   Your application for <strong>{latestApp.org_name}</strong> is pending Super Admin approval. Once
-                  approved in <code className="font-mono text-[#4B35E0]">/admin</code>, refresh this page to open your
+                  approved in <code className="font-mono text-[#2E269E]">/admin</code>, refresh this page to open your
                   workspace.
                 </>
               ) : latestApp?.status === "rejected" ? (
@@ -71,21 +71,21 @@ export default async function OrganiserPortalPage({
               {!latestApp || latestApp.status === "rejected" ? (
                 <Link
                   href="/apply"
-                  className="px-4 py-2.5 rounded-xl bg-[#4B35E0] text-white text-xs font-bold hover:bg-[#3B28B8]"
+                  className="px-4 py-2.5 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A]"
                 >
                   Apply as Organiser
                 </Link>
               ) : null}
               <Link
                 href="/competitions"
-                className="px-4 py-2.5 rounded-xl border border-[#D9DBEA] text-xs font-bold text-[#0E1030] hover:bg-[#F6F7FC]"
+                className="px-4 py-2.5 rounded-xl border border-[#E2E0D8] text-xs font-bold text-[#11131C] hover:bg-[#F7F6F2]"
               >
                 Browse Events
               </Link>
               <form action="/api/auth/signout" method="post">
                 <button
                   type="submit"
-                  className="px-4 py-2.5 rounded-xl border border-[#D9DBEA] text-xs font-bold text-[#5B5F85] hover:bg-[#F6F7FC] cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl border border-[#E2E0D8] text-xs font-bold text-[#575B70] hover:bg-[#F7F6F2] cursor-pointer"
                 >
                   Sign Out
                 </button>

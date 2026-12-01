@@ -89,14 +89,14 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F7FC]">
+    <div className="min-h-screen flex flex-col bg-[#F7F6F2]">
       <Navbar />
 
       <main className="flex-1 py-10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <Link
             href="/tickets"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4B35E0] hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2E269E] hover:underline"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back to All Event Tickets
           </Link>
@@ -104,7 +104,7 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
           <div className="grid lg:grid-cols-12 gap-8 items-start">
             {/* Left: Official Ticket Event Flyer & Details */}
             <div className="lg:col-span-5 space-y-5">
-              <div className="relative rounded-3xl overflow-hidden bg-[#0E1030] border border-[#D9DBEA] shadow-xl aspect-[4/5]">
+              <div className="relative rounded-2xl overflow-hidden bg-[#11131C] border border-[#E2E0D8] shadow-xl aspect-[4/5]">
                 {event.ticketFlyerUrl ? (
                   <img
                     src={event.ticketFlyerUrl}
@@ -113,47 +113,47 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                   />
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center text-white space-y-3">
-                    <Ticket className="w-14 h-14 text-[#F2A900]" />
+                    <Ticket className="w-14 h-14 text-[#EAB338]" />
                     <span className="font-heading font-extrabold text-2xl">{event.name}</span>
                   </div>
                 )}
               </div>
 
-              <div className="bg-white rounded-3xl border border-[#D9DBEA] p-6 space-y-4 shadow-xs">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDF3D6] text-[#C77700] text-xs font-bold">
+              <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-4 shadow-xs">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDF5E2] text-[#A36E0A] text-xs font-bold">
                   <Calendar className="w-3.5 h-3.5" />
                   Official Event Date: {formatOfficialDate(event.eventDate)}
                 </span>
 
-                <h1 className="font-heading font-extrabold text-2xl text-[#0E1030]">{event.name}</h1>
+                <h1 className="font-heading font-extrabold text-2xl text-[#11131C]">{event.name}</h1>
 
-                <div className="space-y-2 text-xs text-[#5B5F85]">
+                <div className="space-y-2 text-xs text-[#575B70]">
                   <div className="flex items-center gap-2">
-                    <Building2 className="w-4 h-4 text-[#4B35E0]" />
+                    <Building2 className="w-4 h-4 text-[#2E269E]" />
                     <span>
                       Organised by{" "}
                       {event.organizerSlug ? (
                         <Link
                           href={`/organisers/${event.organizerSlug}`}
-                          className="font-bold text-[#0E1030] hover:text-[#4B35E0] underline decoration-[#D9DBEA] underline-offset-4 transition-colors"
+                          className="font-bold text-[#11131C] hover:text-[#2E269E] underline decoration-[#E2E0D8] underline-offset-4 transition-colors"
                         >
                           {event.organizerName}
                         </Link>
                       ) : (
-                        <strong className="text-[#0E1030]">{event.organizerName}</strong>
+                        <strong className="text-[#11131C]">{event.organizerName}</strong>
                       )}
                     </span>
                   </div>
                   {event.venue ? (
                     <div className="flex items-center gap-2">
-                      <MapPin className="w-4 h-4 text-[#4B35E0]" />
-                      <strong className="text-[#0E1030]">{event.venue}</strong>
+                      <MapPin className="w-4 h-4 text-[#2E269E]" />
+                      <strong className="text-[#11131C]">{event.venue}</strong>
                     </div>
                   ) : null}
                 </div>
 
                 {event.description ? (
-                  <p className="text-xs text-[#5B5F85] leading-relaxed pt-2 border-t border-[#D9DBEA] whitespace-pre-line">
+                  <p className="text-xs text-[#575B70] leading-relaxed pt-2 border-t border-[#E2E0D8] whitespace-pre-line">
                     {event.description}
                   </p>
                 ) : null}
@@ -161,38 +161,38 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
             </div>
 
             {/* Right: Direct Ticket Purchase Form */}
-            <div className="lg:col-span-7 bg-white rounded-3xl border border-[#D9DBEA] p-6 sm:p-8 shadow-xl space-y-6">
-              <div className="border-b border-[#D9DBEA] pb-4">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#4B35E0]">
+            <div className="lg:col-span-7 bg-white rounded-2xl border border-[#E2E0D8] p-6 sm:p-8 shadow-xl space-y-6">
+              <div className="border-b border-[#E2E0D8] pb-4">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#2E269E]">
                   <Ticket className="w-4 h-4" /> Official Box Office Checkout
                 </span>
-                <h2 className="font-heading font-extrabold text-2xl text-[#0E1030] mt-1">
+                <h2 className="font-heading font-extrabold text-2xl text-[#11131C] mt-1">
                   Select Tickets &amp; Purchase Pass
                 </h2>
-                <p className="text-xs text-[#5B5F85] mt-0.5">
-                  Instant digital pass codes (<code className="font-mono font-bold text-[#0E1030]">TT-...</code>) issued immediately after Mobile Money or Card payment.
+                <p className="text-xs text-[#575B70] mt-0.5">
+                  Instant digital pass codes (<code className="font-mono font-bold text-[#11131C]">TT-...</code>) issued immediately after Mobile Money or Card payment.
                 </p>
               </div>
 
               {tiers.length === 0 || !activeTier ? (
-                <div className="p-8 rounded-2xl bg-[#F6F7FC] border border-[#D9DBEA] text-center space-y-2">
-                  <p className="font-heading font-bold text-base text-[#0E1030]">
+                <div className="p-8 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] text-center space-y-2">
+                  <p className="font-heading font-bold text-base text-[#11131C]">
                     Ticket Tiers Coming Soon
                   </p>
-                  <p className="text-xs text-[#5B5F85]">
+                  <p className="text-xs text-[#575B70]">
                     The organiser has not published ticket tiers for this event yet. Please check back shortly.
                   </p>
                 </div>
               ) : (
                 <form onSubmit={handleCheckout} className="space-y-5 text-xs">
                   {errorMsg ? (
-                    <div className="p-3 rounded-xl bg-[#D13A3A]/10 border border-[#D13A3A]/30 text-[#D13A3A] font-semibold">
+                    <div className="p-3 rounded-xl bg-[#C43232]/10 border border-[#C43232]/30 text-[#C43232] font-semibold">
                       {errorMsg}
                     </div>
                   ) : null}
 
                   <div className="space-y-2.5">
-                    <label className="block font-bold text-[#5B5F85] uppercase">1 · Choose Ticket Tier</label>
+                    <label className="block font-bold text-[#575B70] uppercase">1 · Choose Ticket Tier</label>
                     <div className="grid sm:grid-cols-2 gap-3">
                       {tiers.map((t) => {
                         const isSoldOut = t.capacity != null && t.soldCount >= t.capacity;
@@ -208,23 +208,23 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                             }}
                             className={`text-left p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 cursor-pointer ${
                               isSelected
-                                ? "bg-[#E8E5FD] border-[#4B35E0] ring-2 ring-[#4B35E0]/20"
-                                : "bg-[#F6F7FC] border-[#D9DBEA] hover:border-[#4B35E0]/40"
+                                ? "bg-[#ECEBFF] border-[#2E269E] ring-2 ring-[#2E269E]/20"
+                                : "bg-[#F7F6F2] border-[#E2E0D8] hover:border-[#2E269E]/40"
                             } ${isSoldOut ? "opacity-50 cursor-not-allowed" : ""}`}
                           >
                             <div>
-                              <div className="font-heading font-bold text-sm text-[#0E1030]">{t.name}</div>
+                              <div className="font-heading font-bold text-sm text-[#11131C]">{t.name}</div>
                               {t.description ? (
-                                <p className="text-[11px] text-[#5B5F85] mt-0.5">{t.description}</p>
+                                <p className="text-[11px] text-[#575B70] mt-0.5">{t.description}</p>
                               ) : null}
                               {t.capacity != null ? (
-                                <span className="text-[10px] font-bold text-[#4B35E0] block mt-1">
+                                <span className="text-[10px] font-bold text-[#2E269E] block mt-1">
                                   {isSoldOut ? "SOLD OUT" : `${Math.max(0, t.capacity - t.soldCount)} left`}
                                 </span>
                               ) : null}
                             </div>
                             <div className="text-right shrink-0">
-                              <span className="font-heading font-extrabold text-base text-[#4B35E0]">
+                              <span className="font-heading font-extrabold text-base text-[#2E269E]">
                                 {t.currency} {(t.priceMinor / 100).toFixed(2)}
                               </span>
                             </div>
@@ -234,10 +234,10 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between p-4 rounded-2xl bg-[#F6F7FC] border border-[#D9DBEA]">
+                  <div className="flex items-center justify-between p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8]">
                     <div>
-                      <span className="block font-bold text-[#0E1030] text-sm">2 · Ticket Quantity</span>
-                      <span className="text-[11px] text-[#5B5F85]">
+                      <span className="block font-bold text-[#11131C] text-sm">2 · Ticket Quantity</span>
+                      <span className="text-[11px] text-[#575B70]">
                         Each ticket gets its own unique entrance verification code
                       </span>
                     </div>
@@ -245,17 +245,17 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                       <button
                         type="button"
                         onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                        className="w-9 h-9 rounded-xl bg-white border border-[#D9DBEA] flex items-center justify-center hover:border-[#4B35E0] cursor-pointer"
+                        className="w-9 h-9 rounded-xl bg-white border border-[#E2E0D8] flex items-center justify-center hover:border-[#2E269E] cursor-pointer"
                       >
                         <Minus className="w-4 h-4" />
                       </button>
-                      <span className="font-heading font-extrabold text-lg text-[#0E1030] w-7 text-center">
+                      <span className="font-heading font-extrabold text-lg text-[#11131C] w-7 text-center">
                         {quantity}
                       </span>
                       <button
                         type="button"
                         onClick={() => setQuantity((q) => Math.min(Math.max(1, maxAllowed), q + 1))}
-                        className="w-9 h-9 rounded-xl bg-white border border-[#D9DBEA] flex items-center justify-center hover:border-[#4B35E0] cursor-pointer"
+                        className="w-9 h-9 rounded-xl bg-white border border-[#E2E0D8] flex items-center justify-center hover:border-[#2E269E] cursor-pointer"
                       >
                         <Plus className="w-4 h-4" />
                       </button>
@@ -263,32 +263,32 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                   </div>
 
                   <div className="space-y-3">
-                    <label className="block font-bold text-[#5B5F85] uppercase">3 · Attendee Information</label>
+                    <label className="block font-bold text-[#575B70] uppercase">3 · Attendee Information</label>
                     <div>
-                      <label className="block font-semibold text-[#0E1030] mb-1">Full Name *</label>
+                      <label className="block font-semibold text-[#11131C] mb-1">Full Name *</label>
                       <input
                         type="text"
                         required
                         value={buyerName}
                         onChange={(e) => setBuyerName(e.target.value)}
                         placeholder="e.g. Ama Serwaa"
-                        className="w-full px-4 py-3 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                        className="w-full px-4 py-3 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
                       />
                     </div>
                     <div className="grid sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block font-semibold text-[#0E1030] mb-1">Mobile Number (MoMo) *</label>
+                        <label className="block font-semibold text-[#11131C] mb-1">Mobile Number (MoMo) *</label>
                         <input
                           type="tel"
                           required
                           value={buyerPhone}
                           onChange={(e) => setBuyerPhone(e.target.value)}
                           placeholder="024 123 4567"
-                          className="w-full px-4 py-3 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                          className="w-full px-4 py-3 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
                         />
                       </div>
                       <div>
-                        <label className="block font-semibold text-[#0E1030] mb-1">
+                        <label className="block font-semibold text-[#11131C] mb-1">
                           Email Address (For E-Ticket Pass Delivery)
                         </label>
                         <input
@@ -296,13 +296,13 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                           value={buyerEmail}
                           onChange={(e) => setBuyerEmail(e.target.value)}
                           placeholder="you@example.com"
-                          className="w-full px-4 py-3 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                          className="w-full px-4 py-3 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
                         />
                       </div>
                     </div>
                   </div>
 
-                  <div className="p-5 rounded-2xl bg-[#0E1030] text-white space-y-2.5">
+                  <div className="p-5 rounded-2xl bg-[#11131C] text-white space-y-2.5">
                     <div className="flex justify-between text-white/80">
                       <span>
                         {activeTier.name} × {quantity}
@@ -315,7 +315,7 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                     </div>
                     <div className="pt-2.5 border-t border-white/15 flex justify-between items-center">
                       <span className="font-bold text-sm">Total Amount Due</span>
-                      <span className="font-heading font-extrabold text-xl text-[#F2A900]">
+                      <span className="font-heading font-extrabold text-xl text-[#EAB338]">
                         {fmt(totalAmountMinor)}
                       </span>
                     </div>
@@ -324,7 +324,7 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                   <button
                     type="submit"
                     disabled={submitting || maxAllowed <= 0}
-                    className="w-full py-4 rounded-xl bg-[#4B35E0] text-white font-bold text-sm hover:bg-[#3B28B8] disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-[#4B35E0]/25"
+                    className="w-full py-4 rounded-xl bg-[#2E269E] text-white font-bold text-sm hover:bg-[#221B7A] disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-[#2E269E]/25"
                   >
                     {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Ticket className="w-4 h-4" />}
                     <span>
@@ -332,15 +332,15 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                     </span>
                   </button>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5B5F85] pt-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#575B70] pt-1">
                     <span className="inline-flex items-center gap-1">
-                      <Smartphone className="w-3.5 h-3.5 text-[#4B35E0]" /> MTN · Telecel · AT Money
+                      <Smartphone className="w-3.5 h-3.5 text-[#2E269E]" /> MTN · Telecel · AT Money
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <CreditCard className="w-3.5 h-3.5 text-[#0F9D6B]" /> Visa / Mastercard
+                      <CreditCard className="w-3.5 h-3.5 text-[#0D8A5B]" /> Visa / Mastercard
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#0F9D6B]" /> Verified Gate Pass
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#0D8A5B]" /> Verified Gate Pass
                     </span>
                   </div>
                 </form>

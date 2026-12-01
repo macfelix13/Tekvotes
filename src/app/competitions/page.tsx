@@ -6,10 +6,10 @@ import { CompetitionsClient } from "./CompetitionsClient";
 export default async function CompetitionsPage() {
   const events = await listPublicEvents();
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F7FC]">
+    <div className="min-h-screen flex flex-col bg-[#F7F6F2]">
       <Navbar />
       <main className="flex-1 py-12">
-        <Suspense fallback={<div className="max-w-7xl mx-auto px-4 py-12 text-center text-[#5B5F85]">Loading competitions...</div>}>
+        <Suspense fallback={<div className="max-w-7xl mx-auto px-4 py-12 text-center text-[#575B70]">Loading competitions...</div>}>
           <CompetitionsClient events={events} />
         </Suspense>
       </main>

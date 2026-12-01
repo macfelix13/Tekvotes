@@ -99,13 +99,13 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-xs">
-      <div className="relative w-full max-w-lg rounded-3xl bg-white shadow-2xl border border-[#D9DBEA] overflow-hidden flex flex-col max-h-[90vh]">
-        <div className="p-5 sm:p-6 border-b border-[#D9DBEA] flex items-center justify-between bg-[#F6F7FC]">
+      <div className="relative w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-[#E2E0D8] overflow-hidden flex flex-col max-h-[90vh]">
+        <div className="p-5 sm:p-6 border-b border-[#E2E0D8] flex items-center justify-between bg-[#F7F6F2]">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-[#4B35E0]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#2E269E]">
               {eventName}
             </span>
-            <h2 className="font-heading font-extrabold text-xl text-[#0E1030] mt-0.5">
+            <h2 className="font-heading font-extrabold text-xl text-[#11131C] mt-0.5">
               Vote for {contestant.name}
             </h2>
           </div>
@@ -113,7 +113,7 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
             type="button"
             onClick={onClose}
             aria-label="Close voting drawer"
-            className="p-2 rounded-full hover:bg-white text-[#5B5F85] hover:text-[#0E1030] transition-colors cursor-pointer"
+            className="p-2 rounded-full hover:bg-white text-[#575B70] hover:text-[#11131C] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -122,36 +122,36 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
         <div className="p-5 sm:p-6 overflow-y-auto space-y-6">
           {checkoutUrl ? (
             <div className="py-6 text-center space-y-4">
-              <div className="w-14 h-14 rounded-full bg-[#E8E5FD] text-[#4B35E0] flex items-center justify-center mx-auto">
+              <div className="w-14 h-14 rounded-full bg-[#ECEBFF] text-[#2E269E] flex items-center justify-center mx-auto">
                 <Loader2 className="w-7 h-7 animate-spin" />
               </div>
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#4B35E0]">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#2E269E]">
                   Redirecting to Paystack
                 </span>
-                <h3 className="font-heading font-extrabold text-xl text-[#0E1030] mt-1">
+                <h3 className="font-heading font-extrabold text-xl text-[#11131C] mt-1">
                   Complete Payment on Paystack
                 </h3>
-                <p className="text-sm text-[#5B5F85] mt-1 max-w-sm mx-auto">
+                <p className="text-sm text-[#575B70] mt-1 max-w-sm mx-auto">
                   Votes are credited only after Paystack confirms your payment of{" "}
-                  <strong className="text-[#0E1030]">GHS {totalAmount.toFixed(2)}</strong>.
+                  <strong className="text-[#11131C]">GHS {totalAmount.toFixed(2)}</strong>.
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#F6F7FC] border border-[#D9DBEA] text-left text-xs space-y-2 max-w-sm mx-auto">
+              <div className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] text-left text-xs space-y-2 max-w-sm mx-auto">
                 <div className="flex justify-between">
-                  <span className="text-[#5B5F85]">Order Reference</span>
-                  <span className="font-mono font-bold text-[#0E1030]">{orderRef}</span>
+                  <span className="text-[#575B70]">Order Reference</span>
+                  <span className="font-mono font-bold text-[#11131C]">{orderRef}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#5B5F85]">Votes</span>
-                  <span className="font-bold text-[#4B35E0]">{currentVotes} votes</span>
+                  <span className="text-[#575B70]">Votes</span>
+                  <span className="font-bold text-[#2E269E]">{currentVotes} votes</span>
                 </div>
               </div>
 
               <a
                 href={checkoutUrl}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#4B35E0] text-white font-semibold text-sm hover:bg-[#3B28B8]"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#2E269E] text-white font-semibold text-sm hover:bg-[#221B7A]"
               >
                 <span>Continue to Paystack Checkout</span>
                 <ExternalLink className="w-4 h-4" />
@@ -159,7 +159,7 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
             </div>
           ) : (
             <>
-              <div className="flex items-center gap-4 p-3.5 rounded-2xl bg-[#F6F7FC] border border-[#D9DBEA]">
+              <div className="flex items-center gap-4 p-3.5 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8]">
                 {contestant.photo ? (
                   <img
                     src={contestant.photo}
@@ -169,32 +169,32 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
                 ) : (
                   <div
                     aria-hidden
-                    className="w-14 h-14 rounded-xl bg-[#0E1030] text-white font-heading font-bold flex items-center justify-center"
+                    className="w-14 h-14 rounded-xl bg-[#11131C] text-white font-heading font-bold flex items-center justify-center"
                   >
                     {contestant.name.split(" ").map((p) => p[0]).slice(0, 2).join("")}
                   </div>
                 )}
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-xs px-2 py-0.5 rounded-md bg-[#E8E5FD] text-[#4B35E0]">
+                    <span className="font-mono font-bold text-xs px-2 py-0.5 rounded-md bg-[#ECEBFF] text-[#2E269E]">
                       {contestant.code}
                     </span>
-                    <span className="text-xs text-[#5B5F85]">{contestant.categoryName}</span>
+                    <span className="text-xs text-[#575B70]">{contestant.categoryName}</span>
                   </div>
-                  <h3 className="font-heading font-bold text-base text-[#0E1030] mt-0.5">
+                  <h3 className="font-heading font-bold text-base text-[#11131C] mt-0.5">
                     {contestant.name}
                   </h3>
                 </div>
                 <div className="text-right">
-                  <span className="text-[11px] text-[#5B5F85] block">Price / vote</span>
-                  <span className="font-heading font-bold text-sm text-[#0E1030]">
+                  <span className="text-[11px] text-[#575B70] block">Price / vote</span>
+                  <span className="font-heading font-bold text-sm text-[#11131C]">
                     GHS {unitPriceGhs.toFixed(2)}
                   </span>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#5B5F85] mb-2.5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#575B70] mb-2.5">
                   Select Vote Package
                 </label>
                 <div className="grid grid-cols-3 gap-2.5">
@@ -212,12 +212,12 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
                             }}
                             className={`p-3 rounded-xl border text-center transition-all cursor-pointer ${
                               isSelected
-                                ? "bg-[#4B35E0] text-white border-[#4B35E0] shadow-md shadow-[#4B35E0]/20 font-bold"
-                                : "bg-[#F6F7FC] text-[#0E1030] border-[#D9DBEA] hover:border-[#4B35E0]/50 font-medium"
+                                ? "bg-[#2E269E] text-white border-[#2E269E] shadow-md shadow-[#2E269E]/20 font-bold"
+                                : "bg-[#F7F6F2] text-[#11131C] border-[#E2E0D8] hover:border-[#2E269E]/50 font-medium"
                             }`}
                           >
                             <div className="text-sm">{pkg.label}</div>
-                            <div className={`text-xs ${isSelected ? "text-white/80" : "text-[#5B5F85]"}`}>
+                            <div className={`text-xs ${isSelected ? "text-white/80" : "text-[#575B70]"}`}>
                               GHS {(pkg.priceMinor / 100).toFixed(2)}
                             </div>
                           </button>
@@ -236,12 +236,12 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
                             }}
                             className={`p-3 rounded-xl border text-center transition-all cursor-pointer ${
                               isSelected
-                                ? "bg-[#4B35E0] text-white border-[#4B35E0] shadow-md shadow-[#4B35E0]/20 font-bold"
-                                : "bg-[#F6F7FC] text-[#0E1030] border-[#D9DBEA] hover:border-[#4B35E0]/50 font-medium"
+                                ? "bg-[#2E269E] text-white border-[#2E269E] shadow-md shadow-[#2E269E]/20 font-bold"
+                                : "bg-[#F7F6F2] text-[#11131C] border-[#E2E0D8] hover:border-[#2E269E]/50 font-medium"
                             }`}
                           >
                             <div className="text-sm">{num} Votes</div>
-                            <div className={`text-xs ${isSelected ? "text-white/80" : "text-[#5B5F85]"}`}>
+                            <div className={`text-xs ${isSelected ? "text-white/80" : "text-[#575B70]"}`}>
                               GHS {(num * unitPriceGhs).toFixed(2)}
                             </div>
                           </button>
@@ -251,7 +251,7 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#5B5F85] mb-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#575B70] mb-1.5">
                   Or Enter Custom Whole Votes
                 </label>
                 <input
@@ -261,16 +261,16 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
                   value={customVotes}
                   onChange={(e) => setCustomVotes(e.target.value)}
                   placeholder="e.g. 15, 30, 500"
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030] focus:outline-none focus:ring-2 focus:ring-[#4B35E0]"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C] focus:outline-none focus:ring-2 focus:ring-[#2E269E]"
                 />
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#5B5F85]">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#575B70]">
                     Mobile Money Number
                   </label>
-                  <span className="text-[11px] font-semibold text-[#4B35E0] bg-[#E8E5FD] px-2 py-0.5 rounded-md">
+                  <span className="text-[11px] font-semibold text-[#2E269E] bg-[#ECEBFF] px-2 py-0.5 rounded-md">
                     {network}
                   </span>
                 </div>
@@ -280,14 +280,14 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="e.g. 024 123 4567"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030] focus:outline-none focus:ring-2 focus:ring-[#4B35E0]"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C] focus:outline-none focus:ring-2 focus:ring-[#2E269E]"
                   />
-                  <Smartphone className="w-4 h-4 text-[#5B5F85] absolute left-3.5 top-3" />
+                  <Smartphone className="w-4 h-4 text-[#575B70] absolute left-3.5 top-3" />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#5B5F85] mb-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#575B70] mb-1.5">
                   Email (Optional for Paystack receipt)
                 </label>
                 <div className="relative">
@@ -296,49 +296,49 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030] focus:outline-none focus:ring-2 focus:ring-[#4B35E0]"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C] focus:outline-none focus:ring-2 focus:ring-[#2E269E]"
                   />
-                  <Mail className="w-4 h-4 text-[#5B5F85] absolute left-3.5 top-3" />
+                  <Mail className="w-4 h-4 text-[#575B70] absolute left-3.5 top-3" />
                 </div>
               </div>
 
               {errorMsg ? (
-                <p className="text-xs font-semibold text-[#D13A3A] bg-[#D13A3A]/10 border border-[#D13A3A]/20 rounded-xl px-3.5 py-2.5">
+                <p className="text-xs font-semibold text-[#C43232] bg-[#C43232]/10 border border-[#C43232]/20 rounded-xl px-3.5 py-2.5">
                   {errorMsg}
                 </p>
               ) : null}
 
-              <div className="p-4 rounded-2xl bg-[#F6F7FC] border border-[#D9DBEA] space-y-2 text-xs">
-                <div className="flex justify-between text-[#5B5F85]">
+              <div className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] space-y-2 text-xs">
+                <div className="flex justify-between text-[#575B70]">
                   <span>Base Vote Amount ({currentVotes} votes)</span>
-                  <span className="font-medium text-[#0E1030]">GHS {baseAmount.toFixed(2)}</span>
+                  <span className="font-medium text-[#11131C]">GHS {baseAmount.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between text-[#5B5F85]">
+                <div className="flex justify-between text-[#575B70]">
                   <span>Processing Fee (Network Surcharge)</span>
-                  <span className="font-medium text-[#0E1030]">GHS {surcharge.toFixed(2)}</span>
+                  <span className="font-medium text-[#11131C]">GHS {surcharge.toFixed(2)}</span>
                 </div>
-                <div className="pt-2 border-t border-[#D9DBEA] flex justify-between items-baseline font-bold text-sm">
-                  <span className="text-[#0E1030]">Total Payable</span>
-                  <span className="font-heading text-lg text-[#4B35E0]">
+                <div className="pt-2 border-t border-[#E2E0D8] flex justify-between items-baseline font-bold text-sm">
+                  <span className="text-[#11131C]">Total Payable</span>
+                  <span className="font-heading text-lg text-[#2E269E]">
                     GHS {totalAmount.toFixed(2)}
                   </span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 text-[11px] text-[#5B5F85]">
-                <ShieldCheck className="w-4 h-4 text-[#0F9D6B] shrink-0" />
+              <div className="flex items-center gap-2 text-[11px] text-[#575B70]">
+                <ShieldCheck className="w-4 h-4 text-[#0D8A5B] shrink-0" />
                 <span>Secured by Paystack. Votes credit only after verified payment confirmation.</span>
               </div>
             </>
           )}
         </div>
 
-        <div className="p-5 sm:p-6 border-t border-[#D9DBEA] bg-white flex items-center justify-between gap-3">
+        <div className="p-5 sm:p-6 border-t border-[#E2E0D8] bg-white flex items-center justify-between gap-3">
           {checkoutUrl ? (
             <button
               type="button"
               onClick={onClose}
-              className="w-full py-3 rounded-xl border border-[#D9DBEA] text-sm font-semibold text-[#5B5F85] hover:bg-[#F6F7FC] cursor-pointer"
+              className="w-full py-3 rounded-xl border border-[#E2E0D8] text-sm font-semibold text-[#575B70] hover:bg-[#F7F6F2] cursor-pointer"
             >
               Close
             </button>
@@ -347,7 +347,7 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
               <button
                 type="button"
                 onClick={onClose}
-                className="px-5 py-3 rounded-xl border border-[#D9DBEA] text-sm font-semibold text-[#5B5F85] hover:bg-[#F6F7FC] cursor-pointer"
+                className="px-5 py-3 rounded-xl border border-[#E2E0D8] text-sm font-semibold text-[#575B70] hover:bg-[#F7F6F2] cursor-pointer"
               >
                 Cancel
               </button>
@@ -355,7 +355,7 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
                 type="button"
                 disabled={isSubmitting}
                 onClick={handlePay}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#4B35E0] text-white font-semibold text-sm hover:bg-[#3B28B8] shadow-md shadow-[#4B35E0]/20 transition-all disabled:opacity-50 cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#2E269E] text-white font-semibold text-sm hover:bg-[#221B7A] shadow-md shadow-[#2E269E]/20 transition-all disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting ? (
                   <>

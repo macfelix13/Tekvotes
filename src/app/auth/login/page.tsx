@@ -136,20 +136,17 @@ function LoginFormContent() {
 
   return (
     <div className="w-full max-w-md space-y-6">
-      <div className="bg-white rounded-3xl p-8 border border-[#D9DBEA] shadow-xl space-y-6">
-        <div className="text-center space-y-1.5">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#4B35E0]">
-            TekVotes Workspace Access
-          </span>
-          <h1 className="font-heading font-extrabold text-2xl text-[#0E1030]">
-            Sign in to your account
+      <div className="bg-white rounded-2xl p-8 border border-[#E2E0D8] space-y-6">
+        <div className="space-y-1.5">
+          <h1 className="font-heading font-extrabold text-2xl text-[#11131C]">
+            Sign in to TekVotes
           </h1>
-          <p className="text-xs text-[#5B5F85]">
+          <p className="text-xs text-[#575B70]">
             Organisers, Judges, and Platform Administrators
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA]">
+        <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8]">
           <button
             type="button"
             onClick={() => {
@@ -158,7 +155,7 @@ function LoginFormContent() {
               setSentMessage("");
             }}
             className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-              mode === "password" ? "bg-[#4B35E0] text-white shadow-xs" : "text-[#5B5F85] hover:text-[#0E1030]"
+              mode === "password" ? "bg-[#2E269E] text-white shadow-xs" : "text-[#575B70] hover:text-[#11131C]"
             }`}
           >
             Password
@@ -171,7 +168,7 @@ function LoginFormContent() {
               setSentMessage("");
             }}
             className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-              mode === "magic" ? "bg-[#4B35E0] text-white shadow-xs" : "text-[#5B5F85] hover:text-[#0E1030]"
+              mode === "magic" ? "bg-[#2E269E] text-white shadow-xs" : "text-[#575B70] hover:text-[#11131C]"
             }`}
           >
             Email Magic Link
@@ -179,17 +176,17 @@ function LoginFormContent() {
         </div>
 
         {sentMessage ? (
-          <div className="p-5 rounded-2xl bg-[#E6F8F0] border border-[#0F9D6B]/30 text-center space-y-2">
-            <CheckCircle2 className="w-7 h-7 text-[#0F9D6B] mx-auto" />
-            <h2 className="font-heading font-bold text-base text-[#0E1030]">Check your inbox</h2>
-            <p className="text-xs text-[#5B5F85]">{sentMessage}</p>
+          <div className="p-5 rounded-2xl bg-[#E6F6EF] border border-[#0D8A5B]/30 text-center space-y-2">
+            <CheckCircle2 className="w-7 h-7 text-[#0D8A5B] mx-auto" />
+            <h2 className="font-heading font-bold text-base text-[#11131C]">Check your inbox</h2>
+            <p className="text-xs text-[#575B70]">{sentMessage}</p>
             <button
               type="button"
               onClick={() => {
                 setSentMessage("");
                 setMode("password");
               }}
-              className="mt-2 text-xs font-semibold text-[#4B35E0] hover:underline cursor-pointer"
+              className="mt-2 text-xs font-semibold text-[#2E269E] hover:underline cursor-pointer"
             >
               Back to Password Sign-In
             </button>
@@ -197,14 +194,14 @@ function LoginFormContent() {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             {errorMsg ? (
-              <div className="p-3.5 rounded-xl bg-[#D13A3A]/10 border border-[#D13A3A]/20 flex items-start gap-2.5 text-xs font-medium text-[#D13A3A]">
+              <div className="p-3.5 rounded-xl bg-[#C43232]/10 border border-[#C43232]/20 flex items-start gap-2.5 text-xs font-medium text-[#C43232]">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{errorMsg}</span>
               </div>
             ) : null}
 
             <div>
-              <label className="block text-xs font-bold uppercase text-[#5B5F85] mb-1.5">
+              <label className="block text-xs font-bold uppercase text-[#575B70] mb-1.5">
                 Email Address
               </label>
               <div className="relative">
@@ -214,16 +211,16 @@ function LoginFormContent() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@organization.com"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030] focus:outline-none focus:ring-2 focus:ring-[#4B35E0]"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C] focus:outline-none focus:ring-2 focus:ring-[#2E269E]"
                 />
-                <Mail className="w-4 h-4 text-[#5B5F85] absolute left-3.5 top-3" />
+                <Mail className="w-4 h-4 text-[#575B70] absolute left-3.5 top-3" />
               </div>
             </div>
 
             {mode === "password" ? (
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="block text-xs font-bold uppercase text-[#5B5F85]">
+                  <label className="block text-xs font-bold uppercase text-[#575B70]">
                     Password
                   </label>
                   <button
@@ -232,7 +229,7 @@ function LoginFormContent() {
                       setMode("reset");
                       setErrorMsg("");
                     }}
-                    className="text-[11px] font-semibold text-[#4B35E0] hover:underline cursor-pointer"
+                    className="text-[11px] font-semibold text-[#2E269E] hover:underline cursor-pointer"
                   >
                     Forgot / Set Password?
                   </button>
@@ -244,19 +241,19 @@ function LoginFormContent() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030] focus:outline-none focus:ring-2 focus:ring-[#4B35E0]"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C] focus:outline-none focus:ring-2 focus:ring-[#2E269E]"
                   />
-                  <Lock className="w-4 h-4 text-[#5B5F85] absolute left-3.5 top-3" />
+                  <Lock className="w-4 h-4 text-[#575B70] absolute left-3.5 top-3" />
                 </div>
               </div>
             ) : mode === "reset" ? (
-              <p className="text-[11px] text-[#5B5F85] flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#4B35E0] shrink-0" />
+              <p className="text-[11px] text-[#575B70] flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-[#2E269E] shrink-0" />
                 Enter your email and we will send a password setup/reset link.
               </p>
             ) : (
-              <p className="text-[11px] text-[#5B5F85] flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#4B35E0] shrink-0" />
+              <p className="text-[11px] text-[#575B70] flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-[#2E269E] shrink-0" />
                 Receive a one-time email link for Super Admin or Organisers.
               </p>
             )}
@@ -264,7 +261,7 @@ function LoginFormContent() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl bg-[#4B35E0] text-white font-semibold text-sm hover:bg-[#3B28B8] shadow-md shadow-[#4B35E0]/20 disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-3 rounded-xl bg-[#2E269E] text-white font-semibold text-sm hover:bg-[#221B7A] shadow-md shadow-[#2E269E]/20 disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
               <span>
@@ -280,11 +277,11 @@ function LoginFormContent() {
           </form>
         )}
 
-        <div className="pt-5 border-t border-[#D9DBEA] flex items-center justify-between text-xs text-[#5B5F85]">
+        <div className="pt-5 border-t border-[#E2E0D8] flex items-center justify-between text-xs text-[#575B70]">
           <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-[#0F9D6B]" /> Supabase Auth
+            <ShieldCheck className="w-4 h-4 text-[#0D8A5B]" /> Supabase Auth
           </span>
-          <Link href="/apply" className="font-semibold text-[#4B35E0] hover:underline">
+          <Link href="/apply" className="font-semibold text-[#2E269E] hover:underline">
             Apply as Organiser →
           </Link>
         </div>
@@ -295,12 +292,12 @@ function LoginFormContent() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F7FC]">
+    <div className="min-h-screen flex flex-col bg-[#F7F6F2]">
       <Navbar />
       <main className="flex-1 flex items-center justify-center py-12 px-4">
         <Suspense
           fallback={
-            <div className="text-sm text-[#5B5F85]">Loading sign-in form...</div>
+            <div className="text-sm text-[#575B70]">Loading sign-in form...</div>
           }
         >
           <LoginFormContent />

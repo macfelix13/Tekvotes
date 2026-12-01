@@ -225,26 +225,26 @@ export function EventProfileModal({ event, onClose, onSaved }: EventProfileModal
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-      <div className="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 border border-[#D9DBEA] shadow-2xl space-y-5">
-        <div className="flex items-center justify-between border-b border-[#D9DBEA] pb-3">
+      <div className="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 border border-[#E2E0D8] shadow-2xl space-y-5">
+        <div className="flex items-center justify-between border-b border-[#E2E0D8] pb-3">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#4B35E0]">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#2E269E]">
               Edit Event Profile &amp; Gallery · {event.code}
             </span>
-            <h3 className="font-heading font-extrabold text-xl text-[#0E1030]">{event.name}</h3>
+            <h3 className="font-heading font-extrabold text-xl text-[#11131C]">{event.name}</h3>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1.5 rounded-full hover:bg-[#F6F7FC] cursor-pointer"
+            className="p-1.5 rounded-full hover:bg-[#F7F6F2] cursor-pointer"
           >
-            <X className="w-5 h-5 text-[#5B5F85]" />
+            <X className="w-5 h-5 text-[#575B70]" />
           </button>
         </div>
 
         {errorMsg ? (
-          <div className="p-3 rounded-xl bg-[#D13A3A]/10 border border-[#D13A3A]/30 text-xs font-semibold text-[#D13A3A]">
+          <div className="p-3 rounded-xl bg-[#C43232]/10 border border-[#C43232]/30 text-xs font-semibold text-[#C43232]">
             {errorMsg}
           </div>
         ) : null}
@@ -253,23 +253,23 @@ export function EventProfileModal({ event, onClose, onSaved }: EventProfileModal
           <div className="grid sm:grid-cols-2 gap-4">
             {eventType !== "ticketed_event" ? (
               <div>
-                <label className="block font-bold text-[#5B5F85] uppercase mb-1.5">
+                <label className="block font-bold text-[#575B70] uppercase mb-1.5">
                   Voting Event Flyer (Events Page)
                 </label>
                 <div className="space-y-2">
                   {bannerUrl ? (
-                    <div className="relative rounded-2xl overflow-hidden border border-[#D9DBEA] aspect-[4/3] bg-[#0E1030]">
+                    <div className="relative rounded-2xl overflow-hidden border border-[#E2E0D8] aspect-[4/3] bg-[#11131C]">
                       <img src={bannerUrl} alt={name} className="w-full h-full object-cover" />
                       <button
                         type="button"
                         onClick={() => setBannerUrl("")}
-                        className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-black/70 text-white text-[10px] font-bold hover:bg-[#D13A3A] cursor-pointer"
+                        className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-black/70 text-white text-[10px] font-bold hover:bg-[#C43232] cursor-pointer"
                       >
                         <Trash2 className="w-3 h-3" /> Remove
                       </button>
                     </div>
                   ) : null}
-                  <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#E8E5FD] text-[#4B35E0] font-bold hover:bg-[#DBD5FC] cursor-pointer">
+                  <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#ECEBFF] text-[#2E269E] font-bold hover:bg-[#DBD5FC] cursor-pointer">
                     {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
                     <span>{uploading ? "Uploading..." : bannerUrl ? "Replace Voting Flyer" : "Upload Voting Flyer"}</span>
                     <input
@@ -285,23 +285,23 @@ export function EventProfileModal({ event, onClose, onSaved }: EventProfileModal
             ) : null}
 
             <div className={eventType === "ticketed_event" ? "sm:col-span-2" : ""}>
-              <label className="block font-bold text-[#5B5F85] uppercase mb-1.5">
+              <label className="block font-bold text-[#575B70] uppercase mb-1.5">
                 Ticket Event Flyer (Shown on /tickets Only)
               </label>
               <div className="space-y-2">
                 {ticketFlyerUrl ? (
-                  <div className="relative rounded-2xl overflow-hidden border border-[#D9DBEA] aspect-[4/3] bg-[#0E1030]">
+                  <div className="relative rounded-2xl overflow-hidden border border-[#E2E0D8] aspect-[4/3] bg-[#11131C]">
                     <img src={ticketFlyerUrl} alt={`${name} ticket flyer`} className="w-full h-full object-cover" />
                     <button
                       type="button"
                       onClick={() => setTicketFlyerUrl("")}
-                      className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-black/70 text-white text-[10px] font-bold hover:bg-[#D13A3A] cursor-pointer"
+                      className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-black/70 text-white text-[10px] font-bold hover:bg-[#C43232] cursor-pointer"
                     >
                       <Trash2 className="w-3 h-3" /> Remove
                     </button>
                   </div>
                 ) : null}
-                <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FDF3D6] text-[#C77700] font-bold hover:bg-[#FCE8B2] cursor-pointer">
+                <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FDF5E2] text-[#A36E0A] font-bold hover:bg-[#FCE8B2] cursor-pointer">
                   {uploadingTicketFlyer ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
                   <span>
                     {uploadingTicketFlyer
@@ -323,12 +323,12 @@ export function EventProfileModal({ event, onClose, onSaved }: EventProfileModal
           </div>
 
           {/* Event Gallery Photos Section */}
-          <div className="p-4 rounded-2xl bg-[#F6F7FC] border border-[#D9DBEA] space-y-3">
+          <div className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-[#0E1030] inline-flex items-center gap-1.5">
-                <Images className="w-4 h-4 text-[#4B35E0]" /> Event Photo Gallery ({galleryItems.length})
+              <span className="font-bold text-[#11131C] inline-flex items-center gap-1.5">
+                <Images className="w-4 h-4 text-[#2E269E]" /> Event Photo Gallery ({galleryItems.length})
               </span>
-              <span className="text-[11px] text-[#5B5F85]">Shown in the Event &quot;Gallery&quot; tab</span>
+              <span className="text-[11px] text-[#575B70]">Shown in the Event &quot;Gallery&quot; tab</span>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-2">
@@ -337,9 +337,9 @@ export function EventProfileModal({ event, onClose, onSaved }: EventProfileModal
                 value={newGalleryCaption}
                 onChange={(e) => setNewGalleryCaption(e.target.value)}
                 placeholder="Optional photo caption before uploading..."
-                className="flex-1 px-3 py-2 rounded-xl bg-white border border-[#D9DBEA] text-xs text-[#0E1030]"
+                className="flex-1 px-3 py-2 rounded-xl bg-white border border-[#E2E0D8] text-xs text-[#11131C]"
               />
-              <label className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#4B35E0] text-white font-bold hover:bg-[#3B28B8] cursor-pointer shrink-0">
+              <label className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2E269E] text-white font-bold hover:bg-[#221B7A] cursor-pointer shrink-0">
                 {uploadingGallery ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
                 <span>{uploadingGallery ? "Uploading..." : "Add Gallery Photo"}</span>
                 <input
@@ -357,14 +357,14 @@ export function EventProfileModal({ event, onClose, onSaved }: EventProfileModal
                 {galleryItems.map((g) => (
                   <div
                     key={g.id}
-                    className="relative group rounded-xl overflow-hidden border border-[#D9DBEA] aspect-square bg-[#0E1030]"
+                    className="relative group rounded-xl overflow-hidden border border-[#E2E0D8] aspect-square bg-[#11131C]"
                   >
                     <img src={g.image_url} alt={g.caption} className="w-full h-full object-cover" />
                     <button
                       type="button"
                       onClick={() => void handleDeleteGalleryPhoto(g.id)}
                       title="Remove gallery photo"
-                      className="absolute top-1.5 right-1.5 p-1 rounded-md bg-black/75 text-white hover:bg-[#D13A3A] cursor-pointer"
+                      className="absolute top-1.5 right-1.5 p-1 rounded-md bg-black/75 text-white hover:bg-[#C43232] cursor-pointer"
                     >
                       <Trash2 className="w-3 h-3" />
                     </button>
@@ -372,42 +372,42 @@ export function EventProfileModal({ event, onClose, onSaved }: EventProfileModal
                 ))}
               </div>
             ) : (
-              <p className="text-[11px] text-[#5B5F85]">
+              <p className="text-[11px] text-[#575B70]">
                 No custom event gallery photos added yet. Contestant portraits and the event cover banner are automatically included in the public Gallery tab.
               </p>
             )}
           </div>
 
           <div>
-            <label className="block font-bold text-[#5B5F85] uppercase mb-1">Event Title *</label>
+            <label className="block font-bold text-[#575B70] uppercase mb-1">Event Title *</label>
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
             />
           </div>
 
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-[#5B5F85] uppercase mb-1">Short Code *</label>
+              <label className="block font-bold text-[#575B70] uppercase mb-1">Short Code *</label>
               <input
                 type="text"
                 required
                 maxLength={16}
                 value={publicCode}
                 onChange={(e) => setPublicCode(e.target.value.toUpperCase())}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] font-mono text-sm text-[#0E1030]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] font-mono text-sm text-[#11131C]"
               />
             </div>
 
             <div>
-              <label className="block font-bold text-[#5B5F85] uppercase mb-1">Competition Type</label>
+              <label className="block font-bold text-[#575B70] uppercase mb-1">Competition Type</label>
               <select
                 value={eventType}
                 onChange={(e) => setEventType(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
               >
                 <option value="ticketed_event">Ticket-Only Event (Movie Premiere / Show / Concert)</option>
                 <option value="beauty_pageant">Beauty Pageant</option>
@@ -421,17 +421,17 @@ export function EventProfileModal({ event, onClose, onSaved }: EventProfileModal
 
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-[#5B5F85] uppercase mb-1">Venue / Location</label>
+              <label className="block font-bold text-[#575B70] uppercase mb-1">Venue / Location</label>
               <input
                 type="text"
                 value={venue}
                 onChange={(e) => setVenue(e.target.value)}
                 placeholder="e.g. National Theatre, Accra"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
               />
             </div>
             <div>
-              <label className="block font-bold text-[#5B5F85] uppercase mb-1">
+              <label className="block font-bold text-[#575B70] uppercase mb-1">
                 Specific Event Date &amp; Time {eventType === "ticketed_event" ? "*" : "(For Show / Finale)"}
               </label>
               <input
@@ -439,17 +439,17 @@ export function EventProfileModal({ event, onClose, onSaved }: EventProfileModal
                 required={eventType === "ticketed_event"}
                 value={eventDateLocal}
                 onChange={(e) => setEventDateLocal(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
               />
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#F6F7FC] border border-[#D9DBEA] space-y-3">
+          <div className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <span className="font-bold text-[#0E1030] inline-flex items-center gap-1.5">
-                <Calendar className="w-4 h-4 text-[#4B35E0]" /> Voting Duration &amp; Schedule
+              <span className="font-bold text-[#11131C] inline-flex items-center gap-1.5">
+                <Calendar className="w-4 h-4 text-[#2E269E]" /> Voting Duration &amp; Schedule
               </span>
-              <div className="grid grid-cols-2 gap-1.5 bg-white p-1 rounded-xl border border-[#D9DBEA]">
+              <div className="grid grid-cols-2 gap-1.5 bg-white p-1 rounded-xl border border-[#E2E0D8]">
                 {(
                   [
                     { id: "tba", label: "TBA / Open-Ended" },
@@ -462,8 +462,8 @@ export function EventProfileModal({ event, onClose, onSaved }: EventProfileModal
                     onClick={() => setDurationMode(mode.id)}
                     className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                       durationMode === mode.id
-                        ? "bg-[#4B35E0] text-white"
-                        : "text-[#5B5F85] hover:text-[#0E1030]"
+                        ? "bg-[#2E269E] text-white"
+                        : "text-[#575B70] hover:text-[#11131C]"
                     }`}
                   >
                     {mode.label}
@@ -475,55 +475,55 @@ export function EventProfileModal({ event, onClose, onSaved }: EventProfileModal
             {durationMode === "scheduled" ? (
               <div className="grid sm:grid-cols-2 gap-3 pt-1">
                 <div>
-                  <label className="block font-bold text-[#5B5F85] uppercase mb-1">Voting Opens At</label>
+                  <label className="block font-bold text-[#575B70] uppercase mb-1">Voting Opens At</label>
                   <input
                     type="datetime-local"
                     value={opensLocal}
                     onChange={(e) => setOpensLocal(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-white border border-[#D9DBEA] text-xs text-[#0E1030]"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E0D8] text-xs text-[#11131C]"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-[#5B5F85] uppercase mb-1">Voting Closes At</label>
+                  <label className="block font-bold text-[#575B70] uppercase mb-1">Voting Closes At</label>
                   <input
                     type="datetime-local"
                     value={closesLocal}
                     onChange={(e) => setClosesLocal(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-white border border-[#D9DBEA] text-xs text-[#0E1030]"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E0D8] text-xs text-[#11131C]"
                   />
                 </div>
               </div>
             ) : (
-              <p className="text-[11px] text-[#5B5F85]">
+              <p className="text-[11px] text-[#575B70]">
                 No fixed closing date (shown as <strong>Open / TBA</strong>). Voting remains open whenever activated until manually paused or ended.
               </p>
             )}
           </div>
 
           <div>
-            <label className="block font-bold text-[#5B5F85] uppercase mb-1">Event Description / Overview</label>
+            <label className="block font-bold text-[#575B70] uppercase mb-1">Event Description / Overview</label>
             <textarea
               rows={3}
               maxLength={2000}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe the competition, rules, or schedule..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#D9DBEA]">
+          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#E2E0D8]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl border border-[#D9DBEA] text-xs font-bold text-[#5B5F85] hover:text-[#0E1030] cursor-pointer"
+              className="px-4 py-2.5 rounded-xl border border-[#E2E0D8] text-xs font-bold text-[#575B70] hover:text-[#11131C] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving || uploading || uploadingTicketFlyer || uploadingGallery}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#4B35E0] text-white text-xs font-bold hover:bg-[#3B28B8] disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A] disabled:opacity-50 cursor-pointer"
             >
               {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
               <span>{saving ? "Saving..." : "Save Event Profile"}</span>

@@ -17,7 +17,6 @@ import { AdminCmsPanel } from "@/components/admin/AdminCmsPanel";
 import { AdminAuditLogPanel, type AdminAuditLogRow } from "@/components/admin/AdminAuditLogPanel";
 import type { PlatformCmsSettings, PlatformMarqueeItemRow } from "@/lib/cms";
 import {
-  ShieldCheck,
   Building2,
   Landmark,
   CheckCircle2,
@@ -535,22 +534,21 @@ export function AdminConsoleClient({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F7FC]">
+    <div className="min-h-screen flex flex-col bg-[#F7F6F2]">
       <Navbar />
 
       <main className="flex-1 py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="bg-gradient-to-r from-[#0E1030] to-[#231B68] text-white rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F2A900] text-[#0E1030] text-xs font-extrabold uppercase tracking-wider">
-                <ShieldCheck className="w-3.5 h-3.5" /> Super Admin Authority · {adminEmail}
-              </div>
-              <h1 className="font-heading font-extrabold text-2xl sm:text-3xl">
-                TekVotes Central Treasury &amp; Governance Console
+          <div className="bg-[#11131C] text-white rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-1.5">
+              <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-white">
+                Super Admin Treasury &amp; Governance
               </h1>
-              <p className="text-xs sm:text-sm text-white/80 max-w-3xl">
-                Manage <code className="font-mono text-[#F2A900]">v_event_funds</code>,{" "}
-                <code className="font-mono text-[#F2A900]">v_org_funds</code>, contestant profiles &amp; portraits, and organizer approvals.
+              <p className="text-xs font-mono text-[#EAB338]">
+                Signed in as {adminEmail}
+              </p>
+              <p className="text-xs sm:text-sm text-[#C9CBD6] max-w-3xl pt-1">
+                Review organiser applications, approve or pause events, release escrow funds, execute Paystack refunds, and inspect the audit log.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
@@ -558,7 +556,7 @@ export function AdminConsoleClient({
                 type="button"
                 disabled={eventFunds.length === 0}
                 onClick={openCreateProfile}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#F2A900] text-[#0E1030] font-bold text-xs hover:bg-[#D99600] disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#EAB338] text-[#11131C] font-bold text-xs hover:bg-[#D49C1F] disabled:opacity-50 cursor-pointer"
               >
                 <Plus className="w-4 h-4" /> Add Contestant Profile
               </button>
@@ -582,8 +580,8 @@ export function AdminConsoleClient({
             <div
               className={`p-4 rounded-2xl border text-xs font-semibold flex items-center gap-2 ${
                 notice.kind === "ok"
-                  ? "bg-[#E6F8F0] border-[#0F9D6B]/30 text-[#0F9D6B]"
-                  : "bg-[#D13A3A]/10 border-[#D13A3A]/30 text-[#D13A3A]"
+                  ? "bg-[#E6F6EF] border-[#0D8A5B]/30 text-[#0D8A5B]"
+                  : "bg-[#C43232]/10 border-[#C43232]/30 text-[#C43232]"
               }`}
             >
               {notice.kind === "ok" ? (
@@ -596,48 +594,48 @@ export function AdminConsoleClient({
           ) : null}
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            <div className="bg-white p-5 rounded-2xl border border-[#D9DBEA] shadow-xs">
-              <span className="text-xs font-semibold text-[#5B5F85]">Credited Collections</span>
-              <div className="font-heading font-extrabold text-2xl text-[#0E1030] mt-1">
+            <div className="bg-white p-5 rounded-2xl border border-[#E2E0D8] shadow-xs">
+              <span className="text-xs font-semibold text-[#575B70]">Credited Collections</span>
+              <div className="font-heading font-extrabold text-2xl text-[#11131C] mt-1">
                 {fmtGhs(totals.grossCollectedMinor)}
               </div>
-              <span className="text-[11px] text-[#5B5F85] mt-1 block">
+              <span className="text-[11px] text-[#575B70] mt-1 block">
                 Base votes + voter fee surcharges
               </span>
             </div>
 
-            <div className="bg-white p-5 rounded-2xl border border-[#D9DBEA] shadow-xs">
-              <span className="text-xs font-semibold text-[#5B5F85]">Platform Commission (10%)</span>
-              <div className="font-heading font-extrabold text-2xl text-[#4B35E0] mt-1">
+            <div className="bg-white p-5 rounded-2xl border border-[#E2E0D8] shadow-xs">
+              <span className="text-xs font-semibold text-[#575B70]">Platform Commission (10%)</span>
+              <div className="font-heading font-extrabold text-2xl text-[#2E269E] mt-1">
                 {fmtGhs(totals.commissionMinor)}
               </div>
-              <span className="text-[11px] text-[#0F9D6B] font-semibold mt-1 block">
+              <span className="text-[11px] text-[#0D8A5B] font-semibold mt-1 block">
                 Earned on base vote amount (OD-01)
               </span>
             </div>
 
-            <div className="bg-white p-5 rounded-2xl border border-[#D9DBEA] shadow-xs">
-              <span className="text-xs font-semibold text-[#5B5F85]">Held Escrow (L-ORG-PEND)</span>
-              <div className="font-heading font-extrabold text-2xl text-[#C77700] mt-1">
+            <div className="bg-white p-5 rounded-2xl border border-[#E2E0D8] shadow-xs">
+              <span className="text-xs font-semibold text-[#575B70]">Held Escrow (L-ORG-PEND)</span>
+              <div className="font-heading font-extrabold text-2xl text-[#A36E0A] mt-1">
                 {fmtGhs(totals.activeEscrowMinor)}
               </div>
-              <span className="text-[11px] text-[#5B5F85] mt-1 block">
+              <span className="text-[11px] text-[#575B70] mt-1 block">
                 Locked until event closes &amp; funds release
               </span>
             </div>
 
-            <div className="bg-white p-5 rounded-2xl border border-[#D9DBEA] shadow-xs">
-              <span className="text-xs font-semibold text-[#5B5F85]">Available Post-Close (L-ORG-AVAIL)</span>
-              <div className="font-heading font-extrabold text-2xl text-[#0F9D6B] mt-1">
+            <div className="bg-white p-5 rounded-2xl border border-[#E2E0D8] shadow-xs">
+              <span className="text-xs font-semibold text-[#575B70]">Available Post-Close (L-ORG-AVAIL)</span>
+              <div className="font-heading font-extrabold text-2xl text-[#0D8A5B] mt-1">
                 {fmtGhs(totals.closedAvailableMinor)}
               </div>
-              <span className="text-[11px] text-[#0F9D6B] font-semibold mt-1 block">
+              <span className="text-[11px] text-[#0D8A5B] font-semibold mt-1 block">
                 Eligible for post-close settlement
               </span>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 border-b border-[#D9DBEA] pb-3">
+          <div className="flex flex-wrap items-center gap-2 border-b border-[#E2E0D8] pb-3">
             {(
               [
                 { id: "treasury", label: "Event & Org Fund Ledgers (v_event_funds / v_org_funds)", Icon: Landmark },
@@ -671,8 +669,8 @@ export function AdminConsoleClient({
                 onClick={() => setActiveTab(id)}
                 className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   activeTab === id
-                    ? "bg-[#4B35E0] text-white shadow-sm"
-                    : "bg-white text-[#5B5F85] hover:text-[#0E1030] border border-[#D9DBEA]"
+                    ? "bg-[#2E269E] text-white shadow-sm"
+                    : "bg-white text-[#575B70] hover:text-[#11131C] border border-[#E2E0D8]"
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -683,18 +681,18 @@ export function AdminConsoleClient({
 
           {activeTab === "treasury" && (
             <>
-              <div className="bg-white rounded-2xl border border-[#D9DBEA] p-6 space-y-4 shadow-xs">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#D9DBEA] pb-4">
+              <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-4 shadow-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E2E0D8] pb-4">
                   <div>
-                    <span className="text-xs font-bold uppercase text-[#4B35E0] flex items-center gap-1.5">
+                    <span className="text-xs font-bold uppercase text-[#2E269E] flex items-center gap-1.5">
                       <FileSpreadsheet className="w-4 h-4" /> Ledger View: public.v_event_funds
                     </span>
-                    <h2 className="font-heading font-bold text-lg text-[#0E1030] mt-0.5">
+                    <h2 className="font-heading font-bold text-lg text-[#11131C] mt-0.5">
                       Per-Event Fund Records &amp; Lifecycle Controls
                     </h2>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-semibold text-[#0F9D6B] bg-[#E6F8F0] px-3 py-1 rounded-full">
+                    <span className="text-xs font-semibold text-[#0D8A5B] bg-[#E6F6EF] px-3 py-1 rounded-full">
                       Double-Entry Balanced (SUM Debit = SUM Credit)
                     </span>
                     <button
@@ -730,7 +728,7 @@ export function AdminConsoleClient({
                           ])
                         )
                       }
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#D9DBEA] bg-white text-xs font-bold text-[#0E1030] hover:border-[#4B35E0] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E2E0D8] bg-white text-xs font-bold text-[#11131C] hover:border-[#2E269E] cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" /> Export CSV
                     </button>
@@ -740,7 +738,7 @@ export function AdminConsoleClient({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="border-b border-[#D9DBEA] text-[#5B5F85] uppercase">
+                      <tr className="border-b border-[#E2E0D8] text-[#575B70] uppercase">
                         <th className="py-3 px-3">Event</th>
                         <th className="py-3 px-3">Organization</th>
                         <th className="py-3 px-3">State</th>
@@ -752,29 +750,29 @@ export function AdminConsoleClient({
                         <th className="py-3 px-3 text-right">Controls</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#D9DBEA]">
+                    <tbody className="divide-y divide-[#E2E0D8]">
                       {eventFunds.map((ef) => {
                         const isBusy = busyId === ef.id;
                         return (
-                          <tr key={ef.id} className="hover:bg-[#F6F7FC]">
+                          <tr key={ef.id} className="hover:bg-[#F7F6F2]">
                             <td className="py-3.5 px-3">
-                              <span className="font-mono font-bold text-[#4B35E0] mr-1.5">{ef.eventCode}</span>
-                              <Link href={`/competitions/${ef.slug}`} className="font-semibold text-[#0E1030] hover:underline">
+                              <span className="font-mono font-bold text-[#2E269E] mr-1.5">{ef.eventCode}</span>
+                              <Link href={`/competitions/${ef.slug}`} className="font-semibold text-[#11131C] hover:underline">
                                 {ef.eventName}
                               </Link>
                             </td>
-                            <td className="py-3.5 px-3 text-[#5B5F85]">{ef.orgName}</td>
+                            <td className="py-3.5 px-3 text-[#575B70]">{ef.orgName}</td>
                             <td className="py-3.5 px-3 space-x-1.5">
-                              <span className="px-2 py-0.5 rounded-full font-bold bg-[#E8E5FD] text-[#4B35E0]">
+                              <span className="px-2 py-0.5 rounded-full font-bold bg-[#ECEBFF] text-[#2E269E]">
                                 {ef.approvalStatus}
                               </span>
                               <span
                                 className={`px-2 py-0.5 rounded-full font-bold ${
                                   ef.votingStatus === "active"
-                                    ? "bg-[#E6F8F0] text-[#0F9D6B]"
+                                    ? "bg-[#E6F6EF] text-[#0D8A5B]"
                                     : ef.votingStatus === "closed"
-                                    ? "bg-[#D9DBEA] text-[#0E1030]"
-                                    : "bg-[#FDF3D6] text-[#C77700]"
+                                    ? "bg-[#E2E0D8] text-[#11131C]"
+                                    : "bg-[#FDF5E2] text-[#A36E0A]"
                                 }`}
                               >
                                 {ef.votingStatus}
@@ -793,31 +791,31 @@ export function AdminConsoleClient({
                                     onChange={(e) =>
                                       setCommissionInputs((prev) => ({ ...prev, [ef.id]: e.target.value }))
                                     }
-                                    className="w-16 px-2 py-1 rounded-lg bg-[#F6F7FC] border border-[#D9DBEA] font-mono text-xs text-[#0E1030]"
+                                    className="w-16 px-2 py-1 rounded-lg bg-[#F7F6F2] border border-[#E2E0D8] font-mono text-xs text-[#11131C]"
                                   />
                                   <button
                                     type="button"
                                     disabled={busyId === `comm-${ef.id}`}
                                     onClick={() => void saveEventCommission(ef.id)}
-                                    className="px-2 py-1 rounded-lg bg-[#E8E5FD] text-[#4B35E0] font-bold hover:bg-[#DBD5FC] disabled:opacity-50 cursor-pointer"
+                                    className="px-2 py-1 rounded-lg bg-[#ECEBFF] text-[#2E269E] font-bold hover:bg-[#DBD5FC] disabled:opacity-50 cursor-pointer"
                                   >
                                     {busyId === `comm-${ef.id}` ? "..." : "Save"}
                                   </button>
                                 </div>
                               ) : (
-                                <span className="inline-flex items-center gap-1 font-mono font-bold text-[#5B5F85]">
+                                <span className="inline-flex items-center gap-1 font-mono font-bold text-[#575B70]">
                                   <Lock className="w-3 h-3" /> {(ef.commissionBps / 100).toFixed(1)}%
                                 </span>
                               )}
                             </td>
                             <td className="py-3.5 px-3 font-mono">{fmtGhs(ef.grossCollectedMinor, ef.currency)}</td>
-                            <td className="py-3.5 px-3 font-mono text-[#4B35E0] font-semibold">
+                            <td className="py-3.5 px-3 font-mono text-[#2E269E] font-semibold">
                               {fmtGhs(ef.commissionMinor, ef.currency)}
                             </td>
-                            <td className="py-3.5 px-3 font-mono text-[#C77700] font-semibold">
+                            <td className="py-3.5 px-3 font-mono text-[#A36E0A] font-semibold">
                               {fmtGhs(ef.pendingEscrowMinor, ef.currency)}
                             </td>
-                            <td className="py-3.5 px-3 font-mono font-bold text-[#0F9D6B]">
+                            <td className="py-3.5 px-3 font-mono font-bold text-[#0D8A5B]">
                               {fmtGhs(ef.availableMinor, ef.currency)}
                             </td>
                             <td className="py-3.5 px-3 text-right">
@@ -840,7 +838,7 @@ export function AdminConsoleClient({
                                       votingClosesAt: ef.votingClosesAt,
                                     })
                                   }
-                                  className="px-2.5 py-1 rounded-lg border border-[#D9DBEA] bg-white text-[#0E1030] font-bold hover:border-[#4B35E0] hover:text-[#4B35E0] inline-flex items-center gap-1 cursor-pointer"
+                                  className="px-2.5 py-1 rounded-lg border border-[#E2E0D8] bg-white text-[#11131C] font-bold hover:border-[#2E269E] hover:text-[#2E269E] inline-flex items-center gap-1 cursor-pointer"
                                 >
                                   <Pencil className="w-3 h-3" /> Edit
                                 </button>
@@ -849,7 +847,7 @@ export function AdminConsoleClient({
                                     type="button"
                                     disabled={isBusy}
                                     onClick={() => void runEventAction(ef.id, "approve")}
-                                    className="px-2.5 py-1 rounded-lg bg-[#0F9D6B] text-white font-bold hover:bg-[#0C8258] disabled:opacity-50 cursor-pointer"
+                                    className="px-2.5 py-1 rounded-lg bg-[#0D8A5B] text-white font-bold hover:bg-[#0C8258] disabled:opacity-50 cursor-pointer"
                                   >
                                     {isBusy ? <Loader2 className="w-3 h-3 animate-spin" /> : "Approve"}
                                   </button>
@@ -858,7 +856,7 @@ export function AdminConsoleClient({
                                     type="button"
                                     disabled={isBusy}
                                     onClick={() => void runEventAction(ef.id, "open_voting")}
-                                    className="px-2.5 py-1 rounded-lg bg-[#4B35E0] text-white font-bold hover:bg-[#3B28B8] disabled:opacity-50 cursor-pointer"
+                                    className="px-2.5 py-1 rounded-lg bg-[#2E269E] text-white font-bold hover:bg-[#221B7A] disabled:opacity-50 cursor-pointer"
                                   >
                                     Open Voting
                                   </button>
@@ -868,7 +866,7 @@ export function AdminConsoleClient({
                                       type="button"
                                       disabled={isBusy}
                                       onClick={() => void runEventAction(ef.id, "pause", "Admin review pause")}
-                                      className="px-2.5 py-1 rounded-lg bg-[#FDF3D6] text-[#C77700] font-bold hover:bg-[#FCE8B2] disabled:opacity-50 cursor-pointer inline-flex items-center gap-1"
+                                      className="px-2.5 py-1 rounded-lg bg-[#FDF5E2] text-[#A36E0A] font-bold hover:bg-[#FCE8B2] disabled:opacity-50 cursor-pointer inline-flex items-center gap-1"
                                     >
                                       <PauseCircle className="w-3 h-3" /> Pause
                                     </button>
@@ -876,9 +874,9 @@ export function AdminConsoleClient({
                                       type="button"
                                       disabled={isBusy}
                                       onClick={() => void runEventAction(ef.id, "close")}
-                                      className="px-2.5 py-1 rounded-lg bg-[#0E1030] text-white font-bold hover:bg-[#1A1D47] disabled:opacity-50 cursor-pointer inline-flex items-center gap-1"
+                                      className="px-2.5 py-1 rounded-lg bg-[#11131C] text-white font-bold hover:bg-[#1C1F2E] disabled:opacity-50 cursor-pointer inline-flex items-center gap-1"
                                     >
-                                      <Power className="w-3 h-3 text-[#F2A900]" /> End Event
+                                      <Power className="w-3 h-3 text-[#EAB338]" /> End Event
                                     </button>
                                   </>
                                 ) : ef.votingStatus === "paused" ? (
@@ -887,7 +885,7 @@ export function AdminConsoleClient({
                                       type="button"
                                       disabled={isBusy}
                                       onClick={() => void runEventAction(ef.id, "resume", "Admin resumed voting")}
-                                      className="px-2.5 py-1 rounded-lg bg-[#0F9D6B] text-white font-bold hover:bg-[#0C8258] disabled:opacity-50 cursor-pointer inline-flex items-center gap-1"
+                                      className="px-2.5 py-1 rounded-lg bg-[#0D8A5B] text-white font-bold hover:bg-[#0C8258] disabled:opacity-50 cursor-pointer inline-flex items-center gap-1"
                                     >
                                       <PlayCircle className="w-3 h-3" /> Resume
                                     </button>
@@ -895,9 +893,9 @@ export function AdminConsoleClient({
                                       type="button"
                                       disabled={isBusy}
                                       onClick={() => void runEventAction(ef.id, "close")}
-                                      className="px-2.5 py-1 rounded-lg bg-[#0E1030] text-white font-bold hover:bg-[#1A1D47] disabled:opacity-50 cursor-pointer inline-flex items-center gap-1"
+                                      className="px-2.5 py-1 rounded-lg bg-[#11131C] text-white font-bold hover:bg-[#1C1F2E] disabled:opacity-50 cursor-pointer inline-flex items-center gap-1"
                                     >
-                                      <Power className="w-3 h-3 text-[#F2A900]" /> End Event
+                                      <Power className="w-3 h-3 text-[#EAB338]" /> End Event
                                     </button>
                                   </>
                                 ) : ef.pendingEscrowMinor > 0 ? (
@@ -905,16 +903,16 @@ export function AdminConsoleClient({
                                     type="button"
                                     disabled={isBusy}
                                     onClick={() => void runEventAction(ef.id, "release_funds")}
-                                    className="px-3 py-1.5 rounded-lg bg-[#4B35E0] text-white font-bold hover:bg-[#3B28B8] disabled:opacity-50 cursor-pointer"
+                                    className="px-3 py-1.5 rounded-lg bg-[#2E269E] text-white font-bold hover:bg-[#221B7A] disabled:opacity-50 cursor-pointer"
                                   >
                                     Release Closed Funds
                                   </button>
                                 ) : ef.availableMinor > 0 ? (
-                                  <span className="inline-flex items-center gap-1 text-[#0F9D6B] font-bold">
+                                  <span className="inline-flex items-center gap-1 text-[#0D8A5B] font-bold">
                                     <CheckCircle2 className="w-3.5 h-3.5" /> Available to Settle
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center gap-1 text-[#5B5F85] font-semibold">
+                                  <span className="inline-flex items-center gap-1 text-[#575B70] font-semibold">
                                     <Lock className="w-3.5 h-3.5" /> Closed
                                   </span>
                                 )}
@@ -926,7 +924,7 @@ export function AdminConsoleClient({
                                     setDeletingEvent(ef);
                                   }}
                                   title={`Delete ${ef.eventName}`}
-                                  className="px-2.5 py-1 rounded-lg border border-[#D13A3A]/30 bg-white text-[#D13A3A] font-bold hover:bg-[#D13A3A]/10 disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
+                                  className="px-2.5 py-1 rounded-lg border border-[#C43232]/30 bg-white text-[#C43232] font-bold hover:bg-[#C43232]/10 disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
                                 >
                                   <Trash2 className="w-3 h-3" /> Delete
                                 </button>
@@ -937,7 +935,7 @@ export function AdminConsoleClient({
                       })}
                       {eventFunds.length === 0 ? (
                         <tr>
-                          <td colSpan={9} className="py-8 text-center text-[#5B5F85]">
+                          <td colSpan={9} className="py-8 text-center text-[#575B70]">
                             No events created yet.
                           </td>
                         </tr>
@@ -947,21 +945,21 @@ export function AdminConsoleClient({
                 </div>
               </div>
 
-              <div className="bg-white rounded-2xl border border-[#D9DBEA] p-6 space-y-4 shadow-xs">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#D9DBEA] pb-4">
+              <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-4 shadow-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E2E0D8] pb-4">
                   <div>
-                    <span className="text-xs font-bold uppercase text-[#4B35E0]">Organiser Withdrawals</span>
-                    <h2 className="font-heading font-bold text-lg text-[#0E1030]">
+                    <span className="text-xs font-bold uppercase text-[#2E269E]">Organiser Withdrawals</span>
+                    <h2 className="font-heading font-bold text-lg text-[#11131C]">
                       Payout Requests &amp; Settlement Processing
                     </h2>
                   </div>
-                  <span className="text-xs font-semibold text-[#5B5F85]">
+                  <span className="text-xs font-semibold text-[#575B70]">
                     {settlements.filter((s) => s.status === "requested").length} awaiting payout
                   </span>
                 </div>
 
                 {settlements.length === 0 ? (
-                  <p className="text-xs text-[#5B5F85]">No organizer payout requests submitted yet.</p>
+                  <p className="text-xs text-[#575B70]">No organizer payout requests submitted yet.</p>
                 ) : (
                   <div className="space-y-3">
                     {settlements.map((sr) => {
@@ -972,25 +970,25 @@ export function AdminConsoleClient({
                       return (
                         <div
                           key={sr.id}
-                          className="p-4 rounded-2xl bg-[#F6F7FC] border border-[#D9DBEA] flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs"
+                          className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs"
                         >
                           <div>
                             <div className="flex items-center gap-2">
-                              <strong className="text-sm text-[#0E1030]">{sr.orgName}</strong>
+                              <strong className="text-sm text-[#11131C]">{sr.orgName}</strong>
                               <span
                                 className={`px-2 py-0.5 rounded-full font-bold text-[10px] uppercase ${
                                   sr.status === "completed"
-                                    ? "bg-[#E6F8F0] text-[#0F9D6B]"
+                                    ? "bg-[#E6F6EF] text-[#0D8A5B]"
                                     : sr.status === "rejected"
-                                    ? "bg-[#D13A3A]/10 text-[#D13A3A]"
-                                    : "bg-[#FDF3D6] text-[#C77700]"
+                                    ? "bg-[#C43232]/10 text-[#C43232]"
+                                    : "bg-[#FDF5E2] text-[#A36E0A]"
                                 }`}
                               >
                                 {sr.status}
                               </span>
                             </div>
-                            <p className="text-[#5B5F85] mt-1">
-                              Amount: <strong className="font-mono text-[#0E1030]">{fmtGhs(sr.amountMinor, sr.currency)}</strong> ·{" "}
+                            <p className="text-[#575B70] mt-1">
+                              Amount: <strong className="font-mono text-[#11131C]">{fmtGhs(sr.amountMinor, sr.currency)}</strong> ·{" "}
                               {sr.destinationLabel} ({sr.accountName})
                               {sr.transferRef ? ` · Ref: ${sr.transferRef}` : ""}
                             </p>
@@ -1005,13 +1003,13 @@ export function AdminConsoleClient({
                                   setTransferRefs((prev) => ({ ...prev, [sr.id]: e.target.value }))
                                 }
                                 placeholder="Transfer Ref (optional)"
-                                className="px-3 py-1.5 rounded-xl bg-white border border-[#D9DBEA] text-xs text-[#0E1030]"
+                                className="px-3 py-1.5 rounded-xl bg-white border border-[#E2E0D8] text-xs text-[#11131C]"
                               />
                               <button
                                 type="button"
                                 disabled={isSettleBusy}
                                 onClick={() => void processSettlement(sr.id, "complete")}
-                                className="px-3 py-1.5 rounded-xl bg-[#0F9D6B] text-white font-bold hover:bg-[#0C8258] disabled:opacity-50 cursor-pointer"
+                                className="px-3 py-1.5 rounded-xl bg-[#0D8A5B] text-white font-bold hover:bg-[#0C8258] disabled:opacity-50 cursor-pointer"
                               >
                                 {isSettleBusy ? "Processing..." : "Approve & Mark Paid"}
                               </button>
@@ -1019,7 +1017,7 @@ export function AdminConsoleClient({
                                 type="button"
                                 disabled={isSettleBusy}
                                 onClick={() => void processSettlement(sr.id, "reject")}
-                                className="px-3 py-1.5 rounded-xl border border-[#D13A3A]/30 text-[#D13A3A] font-bold hover:bg-[#D13A3A]/10 disabled:opacity-50 cursor-pointer"
+                                className="px-3 py-1.5 rounded-xl border border-[#C43232]/30 text-[#C43232] font-bold hover:bg-[#C43232]/10 disabled:opacity-50 cursor-pointer"
                               >
                                 Reject
                               </button>
@@ -1032,12 +1030,12 @@ export function AdminConsoleClient({
                 )}
               </div>
 
-              <div className="bg-white rounded-2xl border border-[#D9DBEA] p-6 space-y-4 shadow-xs">
-                <div className="border-b border-[#D9DBEA] pb-4">
-                  <span className="text-xs font-bold uppercase text-[#4B35E0] flex items-center gap-1.5">
+              <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-4 shadow-xs">
+                <div className="border-b border-[#E2E0D8] pb-4">
+                  <span className="text-xs font-bold uppercase text-[#2E269E] flex items-center gap-1.5">
                     <Landmark className="w-4 h-4" /> Ledger View: public.v_org_funds
                   </span>
-                  <h2 className="font-heading font-bold text-lg text-[#0E1030] mt-0.5">
+                  <h2 className="font-heading font-bold text-lg text-[#11131C] mt-0.5">
                     Per-Organization Cumulative Fund Statements
                   </h2>
                 </div>
@@ -1045,7 +1043,7 @@ export function AdminConsoleClient({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="border-b border-[#D9DBEA] text-[#5B5F85] uppercase">
+                      <tr className="border-b border-[#E2E0D8] text-[#575B70] uppercase">
                         <th className="py-3 px-4">Organization</th>
                         <th className="py-3 px-4">Events</th>
                         <th className="py-3 px-4">Credited Base Votes</th>
@@ -1054,22 +1052,22 @@ export function AdminConsoleClient({
                         <th className="py-3 px-4 text-right">Available (L-ORG-AVAIL)</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#D9DBEA]">
+                    <tbody className="divide-y divide-[#E2E0D8]">
                       {orgFunds.map((of) => (
-                        <tr key={of.organizationId} className="hover:bg-[#F6F7FC]">
-                          <td className="py-3.5 px-4 font-bold text-[#0E1030] flex items-center gap-2">
-                            <Building2 className="w-4 h-4 text-[#4B35E0]" />
+                        <tr key={of.organizationId} className="hover:bg-[#F7F6F2]">
+                          <td className="py-3.5 px-4 font-bold text-[#11131C] flex items-center gap-2">
+                            <Building2 className="w-4 h-4 text-[#2E269E]" />
                             {of.orgName}
                           </td>
                           <td className="py-3.5 px-4">{of.eventsCount}</td>
                           <td className="py-3.5 px-4 font-mono">{fmtGhs(of.totalBaseVotesMinor, of.currency)}</td>
-                          <td className="py-3.5 px-4 font-mono text-[#4B35E0] font-semibold">
+                          <td className="py-3.5 px-4 font-mono text-[#2E269E] font-semibold">
                             {fmtGhs(of.totalCommissionMinor, of.currency)}
                           </td>
-                          <td className="py-3.5 px-4 font-mono text-[#C77700] font-semibold">
+                          <td className="py-3.5 px-4 font-mono text-[#A36E0A] font-semibold">
                             {fmtGhs(of.pendingEscrowMinor, of.currency)}
                           </td>
-                          <td className="py-3.5 px-4 text-right font-mono font-extrabold text-[#0F9D6B]">
+                          <td className="py-3.5 px-4 text-right font-mono font-extrabold text-[#0D8A5B]">
                             {fmtGhs(of.availablePostCloseMinor, of.currency)}
                           </td>
                         </tr>
@@ -1082,16 +1080,16 @@ export function AdminConsoleClient({
           )}
 
           {activeTab === "tickets" && (
-            <div className="bg-white rounded-2xl border border-[#D9DBEA] p-6 space-y-5 shadow-xs">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#D9DBEA] pb-4">
+            <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-5 shadow-xs">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E0D8] pb-4">
                 <div>
-                  <span className="text-xs font-bold uppercase text-[#4B35E0] flex items-center gap-1.5">
+                  <span className="text-xs font-bold uppercase text-[#2E269E] flex items-center gap-1.5">
                     <Ticket className="w-4 h-4" /> Separate Box Office Ledger (public.ticket_orders)
                   </span>
-                  <h2 className="font-heading font-bold text-lg text-[#0E1030] mt-0.5">
+                  <h2 className="font-heading font-bold text-lg text-[#11131C] mt-0.5">
                     All Platform Ticket Purchases &amp; Revenue Split ({ticketOrders.length})
                   </h2>
-                  <p className="text-xs text-[#5B5F85]">
+                  <p className="text-xs text-[#575B70]">
                     All ticket payments settle into the central Paystack treasury first, with platform commission deducted and organiser net share held in escrow until post-event release.
                   </p>
                 </div>
@@ -1119,7 +1117,7 @@ export function AdminConsoleClient({
                       ])
                     )
                   }
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#D9DBEA] bg-white text-xs font-bold text-[#0E1030] hover:border-[#4B35E0] disabled:opacity-50 cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E2E0D8] bg-white text-xs font-bold text-[#11131C] hover:border-[#2E269E] disabled:opacity-50 cursor-pointer shrink-0"
                 >
                   <Download className="w-3.5 h-3.5" /> Export Ticket Ledger CSV
                 </button>
@@ -1128,7 +1126,7 @@ export function AdminConsoleClient({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-[#D9DBEA] text-[#5B5F85] uppercase">
+                    <tr className="border-b border-[#E2E0D8] text-[#575B70] uppercase">
                       <th className="py-3 px-3">Ticket Ref</th>
                       <th className="py-3 px-3">Buyer</th>
                       <th className="py-3 px-3">Event &amp; Tier</th>
@@ -1140,33 +1138,33 @@ export function AdminConsoleClient({
                       <th className="py-3 px-3 text-right">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#D9DBEA]">
+                  <tbody className="divide-y divide-[#E2E0D8]">
                     {ticketOrders.map((o) => (
-                      <tr key={o.id} className="hover:bg-[#F6F7FC]">
-                        <td className="py-3 px-3 font-mono font-bold text-[#4B35E0]">{o.reference}</td>
+                      <tr key={o.id} className="hover:bg-[#F7F6F2]">
+                        <td className="py-3 px-3 font-mono font-bold text-[#2E269E]">{o.reference}</td>
                         <td className="py-3 px-3">
-                          <div className="font-bold text-[#0E1030]">{o.buyerName}</div>
-                          <div className="text-[11px] text-[#5B5F85]">{o.buyerPhone}</div>
+                          <div className="font-bold text-[#11131C]">{o.buyerName}</div>
+                          <div className="text-[11px] text-[#575B70]">{o.buyerPhone}</div>
                         </td>
                         <td className="py-3 px-3">
-                          <div className="font-semibold text-[#0E1030]">{o.eventName}</div>
-                          <div className="text-[11px] text-[#5B5F85]">{o.tierName}</div>
+                          <div className="font-semibold text-[#11131C]">{o.eventName}</div>
+                          <div className="text-[11px] text-[#575B70]">{o.tierName}</div>
                         </td>
-                        <td className="py-3 px-3 text-[#5B5F85]">{o.orgName}</td>
+                        <td className="py-3 px-3 text-[#575B70]">{o.orgName}</td>
                         <td className="py-3 px-3 font-mono font-bold">{o.quantity}</td>
                         <td className="py-3 px-3 font-mono">{fmtGhs(o.baseAmountMinor, o.currency)}</td>
-                        <td className="py-3 px-3 font-mono text-[#4B35E0] font-semibold">
+                        <td className="py-3 px-3 font-mono text-[#2E269E] font-semibold">
                           {fmtGhs(o.commissionMinor, o.currency)}
                         </td>
-                        <td className="py-3 px-3 font-mono text-[#0F9D6B] font-bold">
+                        <td className="py-3 px-3 font-mono text-[#0D8A5B] font-bold">
                           {fmtGhs(o.organizerNetMinor, o.currency)}
                         </td>
                         <td className="py-3 px-3 text-right">
                           <span
                             className={`px-2 py-0.5 rounded-full font-bold uppercase text-[10px] ${
                               o.status === "paid"
-                                ? "bg-[#E6F8F0] text-[#0F9D6B]"
-                                : "bg-[#FDF3D6] text-[#C77700]"
+                                ? "bg-[#E6F6EF] text-[#0D8A5B]"
+                                : "bg-[#FDF5E2] text-[#A36E0A]"
                             }`}
                           >
                             {o.status}
@@ -1176,7 +1174,7 @@ export function AdminConsoleClient({
                     ))}
                     {ticketOrders.length === 0 ? (
                       <tr>
-                        <td colSpan={9} className="py-8 text-center text-[#5B5F85]">
+                        <td colSpan={9} className="py-8 text-center text-[#575B70]">
                           No ticket purchases recorded yet.
                         </td>
                       </tr>
@@ -1190,18 +1188,18 @@ export function AdminConsoleClient({
           {activeTab === "contestants" && (
             <div className="space-y-6">
               {activeVisCat ? (
-                <div className="bg-white rounded-2xl border border-[#D9DBEA] p-6 shadow-xs space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#D9DBEA] pb-3">
+                <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 shadow-xs space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E0D8] pb-3">
                     <div>
-                      <span className="text-xs font-bold uppercase text-[#4B35E0]">Rule OD-11 · Super Admin Controls</span>
-                      <h2 className="font-heading font-bold text-base text-[#0E1030]">
+                      <span className="text-xs font-bold uppercase text-[#2E269E]">Rule OD-11 · Super Admin Controls</span>
+                      <h2 className="font-heading font-bold text-base text-[#11131C]">
                         Public &amp; Contestant Leaderboard Visibility
                       </h2>
                     </div>
                     <select
                       value={activeVisCat.id}
                       onChange={(e) => handleSelectVisCat(e.target.value)}
-                      className="px-3 py-2 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs font-semibold text-[#0E1030]"
+                      className="px-3 py-2 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-xs font-semibold text-[#11131C]"
                     >
                       {categories.map((c) => (
                         <option key={c.id} value={c.id}>
@@ -1213,11 +1211,11 @@ export function AdminConsoleClient({
 
                   <div className="grid sm:grid-cols-3 gap-4 text-xs">
                     <div>
-                      <label className="block font-bold text-[#5B5F85] uppercase mb-1.5">Public Results State</label>
+                      <label className="block font-bold text-[#575B70] uppercase mb-1.5">Public Results State</label>
                       <select
                         value={visState}
                         onChange={(e) => setVisState(e.target.value as "hidden" | "live" | "final")}
-                        className="w-full px-3 py-2 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-[#0E1030] font-semibold"
+                        className="w-full px-3 py-2 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-[#11131C] font-semibold"
                       >
                         <option value="live">Live (Public Visible)</option>
                         <option value="hidden">Hidden (Public Hidden)</option>
@@ -1225,11 +1223,11 @@ export function AdminConsoleClient({
                       </select>
                     </div>
                     <div>
-                      <label className="block font-bold text-[#5B5F85] uppercase mb-1.5">Public Display Mode</label>
+                      <label className="block font-bold text-[#575B70] uppercase mb-1.5">Public Display Mode</label>
                       <select
                         value={visMode}
                         onChange={(e) => setVisMode(e.target.value as "ranks_only" | "counts" | "percent")}
-                        className="w-full px-3 py-2 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-[#0E1030] font-semibold"
+                        className="w-full px-3 py-2 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-[#11131C] font-semibold"
                       >
                         <option value="counts">Exact Votes &amp; Ranks</option>
                         <option value="percent">Percentage Share (%)</option>
@@ -1237,15 +1235,15 @@ export function AdminConsoleClient({
                       </select>
                     </div>
                     <div>
-                      <label className="block font-bold text-[#5B5F85] uppercase mb-1.5">Contestant Tracker</label>
+                      <label className="block font-bold text-[#575B70] uppercase mb-1.5">Contestant Tracker</label>
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => setVisContestant((p) => !p)}
                           className={`flex-1 px-3 py-2 rounded-xl border font-bold text-left cursor-pointer ${
                             visContestant
-                              ? "bg-[#E6F8F0] text-[#0F9D6B] border-[#0F9D6B]/40"
-                              : "bg-[#F6F7FC] text-[#5B5F85] border-[#D9DBEA]"
+                              ? "bg-[#E6F6EF] text-[#0D8A5B] border-[#0D8A5B]/40"
+                              : "bg-[#F7F6F2] text-[#575B70] border-[#E2E0D8]"
                           }`}
                         >
                           {visContestant ? "Nominees Visible" : "Nominees Hidden"}
@@ -1254,7 +1252,7 @@ export function AdminConsoleClient({
                           type="button"
                           disabled={busyId === "admin-vis"}
                           onClick={() => void handleSaveCategoryVisibility()}
-                          className="px-4 py-2 rounded-xl bg-[#4B35E0] text-white font-bold hover:bg-[#3B28B8] disabled:opacity-50 cursor-pointer"
+                          className="px-4 py-2 rounded-xl bg-[#2E269E] text-white font-bold hover:bg-[#221B7A] disabled:opacity-50 cursor-pointer"
                         >
                           {busyId === "admin-vis" ? "..." : "Save"}
                         </button>
@@ -1264,11 +1262,11 @@ export function AdminConsoleClient({
                 </div>
               ) : null}
 
-              <div className="bg-white rounded-2xl border border-[#D9DBEA] p-6 space-y-5 shadow-xs">
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#D9DBEA] pb-4">
+              <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-5 shadow-xs">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#E2E0D8] pb-4">
                 <div>
-                  <span className="text-xs font-bold uppercase text-[#4B35E0]">Platform Roster Management</span>
-                  <h2 className="font-heading font-bold text-lg text-[#0E1030] mt-0.5">
+                  <span className="text-xs font-bold uppercase text-[#2E269E]">Platform Roster Management</span>
+                  <h2 className="font-heading font-bold text-lg text-[#11131C] mt-0.5">
                     Contestant Profiles &amp; Portraits Across All Events
                   </h2>
                 </div>
@@ -1277,7 +1275,7 @@ export function AdminConsoleClient({
                     value={contestantEventFilter}
                     onChange={(e) => setContestantEventFilter(e.target.value)}
                     aria-label="Filter contestants by event"
-                    className="px-3 py-2 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs text-[#0E1030]"
+                    className="px-3 py-2 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-xs text-[#11131C]"
                   >
                     <option value="all">All events ({eventFunds.length})</option>
                     {eventFunds.map((ev) => (
@@ -1292,15 +1290,15 @@ export function AdminConsoleClient({
                       value={contestantSearch}
                       onChange={(e) => setContestantSearch(e.target.value)}
                       placeholder="Search name or code..."
-                      className="pl-9 pr-3 py-2 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs text-[#0E1030] w-56"
+                      className="pl-9 pr-3 py-2 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-xs text-[#11131C] w-56"
                     />
-                    <Search className="w-3.5 h-3.5 text-[#5B5F85] absolute left-3 top-2.5 pointer-events-none" />
+                    <Search className="w-3.5 h-3.5 text-[#575B70] absolute left-3 top-2.5 pointer-events-none" />
                   </div>
                   <button
                     type="button"
                     disabled={eventFunds.length === 0}
                     onClick={openCreateProfile}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4B35E0] text-white text-xs font-bold hover:bg-[#3B28B8] disabled:opacity-50 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A] disabled:opacity-50 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" /> Add Contestant Profile
                   </button>
@@ -1310,7 +1308,7 @@ export function AdminConsoleClient({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-[#D9DBEA] text-[#5B5F85] uppercase">
+                    <tr className="border-b border-[#E2E0D8] text-[#575B70] uppercase">
                       <th className="py-3 px-3">Contestant Profile</th>
                       <th className="py-3 px-3">Code</th>
                       <th className="py-3 px-3">Event &amp; Category</th>
@@ -1319,44 +1317,44 @@ export function AdminConsoleClient({
                       <th className="py-3 px-3 text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#D9DBEA]">
+                  <tbody className="divide-y divide-[#E2E0D8]">
                     {filteredContestants.map((c) => (
-                      <tr key={c.categoryEntryId} className="hover:bg-[#F6F7FC]">
+                      <tr key={c.categoryEntryId} className="hover:bg-[#F7F6F2]">
                         <td className="py-3 px-3">
                           <div className="flex items-center gap-3">
                             {c.photoUrl ? (
                               <img
                                 src={c.photoUrl}
                                 alt={c.displayName}
-                                className="w-10 h-10 rounded-xl object-cover border border-[#D9DBEA] shrink-0"
+                                className="w-10 h-10 rounded-xl object-cover border border-[#E2E0D8] shrink-0"
                               />
                             ) : (
-                              <div className="w-10 h-10 rounded-xl bg-[#0E1030] text-white flex items-center justify-center shrink-0">
+                              <div className="w-10 h-10 rounded-xl bg-[#11131C] text-white flex items-center justify-center shrink-0">
                                 <User className="w-4 h-4 text-white/70" />
                               </div>
                             )}
                             <div>
-                              <div className="font-bold text-[#0E1030]">{c.displayName}</div>
+                              <div className="font-bold text-[#11131C]">{c.displayName}</div>
                               {c.bio ? (
-                                <p className="text-[11px] text-[#5B5F85] line-clamp-1 max-w-xs">{c.bio}</p>
+                                <p className="text-[11px] text-[#575B70] line-clamp-1 max-w-xs">{c.bio}</p>
                               ) : null}
                             </div>
                           </div>
                         </td>
-                        <td className="py-3 px-3 font-mono font-bold text-[#4B35E0]">{c.code}</td>
+                        <td className="py-3 px-3 font-mono font-bold text-[#2E269E]">{c.code}</td>
                         <td className="py-3 px-3">
-                          <div className="font-semibold text-[#0E1030]">{c.eventName}</div>
-                          <div className="text-[11px] text-[#5B5F85]">{c.categoryName}</div>
+                          <div className="font-semibold text-[#11131C]">{c.eventName}</div>
+                          <div className="text-[11px] text-[#575B70]">{c.categoryName}</div>
                         </td>
-                        <td className="py-3 px-3 text-[#5B5F85]">{c.orgName}</td>
-                        <td className="py-3 px-3 text-right font-mono font-bold text-[#0E1030]">
+                        <td className="py-3 px-3 text-[#575B70]">{c.orgName}</td>
+                        <td className="py-3 px-3 text-right font-mono font-bold text-[#11131C]">
                           {c.votes.toLocaleString()}
                         </td>
                         <td className="py-3 px-3 text-right">
                           <button
                             type="button"
                             onClick={() => openEditProfile(c)}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#D9DBEA] bg-white text-[#0E1030] font-semibold hover:border-[#4B35E0] hover:text-[#4B35E0] cursor-pointer"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#E2E0D8] bg-white text-[#11131C] font-semibold hover:border-[#2E269E] hover:text-[#2E269E] cursor-pointer"
                           >
                             <Pencil className="w-3 h-3" /> Edit Profile
                           </button>
@@ -1365,7 +1363,7 @@ export function AdminConsoleClient({
                     ))}
                     {filteredContestants.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="py-8 text-center text-[#5B5F85]">
+                        <td colSpan={6} className="py-8 text-center text-[#575B70]">
                           No contestant profiles match this filter.
                         </td>
                       </tr>
@@ -1379,16 +1377,16 @@ export function AdminConsoleClient({
 
           {activeTab === "approvals" && (
             <div className="space-y-6">
-              <div className="bg-white rounded-2xl border border-[#D9DBEA] p-6 space-y-4 shadow-xs">
+              <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-4 shadow-xs">
                 <div>
-                  <span className="text-xs font-bold uppercase text-[#4B35E0]">Tenant Onboarding</span>
-                  <h2 className="font-heading font-bold text-lg text-[#0E1030] mt-0.5">
+                  <span className="text-xs font-bold uppercase text-[#2E269E]">Tenant Onboarding</span>
+                  <h2 className="font-heading font-bold text-lg text-[#11131C] mt-0.5">
                     Organizer Applications ({applications.length})
                   </h2>
                 </div>
 
                 {applications.length === 0 ? (
-                  <p className="text-sm text-[#5B5F85]">No organizer applications submitted yet.</p>
+                  <p className="text-sm text-[#575B70]">No organizer applications submitted yet.</p>
                 ) : (
                   <div className="space-y-3">
                     {applications.map((app) => {
@@ -1396,18 +1394,18 @@ export function AdminConsoleClient({
                       return (
                         <div
                           key={app.id}
-                          className="p-4 rounded-2xl bg-[#F6F7FC] border border-[#D9DBEA] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                          className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                         >
                           <div>
-                            <h3 className="font-heading font-bold text-base text-[#0E1030]">{app.orgName}</h3>
-                            <p className="text-xs text-[#5B5F85]">
+                            <h3 className="font-heading font-bold text-base text-[#11131C]">{app.orgName}</h3>
+                            <p className="text-xs text-[#575B70]">
                               {app.applicantName} ({app.applicantEmail}) · {app.orgType.replace(/_/g, " ")}
                             </p>
                             {app.description ? (
-                              <p className="text-xs text-[#5B5F85] mt-1">{app.description}</p>
+                              <p className="text-xs text-[#575B70] mt-1">{app.description}</p>
                             ) : null}
                             {app.rejectionReason ? (
-                              <p className="text-xs text-[#D13A3A] mt-1">Reason: {app.rejectionReason}</p>
+                              <p className="text-xs text-[#C43232] mt-1">Reason: {app.rejectionReason}</p>
                             ) : null}
                           </div>
 
@@ -1418,7 +1416,7 @@ export function AdminConsoleClient({
                                   type="button"
                                   disabled={isBusy}
                                   onClick={() => void decideApplication(app.id, "approve")}
-                                  className="px-4 py-2 rounded-xl bg-[#0F9D6B] text-white text-xs font-bold hover:bg-[#0C8258] disabled:opacity-50 cursor-pointer"
+                                  className="px-4 py-2 rounded-xl bg-[#0D8A5B] text-white text-xs font-bold hover:bg-[#0C8258] disabled:opacity-50 cursor-pointer"
                                 >
                                   Approve &amp; Provision
                                 </button>
@@ -1426,7 +1424,7 @@ export function AdminConsoleClient({
                                   type="button"
                                   disabled={isBusy}
                                   onClick={() => void decideApplication(app.id, "reject")}
-                                  className="px-3 py-2 rounded-xl bg-white border border-[#D13A3A]/30 text-[#D13A3A] text-xs font-bold hover:bg-[#D13A3A]/10 disabled:opacity-50 cursor-pointer inline-flex items-center gap-1"
+                                  className="px-3 py-2 rounded-xl bg-white border border-[#C43232]/30 text-[#C43232] text-xs font-bold hover:bg-[#C43232]/10 disabled:opacity-50 cursor-pointer inline-flex items-center gap-1"
                                 >
                                   <XCircle className="w-3.5 h-3.5" /> Reject
                                 </button>
@@ -1434,7 +1432,7 @@ export function AdminConsoleClient({
                             ) : (
                               <span
                                 className={`inline-flex items-center gap-1 text-xs font-bold ${
-                                  app.status === "approved" ? "text-[#0F9D6B]" : "text-[#D13A3A]"
+                                  app.status === "approved" ? "text-[#0D8A5B]" : "text-[#C43232]"
                                 }`}
                               >
                                 <CheckCircle2 className="w-4 h-4" /> {app.status.toUpperCase()}
@@ -1448,16 +1446,16 @@ export function AdminConsoleClient({
                 )}
               </div>
 
-              <div className="bg-white rounded-2xl border border-[#D9DBEA] p-6 space-y-4 shadow-xs">
+              <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-4 shadow-xs">
                 <div>
-                  <span className="text-xs font-bold uppercase text-[#4B35E0]">Rule OD-14 Gate</span>
-                  <h2 className="font-heading font-bold text-lg text-[#0E1030] mt-0.5">
+                  <span className="text-xs font-bold uppercase text-[#2E269E]">Rule OD-14 Gate</span>
+                  <h2 className="font-heading font-bold text-lg text-[#11131C] mt-0.5">
                     Events Awaiting Approval or Voting Activation ({eventsNeedingAttention.length})
                   </h2>
                 </div>
 
                 {eventsNeedingAttention.length === 0 ? (
-                  <p className="text-sm text-[#5B5F85]">All events are approved and activated.</p>
+                  <p className="text-sm text-[#575B70]">All events are approved and activated.</p>
                 ) : (
                   <div className="space-y-3">
                     {eventsNeedingAttention.map((ev) => {
@@ -1465,20 +1463,20 @@ export function AdminConsoleClient({
                       return (
                         <div
                           key={ev.id}
-                          className="p-4 rounded-2xl bg-[#F6F7FC] border border-[#D9DBEA] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                          className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                         >
                           <div>
                             <div className="flex items-center gap-2">
-                              <span className="font-mono text-xs font-bold text-[#4B35E0]">{ev.eventCode}</span>
-                              <span className="text-xs font-semibold text-[#5B5F85]">{ev.orgName}</span>
+                              <span className="font-mono text-xs font-bold text-[#2E269E]">{ev.eventCode}</span>
+                              <span className="text-xs font-semibold text-[#575B70]">{ev.orgName}</span>
                             </div>
-                            <h3 className="font-heading font-bold text-base text-[#0E1030]">{ev.eventName}</h3>
-                            <p className="text-xs text-[#5B5F85]">
+                            <h3 className="font-heading font-bold text-base text-[#11131C]">{ev.eventName}</h3>
+                            <p className="text-xs text-[#575B70]">
                               Approval: <strong>{ev.approvalStatus}</strong> · Voting: <strong>{ev.votingStatus}</strong>
                             </p>
                           </div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <label className="text-[11px] font-bold text-[#5B5F85] uppercase">
+                            <label className="text-[11px] font-bold text-[#575B70] uppercase">
                               Fee %
                             </label>
                             <input
@@ -1491,14 +1489,14 @@ export function AdminConsoleClient({
                               onChange={(e) =>
                                 setCommissionInputs((prev) => ({ ...prev, [ev.id]: e.target.value }))
                               }
-                              className="w-20 px-2.5 py-1.5 rounded-xl bg-white border border-[#D9DBEA] font-mono text-xs font-bold text-[#0E1030]"
+                              className="w-20 px-2.5 py-1.5 rounded-xl bg-white border border-[#E2E0D8] font-mono text-xs font-bold text-[#11131C]"
                             />
                             {ev.approvalStatus !== "approved" ? (
                               <button
                                 type="button"
                                 disabled={isBusy}
                                 onClick={() => void runEventAction(ev.id, "approve")}
-                                className="px-4 py-2 rounded-xl bg-[#0F9D6B] text-white text-xs font-bold hover:bg-[#0C8258] disabled:opacity-50 cursor-pointer"
+                                className="px-4 py-2 rounded-xl bg-[#0D8A5B] text-white text-xs font-bold hover:bg-[#0C8258] disabled:opacity-50 cursor-pointer"
                               >
                                 Approve &amp; Lock Fee
                               </button>
@@ -1508,7 +1506,7 @@ export function AdminConsoleClient({
                                   type="button"
                                   disabled={busyId === `comm-${ev.id}`}
                                   onClick={() => void saveEventCommission(ev.id)}
-                                  className="px-3 py-2 rounded-xl bg-[#E8E5FD] text-[#4B35E0] text-xs font-bold hover:bg-[#DBD5FC] disabled:opacity-50 cursor-pointer"
+                                  className="px-3 py-2 rounded-xl bg-[#ECEBFF] text-[#2E269E] text-xs font-bold hover:bg-[#DBD5FC] disabled:opacity-50 cursor-pointer"
                                 >
                                   {busyId === `comm-${ev.id}` ? "Saving..." : "Save Fee"}
                                 </button>
@@ -1516,7 +1514,7 @@ export function AdminConsoleClient({
                                   type="button"
                                   disabled={isBusy}
                                   onClick={() => void runEventAction(ev.id, "open_voting")}
-                                  className="px-4 py-2 rounded-xl bg-[#4B35E0] text-white text-xs font-bold hover:bg-[#3B28B8] disabled:opacity-50 cursor-pointer"
+                                  className="px-4 py-2 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A] disabled:opacity-50 cursor-pointer"
                                 >
                                   Activate Live Voting
                                 </button>
@@ -1529,7 +1527,7 @@ export function AdminConsoleClient({
                                 setDeleteReason("");
                                 setDeletingEvent(ev);
                               }}
-                              className="px-3 py-2 rounded-xl border border-[#D13A3A]/30 bg-white text-[#D13A3A] text-xs font-bold hover:bg-[#D13A3A]/10 disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
+                              className="px-3 py-2 rounded-xl border border-[#C43232]/30 bg-white text-[#C43232] text-xs font-bold hover:bg-[#C43232]/10 disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" /> Delete
                             </button>
@@ -1544,20 +1542,20 @@ export function AdminConsoleClient({
           )}
 
           {activeTab === "refunds" && (
-            <div className="bg-white rounded-2xl border border-[#D9DBEA] p-6 space-y-4 shadow-xs">
+            <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-4 shadow-xs">
               <div>
-                <span className="text-xs font-bold uppercase text-[#4B35E0]">Rule ND-01 · Late Payment Governance</span>
-                <h2 className="font-heading font-bold text-lg text-[#0E1030] mt-0.5">
+                <span className="text-xs font-bold uppercase text-[#2E269E]">Rule ND-01 · Late Payment Governance</span>
+                <h2 className="font-heading font-bold text-lg text-[#11131C] mt-0.5">
                   Uncredited Paid Orders Eligible for Post-Close Refund
                 </h2>
-                <p className="text-xs text-[#5B5F85]">
+                <p className="text-xs text-[#575B70]">
                   Orders paid after voting paused or past the 180-second grace window are marked{" "}
                   <code className="font-mono">paid_uncredited</code> in <code className="font-mono">public.voting_orders</code>.
                 </p>
               </div>
 
               {uncreditedOrders.length === 0 ? (
-                <div className="p-8 rounded-2xl bg-[#F6F7FC] border border-[#D9DBEA] text-center text-sm text-[#5B5F85]">
+                <div className="p-8 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] text-center text-sm text-[#575B70]">
                   No <code className="font-mono">paid_uncredited</code> orders at this time.
                 </div>
               ) : (
@@ -1565,21 +1563,21 @@ export function AdminConsoleClient({
                   {uncreditedOrders.map((r) => (
                     <div
                       key={r.id}
-                      className="p-4 rounded-2xl bg-[#F6F7FC] border border-[#D9DBEA] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                      className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-[#4B35E0]">{r.reference}</span>
-                          <span className="text-xs font-semibold text-[#0E1030]">Voter: {r.maskedPhone}</span>
+                          <span className="font-mono text-xs font-bold text-[#2E269E]">{r.reference}</span>
+                          <span className="text-xs font-semibold text-[#11131C]">Voter: {r.maskedPhone}</span>
                         </div>
-                        <p className="text-xs font-bold text-[#0E1030]">{r.eventName}</p>
-                        <p className="text-[11px] text-[#5B5F85]">{r.createdAt.replace("T", " ").slice(0, 19)} UTC</p>
+                        <p className="text-xs font-bold text-[#11131C]">{r.eventName}</p>
+                        <p className="text-[11px] text-[#575B70]">{r.createdAt.replace("T", " ").slice(0, 19)} UTC</p>
                       </div>
                       <div className="flex flex-wrap items-center gap-3">
-                        <span className="font-mono font-bold text-sm text-[#0E1030]">
+                        <span className="font-mono font-bold text-sm text-[#11131C]">
                           {fmtGhs(r.amountMinor, r.currency)}
                         </span>
-                        <span className="px-3 py-1 rounded-full bg-[#FDF3D6] text-[#C77700] text-xs font-bold">
+                        <span className="px-3 py-1 rounded-full bg-[#FDF5E2] text-[#A36E0A] text-xs font-bold">
                           paid_uncredited
                         </span>
                         <button
@@ -1589,7 +1587,7 @@ export function AdminConsoleClient({
                             setRefundReason("Post-close uncredited late payment refund (ND-01)");
                             setRefundingOrder(r);
                           }}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#D13A3A] text-white text-xs font-bold hover:bg-[#B32D2D] disabled:opacity-50 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#C43232] text-white text-xs font-bold hover:bg-[#B32D2D] disabled:opacity-50 cursor-pointer"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
                           <span>Execute Paystack Refund</span>
@@ -1649,21 +1647,21 @@ export function AdminConsoleClient({
       )}
       {deletingEvent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-[#D9DBEA] shadow-2xl space-y-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 border border-[#E2E0D8] shadow-2xl space-y-4">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#FDECEC] text-[#D13A3A] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-[#FDECEC] text-[#C43232] flex items-center justify-center shrink-0">
                 <Trash2 className="w-5 h-5" />
               </div>
               <div>
-                <span className="text-[11px] font-bold uppercase text-[#D13A3A] block">
+                <span className="text-[11px] font-bold uppercase text-[#C43232] block">
                   Super Admin Permanent Action
                 </span>
-                <h3 className="font-heading font-extrabold text-lg text-[#0E1030]">
+                <h3 className="font-heading font-extrabold text-lg text-[#11131C]">
                   Delete Event Permanently?
                 </h3>
-                <p className="text-xs text-[#5B5F85] mt-1">
+                <p className="text-xs text-[#575B70] mt-1">
                   You are deleting <strong>{deletingEvent.eventName}</strong> (
-                  <code className="font-mono font-bold text-[#4B35E0]">{deletingEvent.eventCode}</code>) under{" "}
+                  <code className="font-mono font-bold text-[#2E269E]">{deletingEvent.eventCode}</code>) under{" "}
                   <strong>{deletingEvent.orgName}</strong> (Status:{" "}
                   <span className="font-bold">{deletingEvent.approvalStatus}</span> /{" "}
                   <span className="font-bold">{deletingEvent.votingStatus}</span>).
@@ -1672,17 +1670,17 @@ export function AdminConsoleClient({
             </div>
 
             {deletingEvent.grossCollectedMinor > 0 ? (
-              <div className="p-3 rounded-xl bg-[#FDF3D6] border border-[#C77700]/30 text-xs font-semibold text-[#C77700]">
+              <div className="p-3 rounded-xl bg-[#FDF5E2] border border-[#A36E0A]/30 text-xs font-semibold text-[#A36E0A]">
                 Warning: This event has {fmtGhs(deletingEvent.grossCollectedMinor, deletingEvent.currency)} in recorded collections. Deleting it will permanently remove its categories, contestants, vote tallies, ticket passes, and event ledger entries.
               </div>
             ) : (
-              <div className="p-3 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs text-[#5B5F85]">
+              <div className="p-3 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-xs text-[#575B70]">
                 This removes the event, its categories, contestant entries, ticket tiers, and flyers from public and organiser pages immediately.
               </div>
             )}
 
             <div className="text-xs">
-              <label className="block font-bold uppercase text-[#5B5F85] mb-1">
+              <label className="block font-bold uppercase text-[#575B70] mb-1">
                 Audit Reason (Optional)
               </label>
               <input
@@ -1690,7 +1688,7 @@ export function AdminConsoleClient({
                 value={deleteReason}
                 onChange={(e) => setDeleteReason(e.target.value)}
                 placeholder="e.g. Duplicate test submission / Organiser requested removal"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs text-[#0E1030]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-xs text-[#11131C]"
               />
             </div>
 
@@ -1702,7 +1700,7 @@ export function AdminConsoleClient({
                   setDeletingEvent(null);
                   setDeleteReason("");
                 }}
-                className="px-4 py-2.5 rounded-xl border border-[#D9DBEA] text-xs font-bold text-[#0E1030] hover:bg-[#F6F7FC] cursor-pointer"
+                className="px-4 py-2.5 rounded-xl border border-[#E2E0D8] text-xs font-bold text-[#11131C] hover:bg-[#F7F6F2] cursor-pointer"
               >
                 Cancel
               </button>
@@ -1710,7 +1708,7 @@ export function AdminConsoleClient({
                 type="button"
                 disabled={busyId === `del-${deletingEvent.id}`}
                 onClick={() => void handleConfirmDeleteEvent()}
-                className="px-4 py-2.5 rounded-xl bg-[#D13A3A] text-white text-xs font-bold hover:bg-[#B32D2D] disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-[#C43232] text-white text-xs font-bold hover:bg-[#B32D2D] disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
               >
                 {busyId === `del-${deletingEvent.id}` ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1727,27 +1725,27 @@ export function AdminConsoleClient({
       )}
       {refundingOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-[#D9DBEA] shadow-2xl space-y-4 text-xs">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 border border-[#E2E0D8] shadow-2xl space-y-4 text-xs">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#FDECEC] text-[#D13A3A] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-[#FDECEC] text-[#C43232] flex items-center justify-center shrink-0">
                 <RotateCcw className="w-5 h-5" />
               </div>
               <div>
-                <span className="text-[11px] font-bold uppercase text-[#D13A3A] block">
+                <span className="text-[11px] font-bold uppercase text-[#C43232] block">
                   Live Paystack Refund Execution
                 </span>
-                <h3 className="font-heading font-extrabold text-lg text-[#0E1030]">
+                <h3 className="font-heading font-extrabold text-lg text-[#11131C]">
                   Refund {fmtGhs(refundingOrder.amountMinor, refundingOrder.currency)}?
                 </h3>
-                <p className="text-[#5B5F85] mt-1">
-                  Order <code className="font-mono font-bold text-[#4B35E0]">{refundingOrder.reference}</code> for{" "}
+                <p className="text-[#575B70] mt-1">
+                  Order <code className="font-mono font-bold text-[#2E269E]">{refundingOrder.reference}</code> for{" "}
                   <strong>{refundingOrder.eventName}</strong> (Voter: {refundingOrder.maskedPhone}).
                 </p>
               </div>
             </div>
 
             <div>
-              <label className="block font-bold uppercase text-[#5B5F85] mb-1">
+              <label className="block font-bold uppercase text-[#575B70] mb-1">
                 Refund Audit Reason *
               </label>
               <input
@@ -1755,7 +1753,7 @@ export function AdminConsoleClient({
                 required
                 value={refundReason}
                 onChange={(e) => setRefundReason(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs text-[#0E1030]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-xs text-[#11131C]"
               />
             </div>
 
@@ -1764,7 +1762,7 @@ export function AdminConsoleClient({
                 type="button"
                 disabled={busyId === `refund-${refundingOrder.id}`}
                 onClick={() => setRefundingOrder(null)}
-                className="px-4 py-2.5 rounded-xl border border-[#D9DBEA] font-bold text-[#0E1030] hover:bg-[#F6F7FC] cursor-pointer"
+                className="px-4 py-2.5 rounded-xl border border-[#E2E0D8] font-bold text-[#11131C] hover:bg-[#F7F6F2] cursor-pointer"
               >
                 Cancel
               </button>
@@ -1772,7 +1770,7 @@ export function AdminConsoleClient({
                 type="button"
                 disabled={busyId === `refund-${refundingOrder.id}`}
                 onClick={() => void handleConfirmRefund()}
-                className="px-4 py-2.5 rounded-xl bg-[#D13A3A] text-white font-bold hover:bg-[#B32D2D] disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-[#C43232] text-white font-bold hover:bg-[#B32D2D] disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
               >
                 {busyId === `refund-${refundingOrder.id}` ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />

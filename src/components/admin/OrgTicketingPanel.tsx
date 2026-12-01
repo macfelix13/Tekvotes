@@ -449,15 +449,15 @@ export function OrgTicketingPanel({
     <div className="space-y-6">
       <div className="grid lg:grid-cols-12 gap-6">
         {/* Create Ticket Tier */}
-        <div className="lg:col-span-7 bg-white rounded-2xl border border-[#D9DBEA] p-6 space-y-4">
+        <div className="lg:col-span-7 bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-4">
           <div>
-            <span className="text-xs font-bold uppercase text-[#4B35E0] flex items-center gap-1.5">
+            <span className="text-xs font-bold uppercase text-[#2E269E] flex items-center gap-1.5">
               <Ticket className="w-3.5 h-3.5" /> Event Box Office Setup
             </span>
-            <h2 className="font-heading font-bold text-lg text-[#0E1030]">
+            <h2 className="font-heading font-bold text-lg text-[#11131C]">
               Create Ticket Tiers (Regular, VIP, VVIP, Table)
             </h2>
-            <p className="text-xs text-[#5B5F85]">
+            <p className="text-xs text-[#575B70]">
               Ticket revenue flows directly into your Event Escrow (<code className="font-mono">v_event_funds</code>) for post-event payout.
             </p>
           </div>
@@ -465,11 +465,11 @@ export function OrgTicketingPanel({
           <form onSubmit={handleCreateTier} className="space-y-3 text-xs">
             <div className="grid sm:grid-cols-2 gap-3">
               <div>
-                <label className="block font-bold text-[#5B5F85] uppercase mb-1">Event *</label>
+                <label className="block font-bold text-[#575B70] uppercase mb-1">Event *</label>
                 <select
                   value={eventId}
                   onChange={(e) => setEventId(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-[#0E1030]"
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-[#11131C]"
                 >
                   {events.map((ev) => (
                     <option key={ev.id} value={ev.id}>
@@ -479,21 +479,21 @@ export function OrgTicketingPanel({
                 </select>
               </div>
               <div>
-                <label className="block font-bold text-[#5B5F85] uppercase mb-1">Tier Name *</label>
+                <label className="block font-bold text-[#575B70] uppercase mb-1">Tier Name *</label>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Regular / VIP Pass / VVIP Table"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-[#0E1030]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-[#11131C]"
                 />
               </div>
             </div>
 
             <div className="grid sm:grid-cols-3 gap-3">
               <div>
-                <label className="block font-bold text-[#5B5F85] uppercase mb-1">
+                <label className="block font-bold text-[#575B70] uppercase mb-1">
                   Price ({defaultCurrency}) *
                 </label>
                 <input
@@ -503,28 +503,28 @@ export function OrgTicketingPanel({
                   required
                   value={priceGhs}
                   onChange={(e) => setPriceGhs(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] font-mono font-bold text-[#0E1030]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] font-mono font-bold text-[#11131C]"
                 />
               </div>
               <div>
-                <label className="block font-bold text-[#5B5F85] uppercase mb-1">Max Capacity (Optional)</label>
+                <label className="block font-bold text-[#575B70] uppercase mb-1">Max Capacity (Optional)</label>
                 <input
                   type="number"
                   min="1"
                   value={capacity}
                   onChange={(e) => setCapacity(e.target.value)}
                   placeholder="Unlimited"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] font-mono text-[#0E1030]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] font-mono text-[#11131C]"
                 />
               </div>
               <div>
-                <label className="block font-bold text-[#5B5F85] uppercase mb-1">Perks / Note</label>
+                <label className="block font-bold text-[#575B70] uppercase mb-1">Perks / Note</label>
                 <input
                   type="text"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="e.g. Front row + cocktail"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-[#0E1030]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-[#11131C]"
                 />
               </div>
             </div>
@@ -532,34 +532,34 @@ export function OrgTicketingPanel({
             <button
               type="submit"
               disabled={busyId === "create-tier" || events.length === 0}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#4B35E0] text-white font-bold hover:bg-[#3B28B8] disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#2E269E] text-white font-bold hover:bg-[#221B7A] disabled:opacity-50 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>{busyId === "create-tier" ? "Creating..." : "Publish Ticket Tier"}</span>
             </button>
           </form>
 
-          <div className="pt-4 border-t border-[#D9DBEA] space-y-2.5">
-            <h3 className="font-heading font-bold text-sm text-[#0E1030]">
+          <div className="pt-4 border-t border-[#E2E0D8] space-y-2.5">
+            <h3 className="font-heading font-bold text-sm text-[#11131C]">
               Published Ticket Tiers ({tiers.length})
             </h3>
             {tiers.length === 0 ? (
-              <p className="text-xs text-[#5B5F85]">No ticket tiers created yet.</p>
+              <p className="text-xs text-[#575B70]">No ticket tiers created yet.</p>
             ) : (
               <div className="space-y-2">
                 {tiers.map((t) => (
                   <div
                     key={t.id}
-                    className="p-3.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] flex items-center justify-between gap-3 text-xs"
+                    className="p-3.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] flex items-center justify-between gap-3 text-xs"
                   >
                     <div>
-                      <div className="font-bold text-[#0E1030]">
+                      <div className="font-bold text-[#11131C]">
                         {t.name} ·{" "}
-                        <span className="font-mono text-[#4B35E0]">
+                        <span className="font-mono text-[#2E269E]">
                           {t.currency} {(t.priceMinor / 100).toFixed(2)}
                         </span>
                       </div>
-                      <div className="text-[11px] text-[#5B5F85]">
+                      <div className="text-[11px] text-[#575B70]">
                         {t.eventName} · Sold: <strong>{t.soldCount}</strong>
                         {t.capacity != null ? ` / ${t.capacity}` : " (Unlimited)"}
                         {t.description ? ` · ${t.description}` : ""}
@@ -569,7 +569,7 @@ export function OrgTicketingPanel({
                       type="button"
                       disabled={busyId === t.id}
                       onClick={() => void handleDeleteTier(t.id)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D13A3A]/30 bg-white text-[#D13A3A] font-semibold hover:bg-[#D13A3A]/10 cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#C43232]/30 bg-white text-[#C43232] font-semibold hover:bg-[#C43232]/10 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" /> Remove
                     </button>
@@ -581,13 +581,13 @@ export function OrgTicketingPanel({
         </div>
 
         {/* Venue Gate Check-In Scanner */}
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-[#D9DBEA] p-6 space-y-4">
+        <div className="lg:col-span-5 bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-4">
           <div>
-            <span className="text-xs font-bold uppercase text-[#0F9D6B]">Venue Entrance Control</span>
-            <h2 className="font-heading font-bold text-lg text-[#0E1030]">
+            <span className="text-xs font-bold uppercase text-[#0D8A5B]">Venue Entrance Control</span>
+            <h2 className="font-heading font-bold text-lg text-[#11131C]">
               QR Scanner &amp; Gate Check-In
             </h2>
-            <p className="text-xs text-[#5B5F85]">
+            <p className="text-xs text-[#575B70]">
               Scan an attendee&apos;s E-Ticket QR code with your phone/webcam or enter a pass code (<code className="font-mono">TT-261201-XXXX-01</code>) for instant gate verification.
             </p>
           </div>
@@ -597,16 +597,16 @@ export function OrgTicketingPanel({
               <button
                 type="button"
                 onClick={() => void startScanner()}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#0E1030] text-white text-xs font-bold hover:bg-[#1B1E4B] inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-xl bg-[#11131C] text-white text-xs font-bold hover:bg-[#1B1E4B] inline-flex items-center justify-center gap-2 cursor-pointer"
               >
-                <QrCode className="w-4 h-4 text-[#F2A900]" />
+                <QrCode className="w-4 h-4 text-[#EAB338]" />
                 <span>Scan Ticket QR Code with Camera</span>
               </button>
             ) : (
               <button
                 type="button"
                 onClick={stopScanner}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#D13A3A]/10 border border-[#D13A3A]/30 text-[#D13A3A] text-xs font-bold hover:bg-[#D13A3A]/15 inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-xl bg-[#C43232]/10 border border-[#C43232]/30 text-[#C43232] text-xs font-bold hover:bg-[#C43232]/15 inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 <CameraOff className="w-4 h-4" />
                 <span>Close Camera Scanner</span>
@@ -614,14 +614,14 @@ export function OrgTicketingPanel({
             )}
 
             <div className={scannerOpen ? "space-y-2" : "hidden"}>
-              <div className="relative rounded-2xl overflow-hidden bg-[#0E1030] border-2 border-[#4B35E0] aspect-[4/3]">
+              <div className="relative rounded-2xl overflow-hidden bg-[#11131C] border-2 border-[#2E269E] aspect-[4/3]">
                 <video
                   ref={videoRef}
                   playsInline
                   muted
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-6 border-2 border-[#F2A900]/80 rounded-2xl pointer-events-none" />
+                <div className="absolute inset-6 border-2 border-[#EAB338]/80 rounded-2xl pointer-events-none" />
                 <div className="absolute bottom-2 inset-x-2 text-center">
                   <span className="inline-block px-2.5 py-1 rounded-full bg-black/70 text-[10px] font-bold text-white uppercase tracking-wider">
                     {checkingIn ? "Verifying QR Pass..." : "Point camera at E-Ticket QR code"}
@@ -632,7 +632,7 @@ export function OrgTicketingPanel({
             </div>
 
             {cameraError ? (
-              <div className="p-2.5 rounded-xl bg-[#FDF3D6] border border-[#C77700]/30 text-[11px] font-semibold text-[#C77700]">
+              <div className="p-2.5 rounded-xl bg-[#FDF5E2] border border-[#A36E0A]/30 text-[11px] font-semibold text-[#A36E0A]">
                 {cameraError}
               </div>
             ) : null}
@@ -641,8 +641,8 @@ export function OrgTicketingPanel({
               <div
                 className={`p-3 rounded-xl text-xs font-bold border ${
                   scanBanner.kind === "ok"
-                    ? "bg-[#E6F8F0] border-[#0F9D6B]/30 text-[#0F9D6B]"
-                    : "bg-[#FDECEC] border-[#D13A3A]/30 text-[#D13A3A]"
+                    ? "bg-[#E6F6EF] border-[#0D8A5B]/30 text-[#0D8A5B]"
+                    : "bg-[#FDECEC] border-[#C43232]/30 text-[#C43232]"
                 }`}
               >
                 {scanBanner.text}
@@ -658,23 +658,23 @@ export function OrgTicketingPanel({
                 value={checkInCode}
                 onChange={(e) => setCheckInCode(e.target.value.toUpperCase())}
                 placeholder="TT-261121-XXXX-01"
-                className="w-full pl-9 pr-4 py-3 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] font-mono text-sm text-[#0E1030]"
+                className="w-full pl-9 pr-4 py-3 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] font-mono text-sm text-[#11131C]"
               />
-              <Search className="w-4 h-4 text-[#5B5F85] absolute left-3 top-3.5 pointer-events-none" />
+              <Search className="w-4 h-4 text-[#575B70] absolute left-3 top-3.5 pointer-events-none" />
             </div>
             <button
               type="submit"
               disabled={checkingIn || !checkInCode.trim()}
-              className="w-full py-3 rounded-xl bg-[#0F9D6B] text-white font-bold hover:bg-[#0C8258] disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-3 rounded-xl bg-[#0D8A5B] text-white font-bold hover:bg-[#0C8258] disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               {checkingIn ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
               <span>{checkingIn ? "Verifying Pass..." : "Verify & Check In Attendee"}</span>
             </button>
           </form>
 
-          <div className="pt-4 border-t border-[#D9DBEA] space-y-2">
+          <div className="pt-4 border-t border-[#E2E0D8] space-y-2">
             <div className="flex items-center justify-between">
-              <h3 className="font-heading font-bold text-sm text-[#0E1030]">
+              <h3 className="font-heading font-bold text-sm text-[#11131C]">
                 Issued Digital Passes ({issuedTickets.length})
               </h3>
               {issuedTickets.length > 0 ? (
@@ -695,25 +695,25 @@ export function OrgTicketingPanel({
                       ])
                     )
                   }
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#4B35E0] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#2E269E] hover:underline cursor-pointer"
                 >
                   <Download className="w-3 h-3" /> Export Passes CSV
                 </button>
               ) : null}
             </div>
             {issuedTickets.length === 0 ? (
-              <p className="text-xs text-[#5B5F85]">No tickets sold yet.</p>
+              <p className="text-xs text-[#575B70]">No tickets sold yet.</p>
             ) : (
               <div className="space-y-2 max-h-72 overflow-y-auto">
                 {issuedTickets.map((p) => (
                   <div
                     key={p.id}
-                    className="p-3 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] flex items-center justify-between gap-2 text-xs"
+                    className="p-3 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] flex items-center justify-between gap-2 text-xs"
                   >
                     <div>
-                      <span className="font-mono font-bold text-[#4B35E0] block">{p.ticketCode}</span>
-                      <span className="font-semibold text-[#0E1030]">{p.holderName} · {p.holderPhone}</span>
-                      <span className="text-[11px] text-[#5B5F85] block">
+                      <span className="font-mono font-bold text-[#2E269E] block">{p.ticketCode}</span>
+                      <span className="font-semibold text-[#11131C]">{p.holderName} · {p.holderPhone}</span>
+                      <span className="text-[11px] text-[#575B70] block">
                         {p.eventName} — {p.tierName}
                         {p.checkedInGateLabel ? ` · Gate: ${p.checkedInGateLabel}` : ""}
                       </span>
@@ -721,8 +721,8 @@ export function OrgTicketingPanel({
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                         p.status === "valid"
-                          ? "bg-[#E6F8F0] text-[#0F9D6B]"
-                          : "bg-[#FDF3D6] text-[#C77700]"
+                          ? "bg-[#E6F6EF] text-[#0D8A5B]"
+                          : "bg-[#FDF5E2] text-[#A36E0A]"
                       }`}
                     >
                       {p.status}
@@ -736,16 +736,16 @@ export function OrgTicketingPanel({
       </div>
 
       {/* Restricted Venue Usher / Bouncer Gate PINs & Share Links */}
-      <div className="bg-white rounded-2xl border border-[#D9DBEA] p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#D9DBEA] pb-4">
+      <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E0D8] pb-4">
           <div>
-            <span className="text-xs font-bold uppercase text-[#0F9D6B] inline-flex items-center gap-1.5">
+            <span className="text-xs font-bold uppercase text-[#0D8A5B] inline-flex items-center gap-1.5">
               <KeyRound className="w-3.5 h-3.5" /> Restricted Entrance Staff Access
             </span>
-            <h2 className="font-heading font-bold text-lg text-[#0E1030]">
+            <h2 className="font-heading font-bold text-lg text-[#11131C]">
               Gate Usher &amp; Bouncer Scanner PINs (<code className="font-mono text-sm">/gate</code>)
             </h2>
-            <p className="text-xs text-[#5B5F85]">
+            <p className="text-xs text-[#575B70]">
               Hand venue ushers or security staff a one-tap Usher Link or 6-digit Gate PIN. They can <strong>only scan &amp; check in tickets</strong> on their phones — with zero access to revenue balances, payouts, or event editing.
             </p>
           </div>
@@ -753,20 +753,20 @@ export function OrgTicketingPanel({
             href="/gate"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0E1030] text-white text-xs font-bold hover:bg-[#1B1E4B] shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#11131C] text-white text-xs font-bold hover:bg-[#1B1E4B] shrink-0"
           >
-            <ExternalLink className="w-3.5 h-3.5 text-[#F2A900]" />
+            <ExternalLink className="w-3.5 h-3.5 text-[#EAB338]" />
             <span>Open /gate Portal</span>
           </a>
         </div>
 
         <form onSubmit={handleCreateGateScanner} className="grid sm:grid-cols-12 gap-3 items-end text-xs">
           <div className="sm:col-span-5">
-            <label className="block font-bold text-[#5B5F85] uppercase mb-1">Event *</label>
+            <label className="block font-bold text-[#575B70] uppercase mb-1">Event *</label>
             <select
               value={gateEventId}
               onChange={(e) => setGateEventId(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-[#0E1030]"
+              className="w-full px-3 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-[#11131C]"
             >
               {events.map((ev) => (
                 <option key={ev.id} value={ev.id}>
@@ -776,7 +776,7 @@ export function OrgTicketingPanel({
             </select>
           </div>
           <div className="sm:col-span-4">
-            <label className="block font-bold text-[#5B5F85] uppercase mb-1">
+            <label className="block font-bold text-[#575B70] uppercase mb-1">
               Usher / Gate Label *
             </label>
             <input
@@ -785,14 +785,14 @@ export function OrgTicketingPanel({
               value={gateLabel}
               onChange={(e) => setGateLabel(e.target.value)}
               placeholder="e.g. Main Gate Usher 1 / VIP Bouncer"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-[#0E1030]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-[#11131C]"
             />
           </div>
           <div className="sm:col-span-3">
             <button
               type="submit"
               disabled={busyId === "create-gate-pin" || events.length === 0 || !gateLabel.trim()}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#4B35E0] text-white font-bold hover:bg-[#3B28B8] disabled:opacity-50 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-xl bg-[#2E269E] text-white font-bold hover:bg-[#221B7A] disabled:opacity-50 inline-flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>{busyId === "create-gate-pin" ? "Generating..." : "Generate Gate PIN"}</span>
@@ -801,7 +801,7 @@ export function OrgTicketingPanel({
         </form>
 
         {gateScanners.length === 0 ? (
-          <p className="text-xs text-[#5B5F85]">
+          <p className="text-xs text-[#575B70]">
             No usher or bouncer PINs created yet. Generate one above to share via WhatsApp before doors open.
           </p>
         ) : (
@@ -815,44 +815,44 @@ export function OrgTicketingPanel({
                   key={gs.id}
                   className={`p-4 rounded-2xl border space-y-3 text-xs ${
                     gs.active
-                      ? "bg-[#F6F7FC] border-[#D9DBEA]"
-                      : "bg-[#F6F7FC]/50 border-[#D9DBEA]/60 opacity-75"
+                      ? "bg-[#F7F6F2] border-[#E2E0D8]"
+                      : "bg-[#F7F6F2]/50 border-[#E2E0D8]/60 opacity-75"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <div className="font-heading font-bold text-sm text-[#0E1030]">
+                      <div className="font-heading font-bold text-sm text-[#11131C]">
                         {gs.label}
                       </div>
-                      <div className="text-[11px] text-[#5B5F85]">
-                        {gs.eventName} (<span className="font-mono font-bold text-[#4B35E0]">{gs.eventCode}</span>) · Checked in: <strong>{gs.scansCount}</strong>
+                      <div className="text-[11px] text-[#575B70]">
+                        {gs.eventName} (<span className="font-mono font-bold text-[#2E269E]">{gs.eventCode}</span>) · Checked in: <strong>{gs.scansCount}</strong>
                       </div>
                     </div>
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                         gs.active
-                          ? "bg-[#E6F8F0] text-[#0F9D6B]"
-                          : "bg-[#FDECEC] text-[#D13A3A]"
+                          ? "bg-[#E6F6EF] text-[#0D8A5B]"
+                          : "bg-[#FDECEC] text-[#C43232]"
                       }`}
                     >
                       {gs.active ? "Active" : "Revoked"}
                     </span>
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-white border border-[#D9DBEA] flex items-center justify-between gap-2">
+                  <div className="p-2.5 rounded-xl bg-white border border-[#E2E0D8] flex items-center justify-between gap-2">
                     <div>
-                      <span className="text-[10px] uppercase text-[#5B5F85] font-bold block">
+                      <span className="text-[10px] uppercase text-[#575B70] font-bold block">
                         Event Code + 6-Digit PIN
                       </span>
-                      <span className="font-mono font-extrabold text-sm text-[#0E1030]">
-                        {gs.eventCode} · <span className="text-[#4B35E0] tracking-widest">{gs.pinCode}</span>
+                      <span className="font-mono font-extrabold text-sm text-[#11131C]">
+                        {gs.eventCode} · <span className="text-[#2E269E] tracking-widest">{gs.pinCode}</span>
                       </span>
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => void copyText(`link-${gs.id}`, shareUrl, "one-tap Usher Link")}
-                        className="px-2.5 py-1.5 rounded-lg bg-[#4B35E0] text-white font-bold text-[11px] hover:bg-[#3B28B8] inline-flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-lg bg-[#2E269E] text-white font-bold text-[11px] hover:bg-[#221B7A] inline-flex items-center gap-1 cursor-pointer"
                       >
                         <Copy className="w-3 h-3" />
                         <span>{copiedId === `link-${gs.id}` ? "Copied!" : "Copy Usher Link"}</span>
@@ -860,7 +860,7 @@ export function OrgTicketingPanel({
                       <button
                         type="button"
                         onClick={() => void copyText(`msg-${gs.id}`, pinInstructions, "WhatsApp instructions")}
-                        className="px-2.5 py-1.5 rounded-lg border border-[#D9DBEA] bg-[#F6F7FC] text-[#0E1030] font-bold text-[11px] hover:border-[#4B35E0] cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-lg border border-[#E2E0D8] bg-[#F7F6F2] text-[#11131C] font-bold text-[11px] hover:border-[#2E269E] cursor-pointer"
                       >
                         {copiedId === `msg-${gs.id}` ? "Copied!" : "Copy PIN Info"}
                       </button>
@@ -872,7 +872,7 @@ export function OrgTicketingPanel({
                       type="button"
                       disabled={busyId === `toggle-${gs.id}`}
                       onClick={() => void handleToggleGateScanner(gs)}
-                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#C77700] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#A36E0A] hover:underline cursor-pointer"
                     >
                       <ShieldAlert className="w-3.5 h-3.5" />
                       <span>{gs.active ? "Revoke Access" : "Re-Enable Access"}</span>
@@ -881,7 +881,7 @@ export function OrgTicketingPanel({
                       type="button"
                       disabled={busyId === `del-${gs.id}`}
                       onClick={() => void handleDeleteGateScanner(gs.id)}
-                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#D13A3A] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#C43232] hover:underline cursor-pointer"
                     >
                       <Trash2 className="w-3 h-3" />
                       <span>Delete</span>
@@ -895,14 +895,14 @@ export function OrgTicketingPanel({
       </div>
 
       {/* Dedicated Ticket Purchase Orders & Buyer Ledger */}
-      <div className="bg-white rounded-2xl border border-[#D9DBEA] p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#D9DBEA] pb-3">
+      <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E0D8] pb-3">
           <div>
-            <span className="text-xs font-bold uppercase text-[#4B35E0]">Separate Ticketing Sales Ledger</span>
-            <h2 className="font-heading font-bold text-lg text-[#0E1030]">
+            <span className="text-xs font-bold uppercase text-[#2E269E]">Separate Ticketing Sales Ledger</span>
+            <h2 className="font-heading font-bold text-lg text-[#11131C]">
               Ticket Purchase Orders &amp; Buyer Records ({ticketOrders.length})
             </h2>
-            <p className="text-xs text-[#5B5F85]">
+            <p className="text-xs text-[#575B70]">
               All ticket purchases (<code className="font-mono">TT-...</code>) are recorded separately from voting orders (<code className="font-mono">TV-...</code>).
             </p>
           </div>
@@ -928,7 +928,7 @@ export function OrgTicketingPanel({
                 ])
               )
             }
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#D9DBEA] bg-white text-xs font-bold text-[#0E1030] hover:border-[#4B35E0] disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E2E0D8] bg-white text-xs font-bold text-[#11131C] hover:border-[#2E269E] disabled:opacity-50 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" /> Export Ticket Sales CSV
           </button>
@@ -937,7 +937,7 @@ export function OrgTicketingPanel({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#D9DBEA] text-[#5B5F85] uppercase">
+              <tr className="border-b border-[#E2E0D8] text-[#575B70] uppercase">
                 <th className="py-3 px-3">Order Ref</th>
                 <th className="py-3 px-3">Buyer</th>
                 <th className="py-3 px-3">Event &amp; Tier</th>
@@ -947,44 +947,44 @@ export function OrgTicketingPanel({
                 <th className="py-3 px-3 text-right">Date</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#D9DBEA]">
+            <tbody className="divide-y divide-[#E2E0D8]">
               {ticketOrders.map((o) => (
-                <tr key={o.id} className="hover:bg-[#F6F7FC]">
-                  <td className="py-3 px-3 font-mono font-bold text-[#4B35E0]">{o.reference}</td>
+                <tr key={o.id} className="hover:bg-[#F7F6F2]">
+                  <td className="py-3 px-3 font-mono font-bold text-[#2E269E]">{o.reference}</td>
                   <td className="py-3 px-3">
-                    <div className="font-bold text-[#0E1030]">{o.buyerName}</div>
-                    <div className="text-[11px] text-[#5B5F85]">
+                    <div className="font-bold text-[#11131C]">{o.buyerName}</div>
+                    <div className="text-[11px] text-[#575B70]">
                       {o.buyerPhone}
                       {o.buyerEmail ? ` · ${o.buyerEmail}` : ""}
                     </div>
                   </td>
                   <td className="py-3 px-3">
-                    <div className="font-semibold text-[#0E1030]">{o.eventName}</div>
-                    <div className="text-[11px] text-[#5B5F85]">{o.tierName}</div>
+                    <div className="font-semibold text-[#11131C]">{o.eventName}</div>
+                    <div className="text-[11px] text-[#575B70]">{o.tierName}</div>
                   </td>
                   <td className="py-3 px-3 font-mono font-bold">{o.quantity}</td>
-                  <td className="py-3 px-3 font-mono font-bold text-[#0E1030]">
+                  <td className="py-3 px-3 font-mono font-bold text-[#11131C]">
                     {o.currency} {(o.baseAmountMinor / 100).toFixed(2)}
                   </td>
                   <td className="py-3 px-3">
                     <span
                       className={`px-2 py-0.5 rounded-full font-bold uppercase text-[10px] ${
                         o.status === "paid"
-                          ? "bg-[#E6F8F0] text-[#0F9D6B]"
-                          : "bg-[#FDF3D6] text-[#C77700]"
+                          ? "bg-[#E6F6EF] text-[#0D8A5B]"
+                          : "bg-[#FDF5E2] text-[#A36E0A]"
                       }`}
                     >
                       {o.status}
                     </span>
                   </td>
-                  <td className="py-3 px-3 text-right text-[#5B5F85] font-mono">
+                  <td className="py-3 px-3 text-right text-[#575B70] font-mono">
                     {(o.paidAt ?? o.createdAt).slice(0, 16).replace("T", " ")}
                   </td>
                 </tr>
               ))}
               {ticketOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-[#5B5F85]">
+                  <td colSpan={7} className="py-8 text-center text-[#575B70]">
                     No ticket purchase orders recorded yet.
                   </td>
                 </tr>

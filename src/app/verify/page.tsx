@@ -6,7 +6,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { Navbar } from "@/components/navigation/Navbar";
 import {
-  ShieldCheck,
   Search,
   CheckCircle2,
   Lock,
@@ -159,21 +158,18 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-      <div className="text-center space-y-2 no-print">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E8E5FD] text-[#4B35E0] text-xs font-bold uppercase tracking-wider">
-          <ShieldCheck className="w-4 h-4" /> Public Vote &amp; Ticket Verifier
-        </div>
-        <h1 className="font-heading font-extrabold text-3xl sm:text-4xl text-[#0E1030]">
+      <div className="space-y-2 no-print">
+        <h1 className="font-heading font-extrabold text-3xl sm:text-4xl text-[#11131C]">
           Verify Vote Receipt or Event Ticket
         </h1>
-        <p className="text-sm text-[#5B5F85] max-w-xl mx-auto">
-          Enter your vote reference (<code className="font-mono font-bold text-[#0E1030]">TV-...</code>) or ticket reference (<code className="font-mono font-bold text-[#0E1030]">TT-...</code>) to inspect payment confirmation and pass codes.
+        <p className="text-sm text-[#575B70] max-w-xl">
+          Enter a vote reference (<code className="font-mono font-bold text-[#11131C]">TV-...</code>) or ticket reference (<code className="font-mono font-bold text-[#11131C]">TT-...</code>) to check payment confirmation, audit hash, and pass codes.
         </p>
       </div>
 
       <form
         onSubmit={handleVerify}
-        className="bg-white p-4 rounded-2xl border border-[#D9DBEA] shadow-md flex flex-col sm:flex-row gap-3 no-print"
+        className="bg-white p-4 rounded-2xl border border-[#E2E0D8] flex flex-col sm:flex-row gap-3 no-print"
       >
         <div className="relative flex-1">
           <input
@@ -182,46 +178,46 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
             onChange={(e) => setRefInput(e.target.value)}
             placeholder="Enter TV-... or TT-... reference..."
             aria-label="Order or ticket reference"
-            className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] font-mono text-sm text-[#0E1030] focus:outline-none focus:ring-2 focus:ring-[#4B35E0]"
+            className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] font-mono text-sm text-[#11131C] focus:outline-none focus:ring-2 focus:ring-[#2E269E]"
           />
-          <Search className="w-4 h-4 text-[#5B5F85] absolute left-3.5 top-3.5" />
+          <Search className="w-4 h-4 text-[#575B70] absolute left-3.5 top-3.5" />
         </div>
         <button
           type="submit"
           disabled={loading || !refInput.trim()}
-          className="px-6 py-3 rounded-xl bg-[#4B35E0] text-white font-semibold text-sm hover:bg-[#3B28B8] shadow-md shadow-[#4B35E0]/20 disabled:opacity-50 cursor-pointer"
+          className="px-6 py-3 rounded-xl bg-[#2E269E] text-white font-semibold text-sm hover:bg-[#221B7A] shadow-md shadow-[#2E269E]/20 disabled:opacity-50 cursor-pointer"
         >
           {loading ? "Checking..." : "Verify Reference"}
         </button>
       </form>
 
       {loading && (
-        <div className="bg-white rounded-3xl border border-[#D9DBEA] p-10 text-center space-y-3 shadow-sm">
-          <Loader2 className="w-8 h-8 animate-spin text-[#4B35E0] mx-auto" />
-          <p className="text-sm font-semibold text-[#0E1030]">
+        <div className="bg-white rounded-2xl border border-[#E2E0D8] p-10 text-center space-y-3 shadow-sm">
+          <Loader2 className="w-8 h-8 animate-spin text-[#2E269E] mx-auto" />
+          <p className="text-sm font-semibold text-[#11131C]">
             Verifying payment with Paystack &amp; audit ledger...
           </p>
         </div>
       )}
 
       {!loading && errorMsg && (
-        <div className="bg-white rounded-3xl border border-[#D13A3A]/30 p-8 text-center space-y-3 shadow-sm">
-          <AlertTriangle className="w-8 h-8 text-[#D13A3A] mx-auto" />
-          <h2 className="font-heading font-bold text-lg text-[#0E1030]">Reference Not Verified</h2>
-          <p className="text-sm text-[#5B5F85]">{errorMsg}</p>
+        <div className="bg-white rounded-2xl border border-[#C43232]/30 p-8 text-center space-y-3 shadow-sm">
+          <AlertTriangle className="w-8 h-8 text-[#C43232] mx-auto" />
+          <h2 className="font-heading font-bold text-lg text-[#11131C]">Reference Not Verified</h2>
+          <p className="text-sm text-[#575B70]">{errorMsg}</p>
         </div>
       )}
 
       {!loading && !errorMsg && !receipt && !ticketReceipt && (
-        <div className="bg-white rounded-3xl border border-[#D9DBEA] p-8 text-center text-sm text-[#5B5F85]">
+        <div className="bg-white rounded-2xl border border-[#E2E0D8] p-8 text-center text-sm text-[#575B70]">
           Paste your vote (<code className="font-mono">TV-...</code>) or ticket (<code className="font-mono">TT-...</code>) reference above to inspect your verified receipt or digital ticket passes.
         </div>
       )}
 
       {!loading && ticketReceipt && (
-        <div className="bg-white rounded-3xl border border-[#D9DBEA] shadow-xl overflow-hidden">
+        <div className="bg-white rounded-2xl border border-[#E2E0D8] shadow-xl overflow-hidden">
           {ticketReceipt.status === "paid" ? (
-            <div className="bg-[#0F9D6B] text-white px-6 py-4 flex items-center justify-between gap-2">
+            <div className="bg-[#0D8A5B] text-white px-6 py-4 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <Ticket className="w-5 h-5 shrink-0" />
                 <span className="font-heading font-bold text-sm">
@@ -233,7 +229,7 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
               </span>
             </div>
           ) : (
-            <div className="bg-[#C77700] text-white px-6 py-4 flex items-center justify-between gap-2">
+            <div className="bg-[#A36E0A] text-white px-6 py-4 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <Clock className="w-5 h-5 shrink-0" />
                 <span className="font-heading font-bold text-sm">
@@ -249,15 +245,15 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
           <div className="p-6 sm:p-8 space-y-6">
             <div className="grid sm:grid-cols-2 gap-6">
               <div className="space-y-1">
-                <span className="text-xs text-[#5B5F85]">Event &amp; Venue</span>
-                <p className="font-heading font-extrabold text-lg text-[#0E1030]">{ticketReceipt.eventName}</p>
-                {ticketReceipt.venue ? <p className="text-xs text-[#5B5F85]">{ticketReceipt.venue}</p> : null}
+                <span className="text-xs text-[#575B70]">Event &amp; Venue</span>
+                <p className="font-heading font-extrabold text-lg text-[#11131C]">{ticketReceipt.eventName}</p>
+                {ticketReceipt.venue ? <p className="text-xs text-[#575B70]">{ticketReceipt.venue}</p> : null}
               </div>
 
               <div className="space-y-1">
-                <span className="text-xs text-[#5B5F85]">Ticket Holder</span>
-                <p className="font-heading font-bold text-base text-[#0E1030]">{ticketReceipt.buyerName}</p>
-                <p className="text-xs text-[#4B35E0] font-bold">
+                <span className="text-xs text-[#575B70]">Ticket Holder</span>
+                <p className="font-heading font-bold text-base text-[#11131C]">{ticketReceipt.buyerName}</p>
+                <p className="text-xs text-[#2E269E] font-bold">
                   {ticketReceipt.tierName} × {ticketReceipt.quantity}
                 </p>
               </div>
@@ -265,17 +261,17 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
 
             {ticketReceipt.passes.length > 0 ? (
               <div className="space-y-2.5">
-                <span className="text-xs font-bold uppercase text-[#4B35E0]">
+                <span className="text-xs font-bold uppercase text-[#2E269E]">
                   Digital Gate Pass Codes (Present at Venue Entrance)
                 </span>
                 <div className="grid sm:grid-cols-2 gap-3">
                   {ticketReceipt.passes.map((p) => (
                     <div
                       key={p.id}
-                      className="p-4 rounded-2xl bg-[#0E1030] text-white border border-white/15 flex items-center justify-between gap-3"
+                      className="p-4 rounded-2xl bg-[#11131C] text-white border border-white/15 flex items-center justify-between gap-3"
                     >
                       <div className="space-y-1.5 min-w-0">
-                        <span className="text-[10px] uppercase text-[#F2A900] font-bold block">
+                        <span className="text-[10px] uppercase text-[#EAB338] font-bold block">
                           {ticketReceipt.tierName}
                         </span>
                         <span className="font-mono font-extrabold text-sm text-white block break-all">
@@ -285,10 +281,10 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
                         <span
                           className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                             p.status === "valid"
-                              ? "bg-[#E6F8F0] text-[#0F9D6B]"
+                              ? "bg-[#E6F6EF] text-[#0D8A5B]"
                               : p.status === "checked_in"
-                              ? "bg-[#FDF3D6] text-[#C77700]"
-                              : "bg-[#D13A3A] text-white"
+                              ? "bg-[#FDF5E2] text-[#A36E0A]"
+                              : "bg-[#C43232] text-white"
                           }`}
                         >
                           {p.status === "valid" ? "VALID PASS" : p.status.replace(/_/g, " ")}
@@ -308,25 +304,25 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
               </div>
             ) : null}
 
-            <div className="pt-5 border-t border-[#D9DBEA] space-y-2 text-xs text-[#5B5F85]">
+            <div className="pt-5 border-t border-[#E2E0D8] space-y-2 text-xs text-[#575B70]">
               <div className="flex justify-between">
                 <span>Total Paid</span>
-                <span className="font-mono font-bold text-[#0E1030]">
+                <span className="font-mono font-bold text-[#11131C]">
                   {fmtGhs(ticketReceipt.totalAmountMinor, ticketReceipt.currency)}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>Payment Timestamp</span>
-                <span className="font-mono text-[#0E1030]">
+                <span className="font-mono text-[#11131C]">
                   {fmtUtc(ticketReceipt.paidAt ?? ticketReceipt.createdAt)}
                 </span>
               </div>
             </div>
 
-            <div className="pt-4 border-t border-[#D9DBEA] flex flex-wrap items-center justify-between gap-3 no-print">
+            <div className="pt-4 border-t border-[#E2E0D8] flex flex-wrap items-center justify-between gap-3 no-print">
               <Link
                 href="/tickets"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4B35E0] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2E269E] hover:underline"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 Back to Event Tickets
@@ -336,7 +332,7 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
                   <button
                     type="button"
                     onClick={() => void lookupReference(ticketReceipt.reference)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs font-bold text-[#0E1030] hover:border-[#4B35E0] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-xs font-bold text-[#11131C] hover:border-[#2E269E] cursor-pointer"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
                     Re-check Status
@@ -345,7 +341,7 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs font-bold text-[#0E1030] hover:border-[#4B35E0] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-xs font-bold text-[#11131C] hover:border-[#2E269E] cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   Print Ticket
@@ -353,7 +349,7 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
                 <a
                   href={`/api/v1/receipts/pdf?ref=${encodeURIComponent(ticketReceipt.reference)}`}
                   download
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4B35E0] text-white text-xs font-bold hover:bg-[#3B28B8] shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A] shadow-sm"
                 >
                   <Download className="w-3.5 h-3.5" />
                   Download PDF E-Ticket
@@ -365,9 +361,9 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
       )}
 
       {!loading && receipt && (
-        <div className="bg-white rounded-3xl border border-[#D9DBEA] shadow-xl overflow-hidden">
+        <div className="bg-white rounded-2xl border border-[#E2E0D8] shadow-xl overflow-hidden">
           {receipt.status === "credited" ? (
-            <div className="bg-[#0F9D6B] text-white px-6 py-4 flex items-center justify-between gap-2">
+            <div className="bg-[#0D8A5B] text-white px-6 py-4 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <CheckCircle2 className="w-5 h-5 shrink-0" />
                 <span className="font-heading font-bold text-sm">
@@ -379,7 +375,7 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
               </span>
             </div>
           ) : receipt.status === "paid_uncredited" ? (
-            <div className="bg-[#D13A3A] text-white px-6 py-4 flex items-center justify-between gap-2">
+            <div className="bg-[#C43232] text-white px-6 py-4 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <AlertTriangle className="w-5 h-5 shrink-0" />
                 <span className="font-heading font-bold text-sm">
@@ -391,7 +387,7 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
               </span>
             </div>
           ) : (
-            <div className="bg-[#C77700] text-white px-6 py-4 flex items-center justify-between gap-2">
+            <div className="bg-[#A36E0A] text-white px-6 py-4 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <Clock className="w-5 h-5 shrink-0" />
                 <span className="font-heading font-bold text-sm">
@@ -407,69 +403,69 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
           <div className="p-6 sm:p-8 space-y-6">
             <div className="grid sm:grid-cols-2 gap-6">
               <div className="space-y-1">
-                <span className="text-xs text-[#5B5F85]">Contestant</span>
-                <p className="font-heading font-extrabold text-lg text-[#0E1030]">
+                <span className="text-xs text-[#575B70]">Contestant</span>
+                <p className="font-heading font-extrabold text-lg text-[#11131C]">
                   {receipt.contestantName}{" "}
-                  <span className="font-mono text-xs px-2 py-0.5 rounded bg-[#E8E5FD] text-[#4B35E0]">
+                  <span className="font-mono text-xs px-2 py-0.5 rounded bg-[#ECEBFF] text-[#2E269E]">
                     {receipt.contestantCode}
                   </span>
                 </p>
               </div>
 
               <div className="space-y-1">
-                <span className="text-xs text-[#5B5F85]">Competition &amp; Category</span>
-                <p className="font-semibold text-sm text-[#0E1030]">{receipt.eventName}</p>
-                <p className="text-xs text-[#5B5F85]">{receipt.categoryName}</p>
+                <span className="text-xs text-[#575B70]">Competition &amp; Category</span>
+                <p className="font-semibold text-sm text-[#11131C]">{receipt.eventName}</p>
+                <p className="text-xs text-[#575B70]">{receipt.categoryName}</p>
               </div>
 
               <div className="space-y-1">
-                <span className="text-xs text-[#5B5F85]">
+                <span className="text-xs text-[#575B70]">
                   {receipt.status === "credited" ? "Whole Votes Credited" : "Requested Votes"}
                 </span>
-                <p className="font-heading font-extrabold text-2xl text-[#4B35E0]">
+                <p className="font-heading font-extrabold text-2xl text-[#2E269E]">
                   {receipt.status === "credited" ? `+${receipt.votes}` : receipt.votes} Votes
                 </p>
               </div>
 
               <div className="space-y-1">
-                <span className="text-xs text-[#5B5F85]">Amount Breakdown ({receipt.currency})</span>
-                <p className="font-bold text-sm text-[#0E1030]">
+                <span className="text-xs text-[#575B70]">Amount Breakdown ({receipt.currency})</span>
+                <p className="font-bold text-sm text-[#11131C]">
                   Total: {fmtGhs(receipt.totalAmountMinor, receipt.currency)}
                 </p>
-                <p className="text-xs text-[#5B5F85]">
+                <p className="text-xs text-[#575B70]">
                   Base Vote: {fmtGhs(receipt.baseAmountMinor, receipt.currency)} · Surcharge:{" "}
                   {fmtGhs(receipt.surchargeMinor, receipt.currency)}
                 </p>
               </div>
             </div>
 
-            <div className="pt-5 border-t border-[#D9DBEA] space-y-2 text-xs text-[#5B5F85]">
+            <div className="pt-5 border-t border-[#E2E0D8] space-y-2 text-xs text-[#575B70]">
               <div className="flex justify-between">
                 <span>Payment Channel</span>
-                <span className="font-semibold text-[#0E1030]">{receipt.channel}</span>
+                <span className="font-semibold text-[#11131C]">{receipt.channel}</span>
               </div>
               <div className="flex justify-between">
                 <span>{receipt.creditedAt ? "Credited At" : "Created At"}</span>
-                <span className="font-mono text-[#0E1030]">
+                <span className="font-mono text-[#11131C]">
                   {fmtUtc(receipt.creditedAt ?? receipt.createdAt)}
                 </span>
               </div>
               {receipt.auditHash ? (
                 <div className="flex flex-col sm:flex-row sm:justify-between gap-1 pt-2">
-                  <span className="flex items-center gap-1 font-semibold text-[#0F9D6B]">
+                  <span className="flex items-center gap-1 font-semibold text-[#0D8A5B]">
                     <Lock className="w-3.5 h-3.5" /> Ledger Audit Hash (#{receipt.ledgerId})
                   </span>
-                  <span className="font-mono text-[11px] text-[#0E1030] break-all">
+                  <span className="font-mono text-[11px] text-[#11131C] break-all">
                     {receipt.auditHash}
                   </span>
                 </div>
               ) : null}
             </div>
 
-            <div className="pt-4 border-t border-[#D9DBEA] flex flex-wrap items-center justify-between gap-3 no-print">
+            <div className="pt-4 border-t border-[#E2E0D8] flex flex-wrap items-center justify-between gap-3 no-print">
               <Link
                 href={`/competitions/${receipt.eventSlug}`}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4B35E0] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2E269E] hover:underline"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 Back to {receipt.eventName}
@@ -480,7 +476,7 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
                   <button
                     type="button"
                     onClick={() => void lookupReference(receipt.reference)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs font-bold text-[#0E1030] hover:border-[#4B35E0] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-xs font-bold text-[#11131C] hover:border-[#2E269E] cursor-pointer"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
                     Re-check Status
@@ -489,7 +485,7 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs font-bold text-[#0E1030] hover:border-[#4B35E0] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-xs font-bold text-[#11131C] hover:border-[#2E269E] cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   Print Receipt
@@ -497,7 +493,7 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
                 <a
                   href={`/api/v1/receipts/pdf?ref=${encodeURIComponent(receipt.reference)}`}
                   download
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4B35E0] text-white text-xs font-bold hover:bg-[#3B28B8] shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A] shadow-sm"
                 >
                   <Download className="w-3.5 h-3.5" />
                   Download PDF Receipt
@@ -524,12 +520,12 @@ function VerifyReceiptWithParams() {
 
 export default function VerifyReceiptPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F7FC]">
+    <div className="min-h-screen flex flex-col bg-[#F7F6F2]">
       <Navbar />
       <main className="flex-1 py-12">
         <Suspense
           fallback={
-            <div className="max-w-3xl mx-auto px-4 py-12 text-center text-sm text-[#5B5F85]">
+            <div className="max-w-3xl mx-auto px-4 py-12 text-center text-sm text-[#575B70]">
               Loading receipt verifier...
             </div>
           }

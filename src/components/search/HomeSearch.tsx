@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search, Users } from "lucide-react";
+import { Search, ShieldCheck, ArrowRight } from "lucide-react";
 
 export function HomeSearch() {
   const router = useRouter();
@@ -19,34 +20,26 @@ export function HomeSearch() {
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 -mt-10 sm:-mt-12 relative z-20">
-      <div className="bg-white rounded-2xl shadow-xl border border-[#D9DBEA] p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
-        {/* Search Form */}
-        <form onSubmit={handleSubmit} className="w-full flex-1 flex flex-col sm:flex-row items-center gap-3">
-          <div className="w-full sm:w-auto">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-[#5B5F85] mb-1 sm:hidden">
-              What to Search
-            </span>
-            <div className="hidden sm:block text-xs font-bold uppercase tracking-wider text-[#5B5F85] pr-2 border-r border-[#D9DBEA]">
-              Search
-            </div>
-          </div>
-
-          <div className="relative flex-1 w-full">
+    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
+      <div className="bg-white rounded-xl border border-[#E2E0D8] p-3.5 sm:p-4 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 shadow-[0_12px_32px_rgba(17,19,28,0.08)]">
+        <form onSubmit={handleSubmit} className="w-full flex-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-[#575B70] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Enter contestant code (e.g. SK01) or event name..."
-              className="w-full px-4 py-3 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030] placeholder-[#5B5F85] focus:outline-none focus:ring-2 focus:ring-[#4B35E0] focus:border-transparent transition-all"
+              placeholder="Search by contestant code (e.g. AA01), nominee name, or event..."
+              className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C] placeholder-[#575B70] focus:outline-none focus:border-[#2E269E] transition-colors"
             />
           </div>
 
-          <div className="w-full sm:w-auto flex items-center gap-2">
+          <div className="flex items-center gap-2">
             <select
               value={searchType}
               onChange={(e) => setSearchType(e.target.value)}
-              className="px-3.5 py-3 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm font-medium text-[#0E1030] focus:outline-none focus:ring-2 focus:ring-[#4B35E0]"
+              aria-label="Search scope"
+              className="px-3 py-2.5 rounded-lg bg-[#F7F6F2] border border-[#E2E0D8] text-sm font-medium text-[#11131C] focus:outline-none focus:border-[#2E269E]"
             >
               <option value="contestant">Contestant</option>
               <option value="event">Event</option>
@@ -54,24 +47,30 @@ export function HomeSearch() {
 
             <button
               type="submit"
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#4B35E0] text-white font-semibold text-sm hover:bg-[#3B28B8] shadow-md shadow-[#4B35E0]/20 transition-all cursor-pointer"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#2E269E] text-white font-semibold text-sm hover:bg-[#221B7A] transition-colors cursor-pointer"
             >
-              <Search className="w-4 h-4" />
               <span>Search</span>
             </button>
           </div>
         </form>
 
-        {/* Social Proof Stats Pill */}
-        <div className="hidden lg:flex items-center gap-3 pl-6 border-l border-[#D9DBEA]">
-          <div className="w-10 h-10 rounded-full bg-[#E8E5FD] flex items-center justify-center text-[#4B35E0]">
-            <Users className="w-5 h-5" />
+        <Link
+          href="/verify"
+          className="flex items-center justify-between lg:justify-start gap-3 px-4 py-2.5 lg:pl-5 lg:border-l border-t lg:border-t-0 border-[#E2E0D8] text-xs hover:text-[#2E269E] transition-colors shrink-0 group"
+        >
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[#E6F6EF] text-[#0D8A5B] flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="font-heading font-bold text-xs text-[#11131C] group-hover:text-[#2E269E]">
+                Verify a Receipt
+              </div>
+              <div className="text-[11px] text-[#575B70] font-mono">TV-... or TT-...</div>
+            </div>
           </div>
-          <div>
-            <div className="font-heading font-extrabold text-lg text-[#0E1030] leading-tight">50,717+</div>
-            <div className="text-xs font-medium text-[#5B5F85]">Active Voters</div>
-          </div>
-        </div>
+          <ArrowRight className="w-4 h-4 text-[#575B70] group-hover:text-[#2E269E] group-hover:translate-x-0.5 transition-all" />
+        </Link>
       </div>
     </div>
   );

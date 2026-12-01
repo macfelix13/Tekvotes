@@ -346,8 +346,8 @@ export function GateScannerClient() {
 
   if (initializing) {
     return (
-      <div className="min-h-screen bg-[#0E1030] text-white flex items-center justify-center gap-2 text-sm font-bold">
-        <Loader2 className="w-5 h-5 animate-spin text-[#F2A900]" />
+      <div className="min-h-screen bg-[#11131C] text-white flex items-center justify-center gap-2 text-sm font-bold">
+        <Loader2 className="w-5 h-5 animate-spin text-[#EAB338]" />
         <span>Connecting to Gate Control...</span>
       </div>
     );
@@ -355,32 +355,29 @@ export function GateScannerClient() {
 
   if (!gate) {
     return (
-      <div className="min-h-screen bg-[#0E1030] text-white flex flex-col items-center justify-center px-4 py-10">
-        <div className="w-full max-w-md bg-white text-[#0E1030] rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5">
+      <div className="min-h-screen bg-[#11131C] text-white flex flex-col items-center justify-center px-4 py-10">
+        <div className="w-full max-w-md bg-white text-[#11131C] rounded-2xl p-6 sm:p-8 shadow-2xl space-y-5">
           <div className="space-y-1.5 text-center">
-            <div className="w-12 h-12 rounded-2xl bg-[#4B35E0]/10 text-[#4B35E0] flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-xl bg-[#ECEBFF] text-[#2E269E] flex items-center justify-center mx-auto">
               <QrCode className="w-6 h-6" />
             </div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#4B35E0] block">
-              TekVotes Entrance Control
-            </span>
-            <h1 className="font-heading font-extrabold text-2xl text-[#0E1030]">
-              Usher &amp; Gate Scanner
+            <h1 className="font-heading font-extrabold text-2xl text-[#11131C]">
+              Gate QR Scanner
             </h1>
-            <p className="text-xs text-[#5B5F85]">
-              Enter the Event Short Code and 6-digit Gate PIN given by your event organiser. Restricted to ticket scanning only.
+            <p className="text-xs text-[#575B70]">
+              Enter the Event Short Code and 6-digit Gate PIN from your organiser. Access is limited to pass verification.
             </p>
           </div>
 
           {authError ? (
-            <div className="p-3 rounded-xl bg-[#FDECEC] border border-[#D13A3A]/30 text-xs font-bold text-[#D13A3A]">
+            <div className="p-3 rounded-xl bg-[#FDECEC] border border-[#C43232]/30 text-xs font-bold text-[#C43232]">
               {authError}
             </div>
           ) : null}
 
           <form onSubmit={handlePinLogin} className="space-y-4 text-xs">
             <div>
-              <label className="block font-bold uppercase text-[#5B5F85] mb-1">
+              <label className="block font-bold uppercase text-[#575B70] mb-1">
                 Event Short Code *
               </label>
               <input
@@ -389,12 +386,12 @@ export function GateScannerClient() {
                 value={eventCode}
                 onChange={(e) => setEventCode(e.target.value.toUpperCase())}
                 placeholder="e.g. TCA26"
-                className="w-full px-4 py-3 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] font-mono font-bold text-base text-[#0E1030] uppercase"
+                className="w-full px-4 py-3 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] font-mono font-bold text-base text-[#11131C] uppercase"
               />
             </div>
 
             <div>
-              <label className="block font-bold uppercase text-[#5B5F85] mb-1">
+              <label className="block font-bold uppercase text-[#575B70] mb-1">
                 6-Digit Gate PIN *
               </label>
               <input
@@ -406,22 +403,22 @@ export function GateScannerClient() {
                 value={pin}
                 onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
                 placeholder="••••••"
-                className="w-full px-4 py-3 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] font-mono font-extrabold text-xl tracking-[0.35em] text-center text-[#0E1030]"
+                className="w-full px-4 py-3 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] font-mono font-extrabold text-xl tracking-[0.35em] text-center text-[#11131C]"
               />
             </div>
 
             <button
               type="submit"
               disabled={authLoading || !eventCode.trim() || pin.length !== 6}
-              className="w-full py-3.5 rounded-xl bg-[#4B35E0] text-white font-bold text-sm hover:bg-[#3B28B8] disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-3.5 rounded-xl bg-[#2E269E] text-white font-bold text-sm hover:bg-[#221B7A] disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               {authLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
               <span>{authLoading ? "Unlocking Scanner..." : "Unlock Gate Scanner"}</span>
             </button>
           </form>
 
-          <div className="pt-3 border-t border-[#D9DBEA] text-center">
-            <Link href="/tickets" className="text-xs font-bold text-[#5B5F85] hover:text-[#4B35E0]">
+          <div className="pt-3 border-t border-[#E2E0D8] text-center">
+            <Link href="/tickets" className="text-xs font-bold text-[#575B70] hover:text-[#2E269E]">
               Back to Public Box Office
             </Link>
           </div>
@@ -431,22 +428,22 @@ export function GateScannerClient() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0E1030] text-white pb-12">
+    <div className="min-h-screen bg-[#11131C] text-white pb-12">
       {/* Top Gate Bar */}
-      <header className="border-b border-white/10 bg-[#151842] px-4 py-3.5">
+      <header className="border-b border-white/10 bg-[#161926] px-4 py-3.5">
         <div className="max-w-lg mx-auto flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#F2A900]">
-              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">{gate.scannerLabel} · Restricted Usher Mode</span>
-            </div>
             <h1 className="font-heading font-extrabold text-base sm:text-lg text-white truncate">
               {gate.eventName}
             </h1>
+            <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#EAB338]">
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{gate.scannerLabel} · Gate Scanner</span>
+            </div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-white/70">
               {gate.eventDate ? (
                 <span className="inline-flex items-center gap-1">
-                  <Calendar className="w-3 h-3 text-[#F2A900]" />
+                  <Calendar className="w-3 h-3 text-[#EAB338]" />
                   {new Date(gate.eventDate).toLocaleDateString("en-GB", {
                     day: "2-digit",
                     month: "short",
@@ -456,7 +453,7 @@ export function GateScannerClient() {
               ) : null}
               {gate.venue ? (
                 <span className="inline-flex items-center gap-1">
-                  <MapPin className="w-3 h-3 text-[#F2A900]" />
+                  <MapPin className="w-3 h-3 text-[#EAB338]" />
                   {gate.venue}
                 </span>
               ) : null}
@@ -484,7 +481,7 @@ export function GateScannerClient() {
           </div>
           <div className="rounded-2xl bg-white/8 border border-white/10 p-3">
             <span className="text-[10px] uppercase text-white/60 font-bold block">Remaining</span>
-            <span className="font-mono font-extrabold text-xl text-[#F2A900]">
+            <span className="font-mono font-extrabold text-xl text-[#EAB338]">
               {gate.stats.remaining}
             </span>
           </div>
@@ -501,10 +498,10 @@ export function GateScannerClient() {
           <div
             className={`rounded-2xl p-4 border-2 shadow-lg ${
               latestScan.status === "admitted"
-                ? "bg-[#0F9D6B] border-[#5BF0B6] text-white"
+                ? "bg-[#0D8A5B] border-[#5BF0B6] text-white"
                 : latestScan.status === "already_used"
-                ? "bg-[#C77700] border-[#FFD17A] text-white"
-                : "bg-[#D13A3A] border-[#FF8F8F] text-white"
+                ? "bg-[#A36E0A] border-[#FFD17A] text-white"
+                : "bg-[#C43232] border-[#FF8F8F] text-white"
             }`}
           >
             <div className="flex items-start gap-3">
@@ -531,21 +528,21 @@ export function GateScannerClient() {
         ) : null}
 
         {/* Camera QR Scanner Card */}
-        <div className="bg-white text-[#0E1030] rounded-3xl p-5 space-y-4 shadow-xl">
+        <div className="bg-white text-[#11131C] rounded-2xl p-5 space-y-4 shadow-xl">
           {!scannerOpen ? (
             <button
               type="button"
               onClick={() => void startScanner()}
-              className="w-full py-4 px-4 rounded-2xl bg-[#4B35E0] text-white font-heading font-extrabold text-sm hover:bg-[#3B28B8] inline-flex items-center justify-center gap-2.5 shadow-md cursor-pointer"
+              className="w-full py-4 px-4 rounded-2xl bg-[#2E269E] text-white font-heading font-extrabold text-sm hover:bg-[#221B7A] inline-flex items-center justify-center gap-2.5 shadow-md cursor-pointer"
             >
-              <QrCode className="w-5 h-5 text-[#F2A900]" />
+              <QrCode className="w-5 h-5 text-[#EAB338]" />
               <span>Open Camera to Scan QR Ticket</span>
             </button>
           ) : (
             <button
               type="button"
               onClick={stopScanner}
-              className="w-full py-3 px-4 rounded-2xl bg-[#D13A3A]/10 border border-[#D13A3A]/30 text-[#D13A3A] font-bold text-xs hover:bg-[#D13A3A]/15 inline-flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-3 px-4 rounded-2xl bg-[#C43232]/10 border border-[#C43232]/30 text-[#C43232] font-bold text-xs hover:bg-[#C43232]/15 inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               <CameraOff className="w-4 h-4" />
               <span>Pause Camera</span>
@@ -553,9 +550,9 @@ export function GateScannerClient() {
           )}
 
           <div className={scannerOpen ? "space-y-2" : "hidden"}>
-            <div className="relative rounded-2xl overflow-hidden bg-[#0E1030] border-2 border-[#4B35E0] aspect-[4/3]">
+            <div className="relative rounded-2xl overflow-hidden bg-[#11131C] border-2 border-[#2E269E] aspect-[4/3]">
               <video ref={videoRef} playsInline muted className="w-full h-full object-cover" />
-              <div className="absolute inset-6 border-2 border-[#F2A900]/90 rounded-2xl pointer-events-none" />
+              <div className="absolute inset-6 border-2 border-[#EAB338]/90 rounded-2xl pointer-events-none" />
               <div className="absolute bottom-2.5 inset-x-2 text-center">
                 <span className="inline-block px-3 py-1 rounded-full bg-black/75 text-[11px] font-bold text-white uppercase tracking-wider">
                   {checkingIn ? "Checking Pass..." : "Align E-Ticket QR inside gold frame"}
@@ -566,13 +563,13 @@ export function GateScannerClient() {
           </div>
 
           {cameraError ? (
-            <div className="p-3 rounded-xl bg-[#FDF3D6] border border-[#C77700]/30 text-xs font-semibold text-[#C77700]">
+            <div className="p-3 rounded-xl bg-[#FDF5E2] border border-[#A36E0A]/30 text-xs font-semibold text-[#A36E0A]">
               {cameraError}
             </div>
           ) : null}
 
-          <form onSubmit={handleManualSubmit} className="pt-2 border-t border-[#D9DBEA] space-y-2.5">
-            <label className="block text-[11px] font-bold uppercase text-[#5B5F85]">
+          <form onSubmit={handleManualSubmit} className="pt-2 border-t border-[#E2E0D8] space-y-2.5">
+            <label className="block text-[11px] font-bold uppercase text-[#575B70]">
               Or Type / USB-Scan Pass Code
             </label>
             <div className="flex gap-2">
@@ -582,14 +579,14 @@ export function GateScannerClient() {
                   value={manualCode}
                   onChange={(e) => setManualCode(e.target.value.toUpperCase())}
                   placeholder="TT-261201-XXXX-01"
-                  className="w-full pl-9 pr-3 py-3 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] font-mono text-sm font-bold text-[#0E1030]"
+                  className="w-full pl-9 pr-3 py-3 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] font-mono text-sm font-bold text-[#11131C]"
                 />
-                <Search className="w-4 h-4 text-[#5B5F85] absolute left-3 top-3.5 pointer-events-none" />
+                <Search className="w-4 h-4 text-[#575B70] absolute left-3 top-3.5 pointer-events-none" />
               </div>
               <button
                 type="submit"
                 disabled={checkingIn || !manualCode.trim()}
-                className="px-4 py-3 rounded-xl bg-[#0F9D6B] text-white font-bold text-xs hover:bg-[#0C8258] disabled:opacity-50 shrink-0 cursor-pointer"
+                className="px-4 py-3 rounded-xl bg-[#0D8A5B] text-white font-bold text-xs hover:bg-[#0C8258] disabled:opacity-50 shrink-0 cursor-pointer"
               >
                 {checkingIn ? "..." : "Check In"}
               </button>
@@ -618,10 +615,10 @@ export function GateScannerClient() {
                   <span
                     className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase shrink-0 ${
                       s.status === "admitted"
-                        ? "bg-[#0F9D6B] text-white"
+                        ? "bg-[#0D8A5B] text-white"
                         : s.status === "already_used"
-                        ? "bg-[#C77700] text-white"
-                        : "bg-[#D13A3A] text-white"
+                        ? "bg-[#A36E0A] text-white"
+                        : "bg-[#C43232] text-white"
                     }`}
                   >
                     {s.status === "admitted" ? "OK" : s.status === "already_used" ? "USED" : "REJECTED"}

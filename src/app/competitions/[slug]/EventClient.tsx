@@ -79,7 +79,7 @@ function Portrait({ name, photoUrl, className }: { name: string; photoUrl: strin
     return <img src={photoUrl} alt={name} className={`object-cover ${className}`} />;
   }
   return (
-    <div aria-hidden className={`bg-[#0E1030] text-white font-heading font-bold flex items-center justify-center ${className}`}>
+    <div aria-hidden className={`bg-[#11131C] text-white font-heading font-bold flex items-center justify-center ${className}`}>
       {initials(name)}
     </div>
   );
@@ -185,15 +185,15 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
     : null;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F7FC]">
+    <div className="min-h-screen flex flex-col bg-[#F7F6F2]">
       <Navbar />
 
       <main className="flex-1 pb-20">
-        <div className="relative bg-[#0E1030] text-white overflow-hidden">
+        <div className="relative bg-[#11131C] text-white overflow-hidden">
           {event.bannerUrl ? (
             <div className="absolute inset-0 opacity-35">
               <img src={event.bannerUrl} alt={event.name} className="w-full h-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0E1030] via-[#0E1030]/80 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#11131C] via-[#11131C]/80 to-transparent" />
             </div>
           ) : null}
 
@@ -201,12 +201,12 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
             <div className="max-w-3xl space-y-4 animate-hero-in">
               <div className="flex flex-wrap items-center gap-2">
                 {event.votingOpen ? (
-                  <span className="px-3 py-1 rounded-full bg-[#E6F8F0] text-[#0F9D6B] text-xs font-bold flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[#0F9D6B] animate-pulse" />
+                  <span className="px-3 py-1 rounded-full bg-[#E6F6EF] text-[#0D8A5B] text-xs font-bold flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-[#0D8A5B] animate-pulse" />
                     Voting Active
                   </span>
                 ) : (
-                  <span className="px-3 py-1 rounded-full bg-[#FDF3D6] text-[#C77700] text-xs font-bold flex items-center gap-1.5">
+                  <span className="px-3 py-1 rounded-full bg-[#FDF5E2] text-[#A36E0A] text-xs font-bold flex items-center gap-1.5">
                     <Lock className="w-3.5 h-3.5" />
                     {event.votingStatus === "closed" ? "Voting Closed" : "Coming Soon"}
                   </span>
@@ -224,25 +224,25 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                     href={`/organisers/${event.organizerSlug}`}
                     className="flex items-center gap-1.5 hover:text-white transition-colors underline decoration-white/30 underline-offset-4"
                   >
-                    <Building2 className="w-4 h-4 text-[#F2A900]" /> {event.organizerName}
+                    <Building2 className="w-4 h-4 text-[#EAB338]" /> {event.organizerName}
                   </Link>
                 ) : (
                   <span className="flex items-center gap-1.5">
-                    <Building2 className="w-4 h-4 text-[#F2A900]" /> {event.organizerName}
+                    <Building2 className="w-4 h-4 text-[#EAB338]" /> {event.organizerName}
                   </span>
                 )}
                 {event.venue ? (
                   <span className="flex items-center gap-1.5">
-                    <MapPin className="w-4 h-4 text-[#F2A900]" /> {event.venue}
+                    <MapPin className="w-4 h-4 text-[#EAB338]" /> {event.venue}
                   </span>
                 ) : null}
                 <span className="flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4 text-[#F2A900]" />
+                  <Calendar className="w-4 h-4 text-[#EAB338]" />
                   {formatDurationBadge(event)}
                 </span>
                 {minPrice != null ? (
                   <span className="flex items-center gap-1.5">
-                    <Trophy className="w-4 h-4 text-[#F2A900]" /> From GHS {(minPrice / 100).toFixed(2)} / vote
+                    <Trophy className="w-4 h-4 text-[#EAB338]" /> From GHS {(minPrice / 100).toFixed(2)} / vote
                   </span>
                 ) : null}
               </div>
@@ -251,7 +251,7 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
         </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-20">
-          <div className="bg-white rounded-2xl p-4 border border-[#D9DBEA] shadow-lg flex flex-col lg:flex-row items-center justify-between gap-4">
+          <div className="bg-white rounded-2xl p-4 border border-[#E2E0D8] shadow-lg flex flex-col lg:flex-row items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
               {(
                 [
@@ -266,7 +266,7 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                   type="button"
                   onClick={() => setActiveTab(id)}
                   className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    activeTab === id ? "bg-[#4B35E0] text-white shadow-sm" : "bg-[#F6F7FC] text-[#5B5F85] hover:text-[#0E1030]"
+                    activeTab === id ? "bg-[#2E269E] text-white shadow-sm" : "bg-[#F7F6F2] text-[#575B70] hover:text-[#11131C]"
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -282,7 +282,7 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                     value={activeCategoryId}
                     onChange={(e) => setActiveCategoryId(e.target.value)}
                     aria-label="Filter by category"
-                    className="px-3 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs text-[#0E1030] focus:outline-none focus:ring-2 focus:ring-[#4B35E0]"
+                    className="px-3 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-xs text-[#11131C] focus:outline-none focus:ring-2 focus:ring-[#2E269E]"
                   >
                     <option value="all">All categories</option>
                     {event.categories.map((c) => (
@@ -299,9 +299,9 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Search contestant or short code..."
                     aria-label="Search contestant or short code"
-                    className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs text-[#0E1030] focus:outline-none focus:ring-2 focus:ring-[#4B35E0]"
+                    className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-xs text-[#11131C] focus:outline-none focus:ring-2 focus:ring-[#2E269E]"
                   />
-                  <Search className="w-4 h-4 text-[#5B5F85] absolute left-3 top-3 pointer-events-none" />
+                  <Search className="w-4 h-4 text-[#575B70] absolute left-3 top-3 pointer-events-none" />
                 </div>
               </div>
             ) : null}
@@ -311,40 +311,40 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
         {activeTab === "contestants" && (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
             {filtered.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-[#D9DBEA] p-12 text-center text-sm text-[#5B5F85]">
+              <div className="bg-white rounded-2xl border border-[#E2E0D8] p-12 text-center text-sm text-[#575B70]">
                 {event.entries.length === 0 ? "No contestants have been published yet." : "No contestants match your search."}
               </div>
             ) : (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-7">
                 {filtered.map((c, idx) => (
                   <Reveal key={c.id} delayMs={Math.min(idx, 7) * 50}>
-                    <div className="bg-white rounded-3xl overflow-hidden border border-[#D9DBEA] shadow-sm hover:shadow-2xl transition-all duration-300 flex flex-col group h-full">
-                      <div className="relative aspect-[3/4] min-h-[380px] sm:min-h-[420px] w-full bg-[#0E1030] overflow-hidden">
+                    <div className="bg-white rounded-2xl overflow-hidden border border-[#E2E0D8] shadow-sm hover:shadow-2xl transition-all duration-300 flex flex-col group h-full">
+                      <div className="relative aspect-[3/4] min-h-[380px] sm:min-h-[420px] w-full bg-[#11131C] overflow-hidden">
                         <Portrait
                           name={c.name}
                           photoUrl={c.photoUrl}
                           className="w-full h-full text-6xl object-top group-hover:scale-105 transition-transform duration-500"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#0E1030] via-[#0E1030]/45 to-transparent pointer-events-none" />
-                        <span className="absolute top-3.5 left-3.5 font-mono font-bold text-xs bg-[#0E1030]/90 text-[#F2A900] px-3 py-1 rounded-lg border border-white/20 shadow-sm">
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#11131C] via-[#11131C]/45 to-transparent pointer-events-none" />
+                        <span className="absolute top-3.5 left-3.5 font-mono font-bold text-xs bg-[#11131C]/90 text-[#EAB338] px-3 py-1 rounded-lg border border-white/20 shadow-sm">
                           Code: {c.code}
                         </span>
                         <button
                           type="button"
                           onClick={() => void handleShareContestant(c)}
                           title="Share contestant vote link"
-                          className="absolute top-3.5 right-3.5 inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#0E1030]/90 hover:bg-[#4B35E0] text-white text-xs font-semibold border border-white/20 transition-colors cursor-pointer shadow-sm"
+                          className="absolute top-3.5 right-3.5 inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#11131C]/90 hover:bg-[#2E269E] text-white text-xs font-semibold border border-white/20 transition-colors cursor-pointer shadow-sm"
                         >
-                          {copiedCode === c.id ? <Check className="w-3.5 h-3.5 text-[#0F9D6B]" /> : <Share2 className="w-3.5 h-3.5" />}
+                          {copiedCode === c.id ? <Check className="w-3.5 h-3.5 text-[#0D8A5B]" /> : <Share2 className="w-3.5 h-3.5" />}
                           <span>{copiedCode === c.id ? "Copied" : "Share"}</span>
                         </button>
                         <div className="absolute bottom-4 left-4 right-4 z-10">
-                          <span className="inline-block text-xs font-bold uppercase tracking-wider text-white/95 bg-[#4B35E0]/90 px-2.5 py-0.5 rounded-full mb-1.5 shadow-xs">
+                          <span className="inline-block text-xs font-bold uppercase tracking-wider text-white/95 bg-[#2E269E]/90 px-2.5 py-0.5 rounded-full mb-1.5 shadow-xs">
                             {c.categoryName}
                           </span>
                           <h3
-                            style={{ color: "#F2A900" }}
-                            className="font-heading font-extrabold text-xl sm:text-2xl leading-tight text-[#F2A900] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
+                            style={{ color: "#EAB338" }}
+                            className="font-heading font-extrabold text-xl sm:text-2xl leading-tight text-[#EAB338] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
                           >
                             {c.name}
                           </h3>
@@ -354,22 +354,22 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                       <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                         <div>
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-heading font-extrabold text-base text-[#0E1030]">
+                            <span className="font-heading font-extrabold text-base text-[#11131C]">
                               {c.name}
                             </span>
-                            <span className="font-mono text-xs font-bold text-[#4B35E0] bg-[#E8E5FD] px-2 py-0.5 rounded-md">
+                            <span className="font-mono text-xs font-bold text-[#2E269E] bg-[#ECEBFF] px-2 py-0.5 rounded-md">
                               {c.code}
                             </span>
                           </div>
                           {c.bio ? (
-                            <p className="text-xs text-[#5B5F85] line-clamp-2 mt-1.5 leading-relaxed">{c.bio}</p>
+                            <p className="text-xs text-[#575B70] line-clamp-2 mt-1.5 leading-relaxed">{c.bio}</p>
                           ) : null}
                         </div>
 
                         <div className="space-y-3">
-                          <div className="flex items-center justify-between text-xs text-[#5B5F85] pt-2 border-t border-[#D9DBEA]/80">
+                          <div className="flex items-center justify-between text-xs text-[#575B70] pt-2 border-t border-[#E2E0D8]/80">
                             <span>GHS {(c.unitPriceMinor / 100).toFixed(2)} / vote</span>
-                            <span className="font-heading font-extrabold text-[#4B35E0] text-sm">
+                            <span className="font-heading font-extrabold text-[#2E269E] text-sm">
                               {c.votes == null
                                 ? "Results hidden"
                                 : event.categories.find((cat) => cat.id === c.categoryId)?.liveVisibility === "ranks_only"
@@ -383,20 +383,20 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                               <button
                                 type="button"
                                 onClick={() => setSelected(c)}
-                                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#4B35E0] text-white font-bold text-xs hover:bg-[#3B28B8] shadow-sm transition-all cursor-pointer"
+                                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#2E269E] text-white font-bold text-xs hover:bg-[#221B7A] shadow-sm transition-all cursor-pointer"
                               >
-                                <Flame className="w-4 h-4 fill-[#F2A900] text-[#F2A900]" />
+                                <Flame className="w-4 h-4 fill-[#EAB338] text-[#EAB338]" />
                                 <span>Vote Now</span>
                               </button>
                             ) : (
-                              <div className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-[#5B5F85] font-semibold text-xs">
+                              <div className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-[#575B70] font-semibold text-xs">
                                 <Lock className="w-3.5 h-3.5" />
                                 <span>Voting Locked</span>
                               </div>
                             )}
                             <Link
                               href={`/competitions/${event.slug}/contestants/${encodeURIComponent(c.code)}`}
-                              className="px-3.5 py-3 rounded-xl border border-[#D9DBEA] bg-white text-[#0E1030] text-xs font-bold hover:border-[#4B35E0] hover:text-[#4B35E0] shrink-0"
+                              className="px-3.5 py-3 rounded-xl border border-[#E2E0D8] bg-white text-[#11131C] text-xs font-bold hover:border-[#2E269E] hover:text-[#2E269E] shrink-0"
                             >
                               Track
                             </Link>
@@ -408,7 +408,7 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                               className={`p-3 rounded-xl border transition-colors shrink-0 cursor-pointer ${
                                 favIds.has(c.id)
                                   ? "border-rose-200 bg-rose-50 text-rose-600"
-                                  : "border-[#D9DBEA] bg-white text-[#5B5F85] hover:border-rose-200 hover:text-rose-600"
+                                  : "border-[#E2E0D8] bg-white text-[#575B70] hover:border-rose-200 hover:text-rose-600"
                               }`}
                             >
                               <Heart className={`w-4 h-4 ${favIds.has(c.id) ? "fill-rose-500 text-rose-500" : ""}`} />
@@ -428,29 +428,29 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 space-y-6">
             {leaderboard.map(({ cat, rows, total }) => (
               <Reveal key={cat.id}>
-                <section className="bg-white rounded-3xl p-6 sm:p-8 border border-[#D9DBEA] shadow-lg space-y-6">
-                <div className="flex items-center justify-between pb-4 border-b border-[#D9DBEA]">
+                <section className="bg-white rounded-2xl p-6 sm:p-8 border border-[#E2E0D8] shadow-lg space-y-6">
+                <div className="flex items-center justify-between pb-4 border-b border-[#E2E0D8]">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-[#4B35E0]">Category</span>
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#2E269E]">Category</span>
                       {cat.isFinal ? (
-                        <span className="px-2 py-0.5 rounded-full bg-[#E6F8F0] text-[#0F9D6B] text-[10px] font-bold uppercase">
+                        <span className="px-2 py-0.5 rounded-full bg-[#E6F6EF] text-[#0D8A5B] text-[10px] font-bold uppercase">
                           Official Final Results
                         </span>
                       ) : null}
                     </div>
-                    <h2 className="font-heading font-extrabold text-2xl text-[#0E1030] mt-0.5">{cat.name}</h2>
+                    <h2 className="font-heading font-extrabold text-2xl text-[#11131C] mt-0.5">{cat.name}</h2>
                   </div>
                   {cat.resultsVisible && cat.liveVisibility === "counts" ? (
                     <div className="text-right">
-                      <span className="text-xs text-[#5B5F85] block">Total votes</span>
-                      <span className="font-heading font-extrabold text-lg text-[#0E1030]">{total.toLocaleString()}</span>
+                      <span className="text-xs text-[#575B70] block">Total votes</span>
+                      <span className="font-heading font-extrabold text-lg text-[#11131C]">{total.toLocaleString()}</span>
                     </div>
                   ) : null}
                 </div>
 
                 {!cat.resultsVisible ? (
-                  <p className="text-sm text-[#5B5F85]">The organiser has hidden live results for this category.</p>
+                  <p className="text-sm text-[#575B70]">The organiser has hidden live results for this category.</p>
                 ) : (
                   <div className="space-y-3">
                     {rows.map((c, index) => {
@@ -458,14 +458,14 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                       return (
                         <div
                           key={c.id}
-                          className="flex items-center justify-between p-4 rounded-2xl bg-[#F6F7FC] border border-[#D9DBEA]"
+                          className="flex items-center justify-between p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8]"
                         >
                           <div className="flex items-center gap-4">
                             <div
                               className={`w-9 h-9 rounded-xl flex items-center justify-center font-heading font-bold text-sm ${
                                 index === 0 && total > 0
-                                  ? "bg-[#F2A900] text-[#0E1030]"
-                                  : "bg-white text-[#5B5F85] border border-[#D9DBEA]"
+                                  ? "bg-[#EAB338] text-[#11131C]"
+                                  : "bg-white text-[#575B70] border border-[#E2E0D8]"
                               }`}
                             >
                               {index + 1}
@@ -473,12 +473,12 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                             <Portrait name={c.name} photoUrl={c.photoUrl} className="w-14 h-14 rounded-xl text-sm shrink-0" />
                             <div>
                               <div className="flex items-center gap-2">
-                                <span className="font-mono text-xs font-bold text-[#4B35E0]">{c.code}</span>
-                                <p className="font-heading font-bold text-sm text-[#0E1030]">{c.name}</p>
+                                <span className="font-mono text-xs font-bold text-[#2E269E]">{c.code}</span>
+                                <p className="font-heading font-bold text-sm text-[#11131C]">{c.name}</p>
                               </div>
-                              <div className="w-32 sm:w-48 bg-[#D9DBEA] h-2 rounded-full overflow-hidden mt-1.5">
+                              <div className="w-32 sm:w-48 bg-[#E2E0D8] h-2 rounded-full overflow-hidden mt-1.5">
                                 <div
-                                  className="bg-[#4B35E0] h-full rounded-full"
+                                  className="bg-[#2E269E] h-full rounded-full"
                                   style={{ width: cat.liveVisibility === "ranks_only" ? "100%" : `${percent}%` }}
                                 />
                               </div>
@@ -487,26 +487,26 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                           <div className="text-right">
                             {c.officialResult ? (
                               <>
-                                <span className="font-heading font-extrabold text-[#4B35E0] text-base block">
+                                <span className="font-heading font-extrabold text-[#2E269E] text-base block">
                                   {c.officialResult.finalScore.toFixed(2)} pts
                                 </span>
-                                <span className="text-[11px] font-medium text-[#5B5F85]">
+                                <span className="text-[11px] font-medium text-[#575B70]">
                                   Public {c.officialResult.publicVoteScore.toFixed(1)} · Judge{" "}
                                   {c.officialResult.judgeScore.toFixed(1)} ({(c.votes ?? 0).toLocaleString()} votes)
                                 </span>
                               </>
                             ) : cat.liveVisibility === "ranks_only" ? (
-                              <span className="text-xs font-bold text-[#4B35E0]">Rank #{index + 1}</span>
+                              <span className="text-xs font-bold text-[#2E269E]">Rank #{index + 1}</span>
                             ) : cat.liveVisibility === "percent" ? (
-                              <span className="font-heading font-extrabold text-[#0E1030] text-base block">
+                              <span className="font-heading font-extrabold text-[#11131C] text-base block">
                                 {percent}%
                               </span>
                             ) : (
                               <>
-                                <span className="font-heading font-extrabold text-[#0E1030] text-base block">
+                                <span className="font-heading font-extrabold text-[#11131C] text-base block">
                                   {(c.votes ?? 0).toLocaleString()}
                                 </span>
-                                <span className="text-xs font-medium text-[#5B5F85]">{percent}%</span>
+                                <span className="text-xs font-medium text-[#575B70]">{percent}%</span>
                               </>
                             )}
                           </div>
@@ -525,96 +525,96 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
             <Reveal>
               <div className="grid lg:grid-cols-12 gap-6">
-                <div className="lg:col-span-8 bg-white rounded-3xl p-6 sm:p-8 border border-[#D9DBEA] shadow-sm space-y-6">
+                <div className="lg:col-span-8 bg-white rounded-2xl p-6 sm:p-8 border border-[#E2E0D8] shadow-sm space-y-6">
                   <div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#4B35E0]">About This Competition</span>
-                    <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#0E1030] mt-1">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#2E269E]">About This Competition</span>
+                    <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#11131C] mt-1">
                       {event.name}
                     </h2>
                   </div>
 
                   {event.bannerUrl ? (
-                    <div className="rounded-2xl overflow-hidden border border-[#D9DBEA] aspect-[16/9] bg-[#0E1030]">
+                    <div className="rounded-2xl overflow-hidden border border-[#E2E0D8] aspect-[16/9] bg-[#11131C]">
                       <img src={event.bannerUrl} alt={event.name} className="w-full h-full object-cover" />
                     </div>
                   ) : null}
 
-                  <div className="space-y-4 text-sm text-[#5B5F85] leading-relaxed">
+                  <div className="space-y-4 text-sm text-[#575B70] leading-relaxed">
                     <p className="whitespace-pre-line">
                       {event.description ||
                         `${event.name} is an official digital voting competition hosted by ${event.organizerName} on TekVotes Ghana. Cast verified votes for your favourite nominees using MTN Mobile Money, Telecel Cash, AT Money, or Visa/Mastercard.`}
                     </p>
                     {event.rulesText ? (
-                      <div className="p-4 rounded-2xl bg-[#F6F7FC] border border-[#D9DBEA] space-y-1.5">
-                        <h3 className="font-heading font-bold text-sm text-[#0E1030]">Voting Rules &amp; Guidelines</h3>
-                        <p className="text-xs text-[#5B5F85] whitespace-pre-line">{event.rulesText}</p>
+                      <div className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] space-y-1.5">
+                        <h3 className="font-heading font-bold text-sm text-[#11131C]">Voting Rules &amp; Guidelines</h3>
+                        <p className="text-xs text-[#575B70] whitespace-pre-line">{event.rulesText}</p>
                       </div>
                     ) : null}
                   </div>
                 </div>
 
                 <div className="lg:col-span-4 space-y-6">
-                  <div className="bg-white rounded-3xl p-6 border border-[#D9DBEA] shadow-sm space-y-4">
-                    <h3 className="font-heading font-bold text-base text-[#0E1030]">Event Facts &amp; Schedule</h3>
+                  <div className="bg-white rounded-2xl p-6 border border-[#E2E0D8] shadow-sm space-y-4">
+                    <h3 className="font-heading font-bold text-base text-[#11131C]">Event Facts &amp; Schedule</h3>
                     <div className="space-y-3 text-xs">
-                      <div className="flex items-center justify-between py-2 border-b border-[#D9DBEA]">
-                        <span className="text-[#5B5F85]">Organiser</span>
-                        <strong className="text-[#0E1030]">{event.organizerName}</strong>
+                      <div className="flex items-center justify-between py-2 border-b border-[#E2E0D8]">
+                        <span className="text-[#575B70]">Organiser</span>
+                        <strong className="text-[#11131C]">{event.organizerName}</strong>
                       </div>
                       {event.venue ? (
-                        <div className="flex items-center justify-between py-2 border-b border-[#D9DBEA]">
-                          <span className="text-[#5B5F85]">Venue</span>
-                          <strong className="text-[#0E1030]">{event.venue}</strong>
+                        <div className="flex items-center justify-between py-2 border-b border-[#E2E0D8]">
+                          <span className="text-[#575B70]">Venue</span>
+                          <strong className="text-[#11131C]">{event.venue}</strong>
                         </div>
                       ) : null}
                       {event.eventDate ? (
-                        <div className="flex items-center justify-between py-2 border-b border-[#D9DBEA]">
-                          <span className="text-[#5B5F85]">Event Date &amp; Time</span>
-                          <strong className="text-[#C77700]">{formatDateTime(event.eventDate)}</strong>
+                        <div className="flex items-center justify-between py-2 border-b border-[#E2E0D8]">
+                          <span className="text-[#575B70]">Event Date &amp; Time</span>
+                          <strong className="text-[#A36E0A]">{formatDateTime(event.eventDate)}</strong>
                         </div>
                       ) : null}
-                      <div className="flex items-center justify-between py-2 border-b border-[#D9DBEA]">
-                        <span className="text-[#5B5F85]">Duration Mode</span>
-                        <strong className="text-[#4B35E0]">
+                      <div className="flex items-center justify-between py-2 border-b border-[#E2E0D8]">
+                        <span className="text-[#575B70]">Duration Mode</span>
+                        <strong className="text-[#2E269E]">
                           {event.opensAt || event.closesAt ? "Scheduled Window" : "Open-Ended / TBA"}
                         </strong>
                       </div>
-                      <div className="flex items-center justify-between py-2 border-b border-[#D9DBEA]">
-                        <span className="text-[#5B5F85]">Voting Opens</span>
-                        <strong className="text-[#0E1030]">
+                      <div className="flex items-center justify-between py-2 border-b border-[#E2E0D8]">
+                        <span className="text-[#575B70]">Voting Opens</span>
+                        <strong className="text-[#11131C]">
                           {formatDateTime(event.opensAt) ?? (event.votingOpen ? "Active Now" : "TBA")}
                         </strong>
                       </div>
-                      <div className="flex items-center justify-between py-2 border-b border-[#D9DBEA]">
-                        <span className="text-[#5B5F85]">Voting Closes</span>
-                        <strong className="text-[#0E1030]">
+                      <div className="flex items-center justify-between py-2 border-b border-[#E2E0D8]">
+                        <span className="text-[#575B70]">Voting Closes</span>
+                        <strong className="text-[#11131C]">
                           {formatDateTime(event.closesAt) ?? (event.votingOpen ? "Open-Ended (TBA)" : formatDate(event.closesAt))}
                         </strong>
                       </div>
-                      <div className="flex items-center justify-between py-2 border-b border-[#D9DBEA]">
-                        <span className="text-[#5B5F85]">Categories</span>
-                        <strong className="text-[#0E1030]">{event.categories.length}</strong>
+                      <div className="flex items-center justify-between py-2 border-b border-[#E2E0D8]">
+                        <span className="text-[#575B70]">Categories</span>
+                        <strong className="text-[#11131C]">{event.categories.length}</strong>
                       </div>
                       <div className="flex items-center justify-between py-2">
-                        <span className="text-[#5B5F85]">Registered Nominees</span>
-                        <strong className="text-[#0E1030]">{event.entries.length}</strong>
+                        <span className="text-[#575B70]">Registered Nominees</span>
+                        <strong className="text-[#11131C]">{event.entries.length}</strong>
                       </div>
                     </div>
                   </div>
 
-                  <div className="bg-[#0E1030] text-white rounded-3xl p-6 space-y-3 shadow-lg">
-                    <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase text-[#F2A900]">
+                  <div className="bg-[#11131C] text-white rounded-2xl p-6 space-y-3 shadow-lg">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase text-[#EAB338]">
                       <ShieldCheck className="w-4 h-4" /> Audited Voting Ledger
                     </div>
                     <h4 className="font-heading font-bold text-base text-white">
                       Every Vote is Verified &amp; Receipted
                     </h4>
                     <p className="text-xs text-white/80 leading-relaxed">
-                      Every transaction generates a unique <code className="font-mono text-[#F2A900]">TV-...</code> reference that can be verified anytime on the public receipt verifier.
+                      Every transaction generates a unique <code className="font-mono text-[#EAB338]">TV-...</code> reference that can be verified anytime on the public receipt verifier.
                     </p>
                     <Link
                       href="/verify"
-                      className="inline-block text-xs font-bold text-[#F2A900] hover:underline pt-1"
+                      className="inline-block text-xs font-bold text-[#EAB338] hover:underline pt-1"
                     >
                       Verify a Vote Receipt →
                     </Link>
@@ -627,12 +627,12 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
 
         {activeTab === "gallery" && (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 space-y-6">
-            <div className="bg-white rounded-2xl p-4 border border-[#D9DBEA] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="bg-white rounded-2xl p-4 border border-[#E2E0D8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="font-heading font-bold text-lg text-[#0E1030]">
+                <h2 className="font-heading font-bold text-lg text-[#11131C]">
                   {event.name} — Photo Gallery
                 </h2>
-                <p className="text-xs text-[#5B5F85]">
+                <p className="text-xs text-[#575B70]">
                   Official event highlights and contestant portraits. Click any photo to view full screen.
                 </p>
               </div>
@@ -656,8 +656,8 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                     onClick={() => setGalleryFilter(tab.id)}
                     className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       galleryFilter === tab.id
-                        ? "bg-[#4B35E0] text-white"
-                        : "bg-[#F6F7FC] text-[#5B5F85] hover:text-[#0E1030]"
+                        ? "bg-[#2E269E] text-white"
+                        : "bg-[#F7F6F2] text-[#575B70] hover:text-[#11131C]"
                     }`}
                   >
                     {tab.label}
@@ -667,7 +667,7 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
             </div>
 
             {filteredGallery.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-[#D9DBEA] p-12 text-center text-sm text-[#5B5F85]">
+              <div className="bg-white rounded-2xl border border-[#E2E0D8] p-12 text-center text-sm text-[#575B70]">
                 No photos uploaded in this gallery filter yet.
               </div>
             ) : (
@@ -676,19 +676,19 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                   <Reveal key={photo.id} delayMs={Math.min(idx, 6) * 50}>
                     <div
                       onClick={() => setLightboxPhoto(photo)}
-                      className="group relative rounded-3xl overflow-hidden bg-[#0E1030] border border-[#D9DBEA] shadow-sm hover:shadow-xl transition-all cursor-pointer aspect-[4/5]"
+                      className="group relative rounded-2xl overflow-hidden bg-[#11131C] border border-[#E2E0D8] shadow-sm hover:shadow-xl transition-all cursor-pointer aspect-[4/5]"
                     >
                       <img
                         src={photo.imageUrl}
                         alt={photo.caption}
                         className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0E1030] via-[#0E1030]/35 to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#11131C] via-[#11131C]/35 to-transparent" />
                       <span
                         className={`absolute top-3.5 left-3.5 text-[11px] font-bold uppercase px-2.5 py-1 rounded-full ${
                           photo.source === "event"
-                            ? "bg-[#4B35E0] text-white"
-                            : "bg-[#F2A900] text-[#0E1030]"
+                            ? "bg-[#2E269E] text-white"
+                            : "bg-[#EAB338] text-[#11131C]"
                         }`}
                       >
                         {photo.source === "event" ? "Event Photo" : `Nominee · ${photo.contestantCode}`}
@@ -722,7 +722,7 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative max-w-3xl w-full bg-[#0E1030] rounded-3xl overflow-hidden border border-white/20 shadow-2xl"
+            className="relative max-w-3xl w-full bg-[#11131C] rounded-2xl overflow-hidden border border-white/20 shadow-2xl"
           >
             <button
               type="button"
@@ -739,7 +739,7 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
             />
             <div className="p-4 flex items-center justify-between gap-4 text-white">
               <div>
-                <span className="text-[11px] font-bold uppercase text-[#F2A900]">
+                <span className="text-[11px] font-bold uppercase text-[#EAB338]">
                   {lightboxPhoto.source === "event" ? "Event Highlight" : `Contestant · ${lightboxPhoto.contestantCode}`}
                 </span>
                 <p className="font-heading font-bold text-base text-white">{lightboxPhoto.caption}</p>
@@ -756,7 +756,7 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                       setActiveTab("contestants");
                     }
                   }}
-                  className="px-4 py-2 rounded-xl bg-[#F2A900] text-[#0E1030] font-bold text-xs hover:bg-[#D99600] cursor-pointer shrink-0"
+                  className="px-4 py-2 rounded-xl bg-[#EAB338] text-[#11131C] font-bold text-xs hover:bg-[#D49C1F] cursor-pointer shrink-0"
                 >
                   {event.votingOpen ? "Vote This Contestant" : "View Contestant"}
                 </button>

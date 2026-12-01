@@ -233,13 +233,13 @@ export function AdminCmsPanel({
     <div className="space-y-8">
       <form onSubmit={handleSaveSettings} className="space-y-6">
         {/* Global Announcement Banner */}
-        <div className="bg-white rounded-2xl border border-[#D9DBEA] p-6 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#D9DBEA] pb-3">
+        <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E0D8] pb-3">
             <div>
-              <span className="text-xs font-bold uppercase text-[#4B35E0] flex items-center gap-1.5">
+              <span className="text-xs font-bold uppercase text-[#2E269E] flex items-center gap-1.5">
                 <Megaphone className="w-3.5 h-3.5" /> Top Announcement Bar
               </span>
-              <h2 className="font-heading font-bold text-lg text-[#0E1030]">
+              <h2 className="font-heading font-bold text-lg text-[#11131C]">
                 Site-Wide Flash Announcement Banner
               </h2>
             </div>
@@ -248,8 +248,8 @@ export function AdminCmsPanel({
               onClick={() => updateField("announcementEnabled", !form.announcementEnabled)}
               className={`px-4 py-2 rounded-xl text-xs font-bold border inline-flex items-center gap-1.5 cursor-pointer ${
                 form.announcementEnabled
-                  ? "bg-[#E6F8F0] text-[#0F9D6B] border-[#0F9D6B]/40"
-                  : "bg-[#F6F7FC] text-[#5B5F85] border-[#D9DBEA]"
+                  ? "bg-[#E6F6EF] text-[#0D8A5B] border-[#0D8A5B]/40"
+                  : "bg-[#F7F6F2] text-[#575B70] border-[#E2E0D8]"
               }`}
             >
               <CheckCircle2 className="w-4 h-4" />
@@ -259,52 +259,52 @@ export function AdminCmsPanel({
 
           <div className="grid sm:grid-cols-2 gap-4 text-xs">
             <div>
-              <label className="block font-bold text-[#5B5F85] uppercase mb-1">Announcement Text</label>
+              <label className="block font-bold text-[#575B70] uppercase mb-1">Announcement Text</label>
               <input
                 type="text"
                 value={form.announcementText}
                 onChange={(e) => updateField("announcementText", e.target.value)}
                 placeholder="e.g. Grand Finale voting for Face of Super Proud Queens closes Sunday at 11:59 PM!"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
               />
             </div>
             <div>
-              <label className="block font-bold text-[#5B5F85] uppercase mb-1">Optional Action Link</label>
+              <label className="block font-bold text-[#575B70] uppercase mb-1">Optional Action Link</label>
               <input
                 type="text"
                 value={form.announcementLink}
                 onChange={(e) => updateField("announcementLink", e.target.value)}
                 placeholder="e.g. /competitions"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
               />
             </div>
           </div>
         </div>
 
         {/* Hero Section & Visual CMS */}
-        <div className="bg-white rounded-2xl border border-[#D9DBEA] p-6 shadow-xs space-y-5">
-          <div className="border-b border-[#D9DBEA] pb-3">
-            <span className="text-xs font-bold uppercase text-[#4B35E0] flex items-center gap-1.5">
+        <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 shadow-xs space-y-5">
+          <div className="border-b border-[#E2E0D8] pb-3">
+            <span className="text-xs font-bold uppercase text-[#2E269E] flex items-center gap-1.5">
               <LayoutTemplate className="w-3.5 h-3.5" /> Homepage Hero Section
             </span>
-            <h2 className="font-heading font-bold text-lg text-[#0E1030]">
+            <h2 className="font-heading font-bold text-lg text-[#11131C]">
               Hero Headline, Call-to-Actions &amp; Featured Visual
             </h2>
           </div>
 
           <div className="grid sm:grid-cols-12 gap-4 text-xs">
             <div className="sm:col-span-6">
-              <label className="block font-bold text-[#5B5F85] uppercase mb-1">Main Hero Title *</label>
+              <label className="block font-bold text-[#575B70] uppercase mb-1">Main Hero Title *</label>
               <input
                 type="text"
                 required
                 value={form.heroTitle}
                 onChange={(e) => updateField("heroTitle", e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
               />
             </div>
             <div className="sm:col-span-6">
-              <label className="block font-bold text-[#5B5F85] uppercase mb-1">
+              <label className="block font-bold text-[#575B70] uppercase mb-1">
                 Rotating Gold Highlight Words (Comma-Separated) *
               </label>
               <input
@@ -313,59 +313,59 @@ export function AdminCmsPanel({
                 value={wordsInput}
                 onChange={(e) => setWordsInput(e.target.value)}
                 placeholder="Champions, Winners, Icons, Royalty, Headliners"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm font-bold text-[#C77700]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm font-bold text-[#A36E0A]"
               />
-              <span className="text-[11px] text-[#5B5F85] mt-1 block">
+              <span className="text-[11px] text-[#575B70] mt-1 block">
                 Cycles automatically on the homepage hero headline every 2.8 seconds.
               </span>
             </div>
           </div>
 
           <div className="text-xs">
-            <label className="block font-bold text-[#5B5F85] uppercase mb-1">Hero Subtitle / Description *</label>
+            <label className="block font-bold text-[#575B70] uppercase mb-1">Hero Subtitle / Description *</label>
             <textarea
               rows={2}
               required
               value={form.heroSubtitle}
               onChange={(e) => updateField("heroSubtitle", e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
             />
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4 text-xs">
             <div>
-              <label className="block font-bold text-[#5B5F85] uppercase mb-1">Primary Button Label *</label>
+              <label className="block font-bold text-[#575B70] uppercase mb-1">Primary Button Label *</label>
               <input
                 type="text"
                 required
                 value={form.heroPrimaryCta}
                 onChange={(e) => updateField("heroPrimaryCta", e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
               />
             </div>
             <div>
-              <label className="block font-bold text-[#5B5F85] uppercase mb-1">Secondary Button Label *</label>
+              <label className="block font-bold text-[#575B70] uppercase mb-1">Secondary Button Label *</label>
               <input
                 type="text"
                 required
                 value={form.heroSecondaryCta}
                 onChange={(e) => updateField("heroSecondaryCta", e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
               />
             </div>
           </div>
 
-          <div className="pt-3 border-t border-[#D9DBEA] space-y-3 text-xs">
+          <div className="pt-3 border-t border-[#E2E0D8] space-y-3 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span className="font-bold uppercase text-[#5B5F85] block">
+                <span className="font-bold uppercase text-[#575B70] block">
                   Hero Slideshow Images ({form.heroSlideUrls.length} slides)
                 </span>
-                <span className="text-[11px] text-[#5B5F85]">
+                <span className="text-[11px] text-[#575B70]">
                   Slides transition automatically every 4.5 seconds on the homepage hero.
                 </span>
               </div>
-              <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#4B35E0] text-white font-bold hover:bg-[#3B28B8] cursor-pointer shrink-0">
+              <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2E269E] text-white font-bold hover:bg-[#221B7A] cursor-pointer shrink-0">
                 {uploadingHero ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
                 <span>{uploadingHero ? "Uploading..." : "Add Hero Slide"}</span>
                 <input
@@ -398,7 +398,7 @@ export function AdminCmsPanel({
               {form.heroSlideUrls.map((slideUrl, idx) => (
                 <div
                   key={`${slideUrl}-${idx}`}
-                  className="relative group rounded-xl overflow-hidden border border-[#D9DBEA] bg-[#F6F7FC]"
+                  className="relative group rounded-xl overflow-hidden border border-[#E2E0D8] bg-[#F7F6F2]"
                 >
                   <img
                     src={slideUrl}
@@ -421,7 +421,7 @@ export function AdminCmsPanel({
                           };
                         })
                       }
-                      className="absolute top-1.5 right-1.5 p-1 rounded-md bg-[#D13A3A] text-white hover:bg-[#B32D2D] cursor-pointer"
+                      className="absolute top-1.5 right-1.5 p-1 rounded-md bg-[#C43232] text-white hover:bg-[#B32D2D] cursor-pointer"
                       title="Remove slide"
                     >
                       <Trash2 className="w-3 h-3" />
@@ -434,11 +434,11 @@ export function AdminCmsPanel({
         </div>
 
         {/* Marquee Section & About / Pricing / Contact / Footer Settings */}
-        <div className="bg-white rounded-2xl border border-[#D9DBEA] p-6 shadow-xs space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#D9DBEA] pb-3">
+        <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 shadow-xs space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E0D8] pb-3">
             <div>
-              <span className="text-xs font-bold uppercase text-[#4B35E0]">Site Copy &amp; Contact Information</span>
-              <h2 className="font-heading font-bold text-lg text-[#0E1030]">
+              <span className="text-xs font-bold uppercase text-[#2E269E]">Site Copy &amp; Contact Information</span>
+              <h2 className="font-heading font-bold text-lg text-[#11131C]">
                 Marquee Header, Organiser Section, Pricing &amp; Support Info
               </h2>
             </div>
@@ -447,8 +447,8 @@ export function AdminCmsPanel({
               onClick={() => updateField("marqueeEnabled", !form.marqueeEnabled)}
               className={`px-4 py-2 rounded-xl text-xs font-bold border inline-flex items-center gap-1.5 cursor-pointer ${
                 form.marqueeEnabled
-                  ? "bg-[#E6F8F0] text-[#0F9D6B] border-[#0F9D6B]/40"
-                  : "bg-[#F6F7FC] text-[#5B5F85] border-[#D9DBEA]"
+                  ? "bg-[#E6F6EF] text-[#0D8A5B] border-[#0D8A5B]/40"
+                  : "bg-[#F7F6F2] text-[#575B70] border-[#E2E0D8]"
               }`}
             >
               {form.marqueeEnabled ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -458,21 +458,21 @@ export function AdminCmsPanel({
 
           <div className="grid sm:grid-cols-2 gap-4 text-xs">
             <div>
-              <label className="block font-bold text-[#5B5F85] uppercase mb-1">Marquee Heading</label>
+              <label className="block font-bold text-[#575B70] uppercase mb-1">Marquee Heading</label>
               <input
                 type="text"
                 value={form.marqueeHeading}
                 onChange={(e) => updateField("marqueeHeading", e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
               />
             </div>
             <div>
-              <label className="block font-bold text-[#5B5F85] uppercase mb-1">Marquee Subheading</label>
+              <label className="block font-bold text-[#575B70] uppercase mb-1">Marquee Subheading</label>
               <input
                 type="text"
                 value={form.marqueeSubheading}
                 onChange={(e) => updateField("marqueeSubheading", e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
               />
             </div>
           </div>
@@ -480,42 +480,42 @@ export function AdminCmsPanel({
           <div className="grid sm:grid-cols-2 gap-4 text-xs">
             <div className="space-y-3">
               <div>
-                <label className="block font-bold text-[#5B5F85] uppercase mb-1">Organiser Callout Heading</label>
+                <label className="block font-bold text-[#575B70] uppercase mb-1">Organiser Callout Heading</label>
                 <input
                   type="text"
                   value={form.organiserHeading}
                   onChange={(e) => updateField("organiserHeading", e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
                 />
               </div>
               <div>
-                <label className="block font-bold text-[#5B5F85] uppercase mb-1">Organiser Callout Description</label>
+                <label className="block font-bold text-[#575B70] uppercase mb-1">Organiser Callout Description</label>
                 <textarea
                   rows={3}
                   value={form.organiserDescription}
                   onChange={(e) => updateField("organiserDescription", e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
                 />
               </div>
             </div>
 
             <div className="space-y-3">
               <div>
-                <label className="block font-bold text-[#5B5F85] uppercase mb-1">About TekVotes Card Heading</label>
+                <label className="block font-bold text-[#575B70] uppercase mb-1">About TekVotes Card Heading</label>
                 <input
                   type="text"
                   value={form.aboutHeading}
                   onChange={(e) => updateField("aboutHeading", e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
                 />
               </div>
               <div>
-                <label className="block font-bold text-[#5B5F85] uppercase mb-1">About TekVotes Card Description</label>
+                <label className="block font-bold text-[#575B70] uppercase mb-1">About TekVotes Card Description</label>
                 <textarea
                   rows={3}
                   value={form.aboutDescription}
                   onChange={(e) => updateField("aboutDescription", e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
                 />
               </div>
             </div>
@@ -523,60 +523,60 @@ export function AdminCmsPanel({
 
           <div className="grid sm:grid-cols-3 gap-4 text-xs">
             <div>
-              <label className="block font-bold text-[#5B5F85] uppercase mb-1">Pricing Page Commission Headline</label>
+              <label className="block font-bold text-[#575B70] uppercase mb-1">Pricing Page Commission Headline</label>
               <input
                 type="text"
                 value={form.pricingCommissionLabel}
                 onChange={(e) => updateField("pricingCommissionLabel", e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm font-bold text-[#0E1030]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm font-bold text-[#11131C]"
               />
             </div>
             <div>
-              <label className="block font-bold text-[#5B5F85] uppercase mb-1">Public Support Email</label>
+              <label className="block font-bold text-[#575B70] uppercase mb-1">Public Support Email</label>
               <input
                 type="email"
                 value={form.supportEmail}
                 onChange={(e) => updateField("supportEmail", e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
               />
             </div>
             <div>
-              <label className="block font-bold text-[#5B5F85] uppercase mb-1">Headquarters Address</label>
+              <label className="block font-bold text-[#575B70] uppercase mb-1">Headquarters Address</label>
               <input
                 type="text"
                 value={form.supportAddress}
                 onChange={(e) => updateField("supportAddress", e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
               />
             </div>
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4 text-xs">
             <div>
-              <label className="block font-bold text-[#5B5F85] uppercase mb-1">Footer Brand Tagline</label>
+              <label className="block font-bold text-[#575B70] uppercase mb-1">Footer Brand Tagline</label>
               <input
                 type="text"
                 value={form.footerTagline}
                 onChange={(e) => updateField("footerTagline", e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
               />
             </div>
             <div>
-              <label className="block font-bold text-[#5B5F85] uppercase mb-1">Footer Copyright Text</label>
+              <label className="block font-bold text-[#575B70] uppercase mb-1">Footer Copyright Text</label>
               <input
                 type="text"
                 value={form.footerCopyright}
                 onChange={(e) => updateField("footerCopyright", e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
               />
             </div>
           </div>
 
-          <div className="flex justify-end pt-2 border-t border-[#D9DBEA]">
+          <div className="flex justify-end pt-2 border-t border-[#E2E0D8]">
             <button
               type="submit"
               disabled={savingSettings || uploadingHero}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#4B35E0] text-white font-bold text-xs hover:bg-[#3B28B8] disabled:opacity-50 cursor-pointer shadow-sm"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#2E269E] text-white font-bold text-xs hover:bg-[#221B7A] disabled:opacity-50 cursor-pointer shadow-sm"
             >
               {savingSettings ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               <span>{savingSettings ? "Publishing Changes..." : "Save & Publish All Site CMS Changes"}</span>
@@ -586,29 +586,29 @@ export function AdminCmsPanel({
       </form>
 
       {/* Marquee Sponsors, Partners & Featured Logos Manager */}
-      <div className="bg-white rounded-2xl border border-[#D9DBEA] p-6 shadow-xs space-y-6">
-        <div className="border-b border-[#D9DBEA] pb-3">
-          <span className="text-xs font-bold uppercase text-[#4B35E0] flex items-center gap-1.5">
+      <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 shadow-xs space-y-6">
+        <div className="border-b border-[#E2E0D8] pb-3">
+          <span className="text-xs font-bold uppercase text-[#2E269E] flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" /> Homepage Logo Marquee Manager
           </span>
-          <h2 className="font-heading font-bold text-lg text-[#0E1030]">
+          <h2 className="font-heading font-bold text-lg text-[#11131C]">
             Manage Sponsors, Partners &amp; Featured Event Logos ({initialMarqueeItems.length})
           </h2>
-          <p className="text-xs text-[#5B5F85] mt-0.5">
+          <p className="text-xs text-[#575B70] mt-0.5">
             Active published competitions automatically appear in the marquee alongside the custom Sponsor, Partner, and Event logos you add below.
           </p>
         </div>
 
-        <form onSubmit={handleSaveMarqueeItem} className="p-4 rounded-2xl bg-[#F6F7FC] border border-[#D9DBEA] space-y-4 text-xs">
+        <form onSubmit={handleSaveMarqueeItem} className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] space-y-4 text-xs">
           <div className="flex items-center justify-between">
-            <strong className="text-sm text-[#0E1030]">
+            <strong className="text-sm text-[#11131C]">
               {editingItemId ? "Edit Marquee Logo / Partner" : "Add New Sponsor, Partner or Event Logo to Marquee"}
             </strong>
             {editingItemId ? (
               <button
                 type="button"
                 onClick={resetMarqueeForm}
-                className="text-xs font-bold text-[#5B5F85] hover:text-[#0E1030] cursor-pointer"
+                className="text-xs font-bold text-[#575B70] hover:text-[#11131C] cursor-pointer"
               >
                 Cancel Edit
               </button>
@@ -617,32 +617,32 @@ export function AdminCmsPanel({
 
           <div className="grid sm:grid-cols-4 gap-3">
             <div>
-              <label className="block font-bold text-[#5B5F85] uppercase mb-1">Name *</label>
+              <label className="block font-bold text-[#575B70] uppercase mb-1">Name *</label>
               <input
                 type="text"
                 required
                 value={itemName}
                 onChange={(e) => setItemName(e.target.value)}
                 placeholder="e.g. MTN Ghana"
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#D9DBEA] text-[#0E1030]"
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E0D8] text-[#11131C]"
               />
             </div>
             <div>
-              <label className="block font-bold text-[#5B5F85] uppercase mb-1">Subtitle / Role</label>
+              <label className="block font-bold text-[#575B70] uppercase mb-1">Subtitle / Role</label>
               <input
                 type="text"
                 value={itemSubtitle}
                 onChange={(e) => setItemSubtitle(e.target.value)}
                 placeholder="e.g. Gold Sponsor / Payment Partner"
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#D9DBEA] text-[#0E1030]"
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E0D8] text-[#11131C]"
               />
             </div>
             <div>
-              <label className="block font-bold text-[#5B5F85] uppercase mb-1">Badge Type</label>
+              <label className="block font-bold text-[#575B70] uppercase mb-1">Badge Type</label>
               <select
                 value={itemBadge}
                 onChange={(e) => setItemBadge(e.target.value as "Event" | "Sponsor" | "Partner")}
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#D9DBEA] text-[#0E1030] font-semibold"
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E0D8] text-[#11131C] font-semibold"
               >
                 <option value="Partner">Partner</option>
                 <option value="Sponsor">Sponsor</option>
@@ -650,28 +650,28 @@ export function AdminCmsPanel({
               </select>
             </div>
             <div>
-              <label className="block font-bold text-[#5B5F85] uppercase mb-1">Display Order</label>
+              <label className="block font-bold text-[#575B70] uppercase mb-1">Display Order</label>
               <input
                 type="number"
                 value={itemSortOrder}
                 onChange={(e) => setItemSortOrder(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#D9DBEA] font-mono text-[#0E1030]"
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E0D8] font-mono text-[#11131C]"
               />
             </div>
           </div>
 
           <div className="grid sm:grid-cols-3 gap-3 items-end">
             <div>
-              <label className="block font-bold text-[#5B5F85] uppercase mb-1">Logo Image URL (or Upload)</label>
+              <label className="block font-bold text-[#575B70] uppercase mb-1">Logo Image URL (or Upload)</label>
               <div className="flex items-center gap-2">
                 <input
                   type="text"
                   value={itemLogoUrl}
                   onChange={(e) => setItemLogoUrl(e.target.value)}
                   placeholder="https://..."
-                  className="flex-1 px-3 py-2 rounded-xl bg-white border border-[#D9DBEA] text-[#0E1030]"
+                  className="flex-1 px-3 py-2 rounded-xl bg-white border border-[#E2E0D8] text-[#11131C]"
                 />
-                <label className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#E8E5FD] text-[#4B35E0] font-bold hover:bg-[#DBD5FC] cursor-pointer shrink-0">
+                <label className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#ECEBFF] text-[#2E269E] font-bold hover:bg-[#DBD5FC] cursor-pointer shrink-0">
                   {uploadingLogo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
                   <span>Upload</span>
                   <input
@@ -689,20 +689,20 @@ export function AdminCmsPanel({
               </div>
             </div>
             <div>
-              <label className="block font-bold text-[#5B5F85] uppercase mb-1">Click Link URL (Optional)</label>
+              <label className="block font-bold text-[#575B70] uppercase mb-1">Click Link URL (Optional)</label>
               <input
                 type="text"
                 value={itemWebsiteUrl}
                 onChange={(e) => setItemWebsiteUrl(e.target.value)}
                 placeholder="https://... or /competitions/..."
-                className="w-full px-3 py-2 rounded-xl bg-white border border-[#D9DBEA] text-[#0E1030]"
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E0D8] text-[#11131C]"
               />
             </div>
             <div>
               <button
                 type="submit"
                 disabled={busyMarqueeId === "save-item" || uploadingLogo}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#4B35E0] text-white font-bold hover:bg-[#3B28B8] disabled:opacity-50 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-xl bg-[#2E269E] text-white font-bold hover:bg-[#221B7A] disabled:opacity-50 inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>{editingItemId ? "Save Item Changes" : "Add to Marquee"}</span>
@@ -714,7 +714,7 @@ export function AdminCmsPanel({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#D9DBEA] text-[#5B5F85] uppercase">
+              <tr className="border-b border-[#E2E0D8] text-[#575B70] uppercase">
                 <th className="py-3 px-3">Logo / Item</th>
                 <th className="py-3 px-3">Badge</th>
                 <th className="py-3 px-3">Link</th>
@@ -723,34 +723,34 @@ export function AdminCmsPanel({
                 <th className="py-3 px-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#D9DBEA]">
+            <tbody className="divide-y divide-[#E2E0D8]">
               {initialMarqueeItems.map((item) => (
-                <tr key={item.id} className="hover:bg-[#F6F7FC]">
+                <tr key={item.id} className="hover:bg-[#F7F6F2]">
                   <td className="py-3 px-3">
                     <div className="flex items-center gap-3">
                       {item.logoUrl ? (
                         <img
                           src={item.logoUrl}
                           alt={item.name}
-                          className="w-9 h-9 rounded-lg object-cover border border-[#D9DBEA]"
+                          className="w-9 h-9 rounded-lg object-cover border border-[#E2E0D8]"
                         />
                       ) : (
-                        <div className="w-9 h-9 rounded-lg bg-[#0E1030] text-[#F2A900] font-heading font-bold flex items-center justify-center">
+                        <div className="w-9 h-9 rounded-lg bg-[#11131C] text-[#EAB338] font-heading font-bold flex items-center justify-center">
                           {item.name.slice(0, 2).toUpperCase()}
                         </div>
                       )}
                       <div>
-                        <div className="font-bold text-[#0E1030]">{item.name}</div>
-                        <div className="text-[11px] text-[#5B5F85]">{item.subtitle}</div>
+                        <div className="font-bold text-[#11131C]">{item.name}</div>
+                        <div className="text-[11px] text-[#575B70]">{item.subtitle}</div>
                       </div>
                     </div>
                   </td>
                   <td className="py-3 px-3">
-                    <span className="px-2 py-0.5 rounded-full bg-[#E8E5FD] text-[#4B35E0] font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-[#ECEBFF] text-[#2E269E] font-bold">
                       {item.badge}
                     </span>
                   </td>
-                  <td className="py-3 px-3 text-[#5B5F85] max-w-[180px] truncate">
+                  <td className="py-3 px-3 text-[#575B70] max-w-[180px] truncate">
                     {item.websiteUrl || "—"}
                   </td>
                   <td className="py-3 px-3 font-mono">{item.sortOrder}</td>
@@ -761,8 +761,8 @@ export function AdminCmsPanel({
                       onClick={() => void handleToggleMarqueeActive(item)}
                       className={`px-2.5 py-1 rounded-full font-bold cursor-pointer ${
                         item.active
-                          ? "bg-[#E6F8F0] text-[#0F9D6B]"
-                          : "bg-[#D9DBEA] text-[#5B5F85]"
+                          ? "bg-[#E6F6EF] text-[#0D8A5B]"
+                          : "bg-[#E2E0D8] text-[#575B70]"
                       }`}
                     >
                       {item.active ? "Visible" : "Hidden"}
@@ -772,7 +772,7 @@ export function AdminCmsPanel({
                     <button
                       type="button"
                       onClick={() => startEditItem(item)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#D9DBEA] bg-white text-[#0E1030] font-semibold hover:border-[#4B35E0] cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#E2E0D8] bg-white text-[#11131C] font-semibold hover:border-[#2E269E] cursor-pointer"
                     >
                       <Pencil className="w-3 h-3" /> Edit
                     </button>
@@ -780,7 +780,7 @@ export function AdminCmsPanel({
                       type="button"
                       disabled={busyMarqueeId === item.id}
                       onClick={() => void handleDeleteMarqueeItem(item)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#D13A3A]/30 bg-white text-[#D13A3A] font-semibold hover:bg-[#D13A3A]/10 cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#C43232]/30 bg-white text-[#C43232] font-semibold hover:bg-[#C43232]/10 cursor-pointer"
                     >
                       <Trash2 className="w-3 h-3" /> Remove
                     </button>

@@ -10,12 +10,12 @@ export const metadata: Metadata = {
 
 export default function InvitePage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F7FC]">
+    <div className="min-h-screen flex flex-col bg-[#F7F6F2]">
       <Navbar />
       <main className="flex-1 flex items-center justify-center px-4 py-12">
         <Suspense
           fallback={
-            <div className="text-sm font-semibold text-[#5B5F85]">
+            <div className="text-sm font-semibold text-[#575B70]">
               Loading invitation details...
             </div>
           }

@@ -1,0 +1,33 @@
+{
+  "name": "TekVotes — Civic Ledger & Official Event Dossier",
+  "seedReference": "seed:7045e3ecf528508a",
+  "colors": {
+    "ground": "#F7F6F2",
+    "surface": "#FFFFFF",
+    "surfaceMuted": "#EFECE4",
+    "ink900": "#11131C",
+    "ink700": "#272A3A",
+    "ink500": "#575B70",
+    "border": "#E2E0D8",
+    "brand600": "#2E269E",
+    "brand700": "#221B7A",
+    "brand100": "#ECEBFF",
+    "gold600": "#A36E0A",
+    "gold500": "#C68A12",
+    "gold400": "#EAB338",
+    "gold100": "#FDF5E2",
+    "success600": "#0D8A5B",
+    "success100": "#E6F6EF",
+    "danger600": "#C43232"
+  },
+  "typography": {
+    "display": "Archivo",
+    "body": "Hanken Grotesk",
+    "mono": "JetBrains Mono"
+  },
+  "radii": {
+    "sm": "8px",
+    "md": "12px",
+    "lg": "16px"
+  }
+}

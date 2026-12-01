@@ -35,7 +35,6 @@ import {
   CheckCircle2,
   Clock,
   ArrowUpRight,
-  Sparkles,
   X,
   LogOut,
   Send,
@@ -526,21 +525,21 @@ export function OrgPortalClient({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F7FC]">
+    <div className="min-h-screen flex flex-col bg-[#F7F6F2]">
       <Navbar />
 
       <main className="flex-1 py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="bg-[#0E1030] text-white rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#F2A900] text-xs font-bold uppercase tracking-wider">
-                <Sparkles className="w-3.5 h-3.5" /> Verified Organizer Workspace · {userEmail}
-              </div>
-              <h1 className="font-heading font-extrabold text-2xl sm:text-3xl">
-                {org.name} — Organiser Portal
+          <div className="bg-[#11131C] text-white rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-1.5">
+              <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-white">
+                {org.name}
               </h1>
-              <p className="text-xs sm:text-sm text-white/75 max-w-2xl">
-                Create events, build contestant profiles with portraits &amp; short codes, manage leaderboard visibility, and track escrowed &amp; post-close balances.
+              <p className="text-xs text-[#EAB338] font-mono">
+                Organiser Portal · {userEmail}
+              </p>
+              <p className="text-xs sm:text-sm text-[#C9CBD6] max-w-2xl pt-1">
+                Manage events, contestant profiles, ticket tiers, team delegation, leaderboard visibility, and post-close settlements.
               </p>
             </div>
 
@@ -553,7 +552,7 @@ export function OrgPortalClient({
                   className="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold border border-white/15 cursor-pointer"
                 >
                   {availableOrgs.map((o) => (
-                    <option key={o.id} value={o.id} className="text-[#0E1030]">
+                    <option key={o.id} value={o.id} className="text-[#11131C]">
                       Workspace: {o.name}
                     </option>
                   ))}
@@ -591,7 +590,7 @@ export function OrgPortalClient({
                 <button
                   type="button"
                   onClick={() => setShowNewEventModal(true)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F2A900] text-[#0E1030] font-bold text-xs hover:bg-[#D99600] cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#EAB338] text-[#11131C] font-bold text-xs hover:bg-[#D49C1F] cursor-pointer"
                 >
                   <Plus className="w-4 h-4" /> Create New Event
                 </button>
@@ -610,8 +609,8 @@ export function OrgPortalClient({
             <div
               className={`p-4 rounded-2xl border text-xs font-semibold flex items-center gap-2 ${
                 notice.kind === "ok"
-                  ? "bg-[#E6F8F0] border-[#0F9D6B]/30 text-[#0F9D6B]"
-                  : "bg-[#D13A3A]/10 border-[#D13A3A]/30 text-[#D13A3A]"
+                  ? "bg-[#E6F6EF] border-[#0D8A5B]/30 text-[#0D8A5B]"
+                  : "bg-[#C43232]/10 border-[#C43232]/30 text-[#C43232]"
               }`}
             >
               {notice.kind === "ok" ? (
@@ -625,49 +624,49 @@ export function OrgPortalClient({
 
           {canViewFinance ? (
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              <div className="bg-white p-5 rounded-2xl border border-[#D9DBEA] shadow-xs">
-                <span className="text-xs font-semibold text-[#5B5F85]">Total Credited Votes</span>
-                <div className="font-heading font-extrabold text-2xl text-[#0E1030] mt-1">
+              <div className="bg-white p-5 rounded-2xl border border-[#E2E0D8] shadow-xs">
+                <span className="text-xs font-semibold text-[#575B70]">Total Credited Votes</span>
+                <div className="font-heading font-extrabold text-2xl text-[#11131C] mt-1">
                   {totals.totalVotes.toLocaleString()}
                 </div>
-                <span className="text-[11px] text-[#0F9D6B] font-semibold mt-1 block">
+                <span className="text-[11px] text-[#0D8A5B] font-semibold mt-1 block">
                   Ledger-verified whole votes
                 </span>
               </div>
 
-              <div className="bg-white p-5 rounded-2xl border border-[#D9DBEA] shadow-xs">
-                <span className="text-xs font-semibold text-[#5B5F85]">Held Escrow (L-ORG-PEND)</span>
-                <div className="font-heading font-extrabold text-2xl text-[#4B35E0] mt-1">
+              <div className="bg-white p-5 rounded-2xl border border-[#E2E0D8] shadow-xs">
+                <span className="text-xs font-semibold text-[#575B70]">Held Escrow (L-ORG-PEND)</span>
+                <div className="font-heading font-extrabold text-2xl text-[#2E269E] mt-1">
                   {fmtGhs(totals.pendingEscrowMinor, org.defaultCurrency)}
                 </div>
-                <span className="text-[11px] text-[#5B5F85] mt-1 block">
+                <span className="text-[11px] text-[#575B70] mt-1 block">
                   Unlocks after voting closes
                 </span>
               </div>
 
-              <div className="bg-white p-5 rounded-2xl border border-[#D9DBEA] shadow-xs">
-                <span className="text-xs font-semibold text-[#5B5F85]">Available Post-Close (L-ORG-AVAIL)</span>
-                <div className="font-heading font-extrabold text-2xl text-[#0F9D6B] mt-1">
+              <div className="bg-white p-5 rounded-2xl border border-[#E2E0D8] shadow-xs">
+                <span className="text-xs font-semibold text-[#575B70]">Available Post-Close (L-ORG-AVAIL)</span>
+                <div className="font-heading font-extrabold text-2xl text-[#0D8A5B] mt-1">
                   {fmtGhs(totals.availableMinor, org.defaultCurrency)}
                 </div>
-                <span className="text-[11px] text-[#0F9D6B] font-semibold mt-1 block">
+                <span className="text-[11px] text-[#0D8A5B] font-semibold mt-1 block">
                   Ready for Super Admin settlement
                 </span>
               </div>
 
-              <div className="bg-white p-5 rounded-2xl border border-[#D9DBEA] shadow-xs">
-                <span className="text-xs font-semibold text-[#5B5F85]">Published Competitions</span>
-                <div className="font-heading font-extrabold text-2xl text-[#0E1030] mt-1">
+              <div className="bg-white p-5 rounded-2xl border border-[#E2E0D8] shadow-xs">
+                <span className="text-xs font-semibold text-[#575B70]">Published Competitions</span>
+                <div className="font-heading font-extrabold text-2xl text-[#11131C] mt-1">
                   {events.length}
                 </div>
-                <span className="text-[11px] text-[#5B5F85] mt-1 block">
+                <span className="text-[11px] text-[#575B70] mt-1 block">
                   {contestants.length} registered profiles
                 </span>
               </div>
             </div>
           ) : null}
 
-          <div className="flex flex-wrap items-center gap-2 border-b border-[#D9DBEA] pb-3">
+          <div className="flex flex-wrap items-center gap-2 border-b border-[#E2E0D8] pb-3">
             {(isContestantManager
               ? [
                   {
@@ -699,8 +698,8 @@ export function OrgPortalClient({
                 onClick={() => setActiveTab(id)}
                 className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   activeTab === id
-                    ? "bg-[#4B35E0] text-white shadow-sm"
-                    : "bg-white text-[#5B5F85] hover:text-[#0E1030] border border-[#D9DBEA]"
+                    ? "bg-[#2E269E] text-white shadow-sm"
+                    : "bg-white text-[#575B70] hover:text-[#11131C] border border-[#E2E0D8]"
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -711,10 +710,10 @@ export function OrgPortalClient({
 
           {activeTab === "events" && (
             <div className="grid lg:grid-cols-12 gap-6">
-              <div className={`${canManageVisibility ? "lg:col-span-8" : "lg:col-span-12"} bg-white rounded-2xl border border-[#D9DBEA] p-6 space-y-4`}>
-                <h2 className="font-heading font-bold text-lg text-[#0E1030]">Your Competitions</h2>
+              <div className={`${canManageVisibility ? "lg:col-span-8" : "lg:col-span-12"} bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-4`}>
+                <h2 className="font-heading font-bold text-lg text-[#11131C]">Your Competitions</h2>
                 {events.length === 0 ? (
-                  <p className="text-sm text-[#5B5F85]">
+                  <p className="text-sm text-[#575B70]">
                     No events yet. Click <strong>Create New Event</strong> above to start.
                   </p>
                 ) : (
@@ -722,43 +721,43 @@ export function OrgPortalClient({
                     {events.map((ev) => (
                       <div
                         key={ev.id}
-                        className="p-4 rounded-2xl bg-[#F6F7FC] border border-[#D9DBEA] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                        className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                       >
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#E8E5FD] text-[#4B35E0]">
+                            <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#ECEBFF] text-[#2E269E]">
                               {ev.code}
                             </span>
-                            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white border border-[#D9DBEA] text-[#0E1030]">
+                            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white border border-[#E2E0D8] text-[#11131C]">
                               Approval: {ev.approvalStatus}
                             </span>
                             <span
                               className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
                                 ev.votingStatus === "active"
-                                  ? "bg-[#E6F8F0] text-[#0F9D6B]"
+                                  ? "bg-[#E6F6EF] text-[#0D8A5B]"
                                   : ev.votingStatus === "closed"
-                                  ? "bg-[#D9DBEA] text-[#0E1030]"
-                                  : "bg-[#FDF3D6] text-[#C77700]"
+                                  ? "bg-[#E2E0D8] text-[#11131C]"
+                                  : "bg-[#FDF5E2] text-[#A36E0A]"
                               }`}
                             >
                               Voting: {ev.votingStatus.toUpperCase()}
                             </span>
                           </div>
-                          <h3 className="font-heading font-bold text-base text-[#0E1030]">{ev.name}</h3>
-                          <p className="text-xs text-[#5B5F85]">
+                          <h3 className="font-heading font-bold text-base text-[#11131C]">{ev.name}</h3>
+                          <p className="text-xs text-[#575B70]">
                             {ev.totalVotes.toLocaleString()} votes
                             {canViewFinance ? (
                               <>
                                 {" "}· Pending Escrow:{" "}
-                                <strong className="text-[#0E1030]">{fmtGhs(ev.pendingEscrowMinor, ev.currency)}</strong> ·
+                                <strong className="text-[#11131C]">{fmtGhs(ev.pendingEscrowMinor, ev.currency)}</strong> ·
                                 Available:{" "}
-                                <strong className="text-[#0F9D6B]">{fmtGhs(ev.availableMinor, ev.currency)}</strong>
+                                <strong className="text-[#0D8A5B]">{fmtGhs(ev.availableMinor, ev.currency)}</strong>
                               </>
                             ) : null}
                           </p>
-                          <p className="text-[11px] text-[#5B5F85]">
+                          <p className="text-[11px] text-[#575B70]">
                             Duration:{" "}
-                            <strong className="text-[#0E1030]">
+                            <strong className="text-[#11131C]">
                               {ev.votingOpensAt || ev.votingClosesAt
                                 ? `${ev.votingOpensAt ? ev.votingOpensAt.slice(0, 10) : "Now"} → ${
                                     ev.votingClosesAt ? ev.votingClosesAt.slice(0, 10) : "Open-Ended"
@@ -788,7 +787,7 @@ export function OrgPortalClient({
                                   votingClosesAt: ev.votingClosesAt,
                                 })
                               }
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#D9DBEA] bg-white text-xs font-bold text-[#0E1030] hover:border-[#4B35E0] hover:text-[#4B35E0] cursor-pointer"
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#E2E0D8] bg-white text-xs font-bold text-[#11131C] hover:border-[#2E269E] hover:text-[#2E269E] cursor-pointer"
                             >
                               <Pencil className="w-3 h-3" /> Edit Event &amp; Gallery
                             </button>
@@ -796,7 +795,7 @@ export function OrgPortalClient({
                               <button
                                 type="button"
                                 onClick={() => setActiveTab("ticketing")}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#D9DBEA] bg-white text-xs font-bold text-[#0E1030] hover:border-[#4B35E0] hover:text-[#4B35E0] cursor-pointer"
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#E2E0D8] bg-white text-xs font-bold text-[#11131C] hover:border-[#2E269E] hover:text-[#2E269E] cursor-pointer"
                               >
                                 <Ticket className="w-3 h-3" /> Manage Tickets
                               </button>
@@ -809,14 +808,14 @@ export function OrgPortalClient({
                                     setContestantEventFilter(ev.id);
                                     setActiveTab("contestants");
                                   }}
-                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#D9DBEA] bg-white text-xs font-bold text-[#0E1030] hover:border-[#4B35E0] hover:text-[#4B35E0] cursor-pointer"
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#E2E0D8] bg-white text-xs font-bold text-[#11131C] hover:border-[#2E269E] hover:text-[#2E269E] cursor-pointer"
                                 >
                                   <Users className="w-3 h-3" /> Manage Nominees
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => openCreateProfile(ev.id)}
-                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#E8E5FD] text-[#4B35E0] text-xs font-bold hover:bg-[#DBD5FC] cursor-pointer"
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#ECEBFF] text-[#2E269E] text-xs font-bold hover:bg-[#DBD5FC] cursor-pointer"
                                 >
                                   <Plus className="w-3 h-3" /> Add Nominee
                                 </button>
@@ -827,7 +826,7 @@ export function OrgPortalClient({
                                 type="button"
                                 disabled={busyId === ev.id}
                                 onClick={() => void handleSubmitForApproval(ev.id)}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#4B35E0] text-white text-xs font-bold hover:bg-[#3B28B8] disabled:opacity-50 cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A] disabled:opacity-50 cursor-pointer"
                               >
                                 {busyId === ev.id ? (
                                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -840,7 +839,7 @@ export function OrgPortalClient({
                           </div>
                           <Link
                             href={ev.eventType === "ticketed_event" ? `/tickets/${ev.slug}` : `/competitions/${ev.slug}`}
-                            className="inline-flex items-center gap-1 text-xs font-bold text-[#4B35E0] hover:underline"
+                            className="inline-flex items-center gap-1 text-xs font-bold text-[#2E269E] hover:underline"
                           >
                             {ev.eventType === "ticketed_event" ? "View Ticket Purchase Page" : "View Public Page"}{" "}
                             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -853,11 +852,11 @@ export function OrgPortalClient({
               </div>
 
               {canManageVisibility ? (
-                <div className="lg:col-span-4 bg-white rounded-2xl border border-[#D9DBEA] p-6 space-y-5">
+                <div className="lg:col-span-4 bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-5">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="text-xs font-bold uppercase text-[#4B35E0]">Rule OD-11 / ND-06</span>
-                      <h3 className="font-heading font-bold text-lg text-[#0E1030] mt-0.5">
+                      <span className="text-xs font-bold uppercase text-[#2E269E]">Rule OD-11 / ND-06</span>
+                      <h3 className="font-heading font-bold text-lg text-[#11131C] mt-0.5">
                         Category Leaderboard Visibility
                       </h3>
                     </div>
@@ -868,7 +867,7 @@ export function OrgPortalClient({
                           setCatEventId(events[0]?.id ?? "");
                           setShowAddCategoryModal(true);
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#E8E5FD] text-[#4B35E0] text-[11px] font-bold hover:bg-[#DBD5FC] shrink-0 cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#ECEBFF] text-[#2E269E] text-[11px] font-bold hover:bg-[#DBD5FC] shrink-0 cursor-pointer"
                       >
                         <Plus className="w-3 h-3" /> Add Category
                       </button>
@@ -878,11 +877,11 @@ export function OrgPortalClient({
                 {activeCat ? (
                   <>
                     <div>
-                      <label className="block text-xs font-bold text-[#0E1030] mb-1.5">Category</label>
+                      <label className="block text-xs font-bold text-[#11131C] mb-1.5">Category</label>
                       <select
                         value={activeCat.id}
                         onChange={(e) => handleSelectEditCategory(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs text-[#0E1030]"
+                        className="w-full px-3 py-2 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-xs text-[#11131C]"
                       >
                         {categories.map((c) => (
                           <option key={c.id} value={c.id}>
@@ -893,7 +892,7 @@ export function OrgPortalClient({
                     </div>
 
                     <div className="space-y-2">
-                      <label className="block text-xs font-bold text-[#0E1030]">Results State</label>
+                      <label className="block text-xs font-bold text-[#11131C]">Results State</label>
                       <div className="grid grid-cols-3 gap-2">
                         {(["hidden", "live", "final"] as const).map((st) => (
                           <button
@@ -902,8 +901,8 @@ export function OrgPortalClient({
                             onClick={() => setVisState(st)}
                             className={`py-2 px-3 rounded-xl text-xs font-bold capitalize border transition-all cursor-pointer ${
                               visState === st
-                                ? "bg-[#0E1030] text-white border-[#0E1030]"
-                                : "bg-[#F6F7FC] text-[#5B5F85] border-[#D9DBEA]"
+                                ? "bg-[#11131C] text-white border-[#11131C]"
+                                : "bg-[#F7F6F2] text-[#575B70] border-[#E2E0D8]"
                             }`}
                           >
                             {st}
@@ -913,7 +912,7 @@ export function OrgPortalClient({
                     </div>
 
                     <div className="space-y-2">
-                      <label className="block text-xs font-bold text-[#0E1030]">Public Display Mode</label>
+                      <label className="block text-xs font-bold text-[#11131C]">Public Display Mode</label>
                       {(
                         [
                           { id: "counts", label: "Exact Vote Counts & Ranks" },
@@ -927,18 +926,18 @@ export function OrgPortalClient({
                           onClick={() => setVisMode(m.id)}
                           className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center justify-between ${
                             visMode === m.id
-                              ? "bg-[#E8E5FD] text-[#4B35E0] border-[#4B35E0]"
-                              : "bg-[#F6F7FC] text-[#0E1030] border-[#D9DBEA]"
+                              ? "bg-[#ECEBFF] text-[#2E269E] border-[#2E269E]"
+                              : "bg-[#F7F6F2] text-[#11131C] border-[#E2E0D8]"
                           }`}
                         >
                           <span>{m.label}</span>
-                          {visMode === m.id ? <CheckCircle2 className="w-4 h-4 text-[#4B35E0]" /> : null}
+                          {visMode === m.id ? <CheckCircle2 className="w-4 h-4 text-[#2E269E]" /> : null}
                         </button>
                       ))}
                     </div>
 
-                    <div className="space-y-2 pt-2 border-t border-[#D9DBEA]">
-                      <label className="block text-xs font-bold text-[#0E1030]">
+                    <div className="space-y-2 pt-2 border-t border-[#E2E0D8]">
+                      <label className="block text-xs font-bold text-[#11131C]">
                         Contestant / Nominee Vote Tracker Visibility
                       </label>
                       <button
@@ -946,8 +945,8 @@ export function OrgPortalClient({
                         onClick={() => setVisContestant((prev) => !prev)}
                         className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center justify-between ${
                           visContestant
-                            ? "bg-[#E6F8F0] text-[#0F9D6B] border-[#0F9D6B]/40"
-                            : "bg-[#F6F7FC] text-[#5B5F85] border-[#D9DBEA]"
+                            ? "bg-[#E6F6EF] text-[#0D8A5B] border-[#0D8A5B]/40"
+                            : "bg-[#F7F6F2] text-[#575B70] border-[#E2E0D8]"
                         }`}
                       >
                         <span>
@@ -955,7 +954,7 @@ export function OrgPortalClient({
                             ? "Nominees CAN track own votes & rank"
                             : "Nominee vote totals are HIDDEN"}
                         </span>
-                        <CheckCircle2 className={`w-4 h-4 ${visContestant ? "text-[#0F9D6B]" : "text-[#D9DBEA]"}`} />
+                        <CheckCircle2 className={`w-4 h-4 ${visContestant ? "text-[#0D8A5B]" : "text-[#E2E0D8]"}`} />
                       </button>
                     </div>
 
@@ -963,13 +962,13 @@ export function OrgPortalClient({
                       type="button"
                       disabled={busyId === "save-visibility"}
                       onClick={() => void handleSaveVisibility()}
-                      className="w-full py-2.5 rounded-xl bg-[#4B35E0] text-white text-xs font-bold hover:bg-[#3B28B8] disabled:opacity-50 cursor-pointer"
+                      className="w-full py-2.5 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A] disabled:opacity-50 cursor-pointer"
                     >
                       {busyId === "save-visibility" ? "Saving..." : "Save Visibility Settings"}
                     </button>
                   </>
                 ) : (
-                  <p className="text-xs text-[#5B5F85]">Create an event first to configure category visibility.</p>
+                  <p className="text-xs text-[#575B70]">Create an event first to configure category visibility.</p>
                 )}
                 </div>
               ) : null}
@@ -977,13 +976,13 @@ export function OrgPortalClient({
           )}
 
           {activeTab === "contestants" && (
-            <div className="bg-white rounded-2xl border border-[#D9DBEA] p-6 space-y-4">
+            <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-heading font-bold text-lg text-[#0E1030]">
+                  <h2 className="font-heading font-bold text-lg text-[#11131C]">
                     Contestant Profiles &amp; Short Codes
                   </h2>
-                  <p className="text-xs text-[#5B5F85]">
+                  <p className="text-xs text-[#575B70]">
                     Edit nominee names, short codes, categories, portraits, bios &amp; social links anytime (before or after approval).
                   </p>
                 </div>
@@ -992,7 +991,7 @@ export function OrgPortalClient({
                     value={contestantEventFilter}
                     onChange={(e) => setContestantEventFilter(e.target.value)}
                     aria-label="Filter nominees by event"
-                    className="px-3 py-2 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs font-semibold text-[#0E1030]"
+                    className="px-3 py-2 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-xs font-semibold text-[#11131C]"
                   >
                     <option value="all">All events ({events.length})</option>
                     {events.map((ev) => (
@@ -1011,7 +1010,7 @@ export function OrgPortalClient({
                         contestants.map((c) => [c.code, c.name, c.eventName, c.categoryName, c.status, c.votes])
                       )
                     }
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#D9DBEA] bg-white text-[#0E1030] text-xs font-bold hover:border-[#4B35E0] disabled:opacity-50 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E2E0D8] bg-white text-[#11131C] text-xs font-bold hover:border-[#2E269E] disabled:opacity-50 cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" /> Export Tallies CSV
                   </button>
@@ -1020,7 +1019,7 @@ export function OrgPortalClient({
                       type="button"
                       disabled={events.length === 0}
                       onClick={() => openCreateProfile()}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4B35E0] text-white text-xs font-bold hover:bg-[#3B28B8] disabled:opacity-50 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A] disabled:opacity-50 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" /> Add Contestant Profile
                     </button>
@@ -1031,7 +1030,7 @@ export function OrgPortalClient({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-[#D9DBEA] text-[#5B5F85] uppercase">
+                    <tr className="border-b border-[#E2E0D8] text-[#575B70] uppercase">
                       <th className="py-3 px-4">Profile</th>
                       <th className="py-3 px-4">Short Code</th>
                       <th className="py-3 px-4">Event &amp; Category</th>
@@ -1040,50 +1039,50 @@ export function OrgPortalClient({
                       <th className="py-3 px-4 text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#D9DBEA]">
+                  <tbody className="divide-y divide-[#E2E0D8]">
                     {contestants
                       .filter((c) => contestantEventFilter === "all" || c.eventId === contestantEventFilter)
                       .map((c) => (
-                      <tr key={c.categoryEntryId} className="hover:bg-[#F6F7FC]">
+                      <tr key={c.categoryEntryId} className="hover:bg-[#F7F6F2]">
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-3">
                             {c.photoUrl ? (
                               <img
                                 src={c.photoUrl}
                                 alt={c.name}
-                                className="w-10 h-10 rounded-xl object-cover border border-[#D9DBEA] shrink-0"
+                                className="w-10 h-10 rounded-xl object-cover border border-[#E2E0D8] shrink-0"
                               />
                             ) : (
-                              <div className="w-10 h-10 rounded-xl bg-[#0E1030] text-white flex items-center justify-center shrink-0">
+                              <div className="w-10 h-10 rounded-xl bg-[#11131C] text-white flex items-center justify-center shrink-0">
                                 <User className="w-4 h-4 text-white/70" />
                               </div>
                             )}
                             <div>
-                              <div className="font-bold text-[#0E1030]">{c.name}</div>
+                              <div className="font-bold text-[#11131C]">{c.name}</div>
                               {c.bio ? (
-                                <p className="text-[11px] text-[#5B5F85] line-clamp-1 max-w-xs">{c.bio}</p>
+                                <p className="text-[11px] text-[#575B70] line-clamp-1 max-w-xs">{c.bio}</p>
                               ) : null}
                             </div>
                           </div>
                         </td>
-                        <td className="py-3 px-4 font-mono font-bold text-[#4B35E0]">{c.code}</td>
+                        <td className="py-3 px-4 font-mono font-bold text-[#2E269E]">{c.code}</td>
                         <td className="py-3 px-4">
-                          <div className="font-semibold text-[#0E1030]">{c.eventName}</div>
-                          <div className="text-[11px] text-[#5B5F85]">{c.categoryName}</div>
+                          <div className="font-semibold text-[#11131C]">{c.eventName}</div>
+                          <div className="text-[11px] text-[#575B70]">{c.categoryName}</div>
                         </td>
                         <td className="py-3 px-4">
-                          <span className="px-2 py-0.5 rounded-full bg-[#E6F8F0] text-[#0F9D6B] font-bold">
+                          <span className="px-2 py-0.5 rounded-full bg-[#E6F6EF] text-[#0D8A5B] font-bold">
                             {c.status}
                           </span>
                         </td>
-                        <td className="py-3 px-4 text-right font-mono font-bold text-[#0E1030]">
+                        <td className="py-3 px-4 text-right font-mono font-bold text-[#11131C]">
                           {c.votes.toLocaleString()}
                         </td>
                         <td className="py-3 px-4 text-right">
                           <button
                             type="button"
                             onClick={() => openEditProfile(c)}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#D9DBEA] bg-white text-[#0E1030] font-semibold hover:border-[#4B35E0] hover:text-[#4B35E0] cursor-pointer"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#E2E0D8] bg-white text-[#11131C] font-semibold hover:border-[#2E269E] hover:text-[#2E269E] cursor-pointer"
                           >
                             <Pencil className="w-3 h-3" /> Edit Profile &amp; Gallery
                           </button>
@@ -1092,7 +1091,7 @@ export function OrgPortalClient({
                     ))}
                     {contestants.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="py-8 text-center text-[#5B5F85]">
+                        <td colSpan={6} className="py-8 text-center text-[#575B70]">
                           No contestants registered yet.
                         </td>
                       </tr>
@@ -1128,16 +1127,16 @@ export function OrgPortalClient({
           )}
 
           {activeTab === "funds" && canViewFinance && (
-            <div className="bg-white rounded-2xl border border-[#D9DBEA] p-6 space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[#D9DBEA]">
+            <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[#E2E0D8]">
                 <div>
-                  <span className="text-xs font-bold uppercase text-[#4B35E0]">Central Paystack Ledger</span>
-                  <h2 className="font-heading font-bold text-lg text-[#0E1030]">
+                  <span className="text-xs font-bold uppercase text-[#2E269E]">Central Paystack Ledger</span>
+                  <h2 className="font-heading font-bold text-lg text-[#11131C]">
                     Event Escrow &amp; Post-Close Payout Balances
                   </h2>
                 </div>
-                <span className="text-xs font-semibold text-[#5B5F85] inline-flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-[#C77700]" />
+                <span className="text-xs font-semibold text-[#575B70] inline-flex items-center gap-1.5">
+                  <Clock className="w-4 h-4 text-[#A36E0A]" />
                   In-Flight Settlement: {fmtGhs(totals.inFlightMinor, org.defaultCurrency)}
                 </span>
               </div>
@@ -1146,31 +1145,31 @@ export function OrgPortalClient({
                 {events.map((ev) => (
                   <div
                     key={ev.id}
-                    className="p-4 rounded-2xl bg-[#F6F7FC] border border-[#D9DBEA] flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs"
+                    className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs"
                   >
                     <div>
-                      <span className="font-mono font-bold text-[#4B35E0] mr-2">{ev.code}</span>
-                      <strong className="text-sm text-[#0E1030]">{ev.name}</strong>
-                      <p className="text-[#5B5F85] mt-0.5">Voting status: {ev.votingStatus.toUpperCase()}</p>
+                      <span className="font-mono font-bold text-[#2E269E] mr-2">{ev.code}</span>
+                      <strong className="text-sm text-[#11131C]">{ev.name}</strong>
+                      <p className="text-[#575B70] mt-0.5">Voting status: {ev.votingStatus.toUpperCase()}</p>
                     </div>
                     <div className="flex items-center gap-6">
                       <div>
-                        <span className="text-[#5B5F85] block">Escrow Held</span>
-                        <span className="font-mono font-bold text-[#C77700]">
+                        <span className="text-[#575B70] block">Escrow Held</span>
+                        <span className="font-mono font-bold text-[#A36E0A]">
                           {fmtGhs(ev.pendingEscrowMinor, ev.currency)}
                         </span>
                       </div>
                       <div>
-                        <span className="text-[#5B5F85] block">Available Post-Close</span>
-                        <span className="font-mono font-extrabold text-[#0F9D6B]">
+                        <span className="text-[#575B70] block">Available Post-Close</span>
+                        <span className="font-mono font-extrabold text-[#0D8A5B]">
                           {fmtGhs(ev.availableMinor, ev.currency)}
                         </span>
                       </div>
-                      <span className="inline-flex items-center gap-1 font-semibold text-[#5B5F85]">
+                      <span className="inline-flex items-center gap-1 font-semibold text-[#575B70]">
                         {ev.votingStatus === "closed" ? (
-                          <CheckCircle2 className="w-4 h-4 text-[#0F9D6B]" />
+                          <CheckCircle2 className="w-4 h-4 text-[#0D8A5B]" />
                         ) : (
-                          <Lock className="w-4 h-4 text-[#C77700]" />
+                          <Lock className="w-4 h-4 text-[#A36E0A]" />
                         )}
                         {ev.votingStatus === "closed" ? "Post-Close" : "Locked Active"}
                       </span>
@@ -1179,14 +1178,14 @@ export function OrgPortalClient({
                 ))}
               </div>
 
-              <div className="grid lg:grid-cols-12 gap-6 pt-4 border-t border-[#D9DBEA]">
-                <div className="lg:col-span-5 bg-[#F6F7FC] rounded-2xl border border-[#D9DBEA] p-5 space-y-4">
+              <div className="grid lg:grid-cols-12 gap-6 pt-4 border-t border-[#E2E0D8]">
+                <div className="lg:col-span-5 bg-[#F7F6F2] rounded-2xl border border-[#E2E0D8] p-5 space-y-4">
                   <div>
-                    <span className="text-[11px] font-bold uppercase text-[#4B35E0]">Post-Close Withdrawal</span>
-                    <h3 className="font-heading font-bold text-base text-[#0E1030]">Request Payout (MoMo / Bank)</h3>
-                    <p className="text-xs text-[#5B5F85] mt-0.5">
+                    <span className="text-[11px] font-bold uppercase text-[#2E269E]">Post-Close Withdrawal</span>
+                    <h3 className="font-heading font-bold text-base text-[#11131C]">Request Payout (MoMo / Bank)</h3>
+                    <p className="text-xs text-[#575B70] mt-0.5">
                       Available to request:{" "}
-                      <strong className="text-[#0F9D6B]">{fmtGhs(requestableMinor, org.defaultCurrency)}</strong>
+                      <strong className="text-[#0D8A5B]">{fmtGhs(requestableMinor, org.defaultCurrency)}</strong>
                     </p>
                   </div>
 
@@ -1203,8 +1202,8 @@ export function OrgPortalClient({
                             }}
                             className={`py-2 px-3 rounded-xl font-bold border cursor-pointer ${
                               payoutType === t
-                                ? "bg-[#4B35E0] text-white border-[#4B35E0]"
-                                : "bg-white text-[#5B5F85] border-[#D9DBEA]"
+                                ? "bg-[#2E269E] text-white border-[#2E269E]"
+                                : "bg-white text-[#575B70] border-[#E2E0D8]"
                             }`}
                           >
                             {t === "mobile_money" ? "Mobile Money" : "Bank Transfer"}
@@ -1214,7 +1213,7 @@ export function OrgPortalClient({
 
                       <div className="grid sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block font-bold text-[#5B5F85] uppercase mb-1">
+                          <label className="block font-bold text-[#575B70] uppercase mb-1">
                             {payoutType === "mobile_money" ? "Network *" : "Bank Name *"}
                           </label>
                           <input
@@ -1223,11 +1222,11 @@ export function OrgPortalClient({
                             value={payoutProvider}
                             onChange={(e) => setPayoutProvider(e.target.value)}
                             placeholder={payoutType === "mobile_money" ? "MTN MoMo / Telecel" : "GCB Bank / Ecobank"}
-                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#D9DBEA] text-[#0E1030]"
+                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E0D8] text-[#11131C]"
                           />
                         </div>
                         <div>
-                          <label className="block font-bold text-[#5B5F85] uppercase mb-1">
+                          <label className="block font-bold text-[#575B70] uppercase mb-1">
                             Amount ({org.defaultCurrency}) *
                           </label>
                           <input
@@ -1238,14 +1237,14 @@ export function OrgPortalClient({
                             value={payoutAmountGhs}
                             onChange={(e) => setPayoutAmountGhs(e.target.value)}
                             placeholder="0.00"
-                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#D9DBEA] font-mono font-bold text-[#0E1030]"
+                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E0D8] font-mono font-bold text-[#11131C]"
                           />
                         </div>
                       </div>
 
                       <div className="grid sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block font-bold text-[#5B5F85] uppercase mb-1">
+                          <label className="block font-bold text-[#575B70] uppercase mb-1">
                             {payoutType === "mobile_money" ? "MoMo Number *" : "Account Number *"}
                           </label>
                           <input
@@ -1254,18 +1253,18 @@ export function OrgPortalClient({
                             value={payoutAccountNumber}
                             onChange={(e) => setPayoutAccountNumber(e.target.value)}
                             placeholder={payoutType === "mobile_money" ? "0241234567" : "101112131415"}
-                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#D9DBEA] text-[#0E1030]"
+                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E0D8] text-[#11131C]"
                           />
                         </div>
                         <div>
-                          <label className="block font-bold text-[#5B5F85] uppercase mb-1">Account Name *</label>
+                          <label className="block font-bold text-[#575B70] uppercase mb-1">Account Name *</label>
                           <input
                             type="text"
                             required
                             value={payoutAccountName}
                             onChange={(e) => setPayoutAccountName(e.target.value)}
                             placeholder="Registered Name"
-                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#D9DBEA] text-[#0E1030]"
+                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E0D8] text-[#11131C]"
                           />
                         </div>
                       </div>
@@ -1273,34 +1272,34 @@ export function OrgPortalClient({
                       <button
                         type="submit"
                         disabled={busyId === "request-payout" || requestableMinor <= 0}
-                        className="w-full py-2.5 rounded-xl bg-[#4B35E0] text-white font-bold hover:bg-[#3B28B8] disabled:opacity-50 cursor-pointer"
+                        className="w-full py-2.5 rounded-xl bg-[#2E269E] text-white font-bold hover:bg-[#221B7A] disabled:opacity-50 cursor-pointer"
                       >
                         {busyId === "request-payout" ? "Submitting..." : "Submit Payout Request"}
                       </button>
                     </form>
                   ) : (
-                    <div className="p-3.5 rounded-xl bg-white border border-[#D9DBEA] text-xs text-[#5B5F85]">
+                    <div className="p-3.5 rounded-xl bg-white border border-[#E2E0D8] text-xs text-[#575B70]">
                       View-only finance access — only the Organization Owner can submit payout requests.
                     </div>
                   )}
                 </div>
 
-                <div className="lg:col-span-7 bg-[#F6F7FC] rounded-2xl border border-[#D9DBEA] p-5 space-y-3">
-                  <h3 className="font-heading font-bold text-base text-[#0E1030]">Payout Request History</h3>
+                <div className="lg:col-span-7 bg-[#F7F6F2] rounded-2xl border border-[#E2E0D8] p-5 space-y-3">
+                  <h3 className="font-heading font-bold text-base text-[#11131C]">Payout Request History</h3>
                   {settlements.length === 0 ? (
-                    <p className="text-xs text-[#5B5F85]">No payout requests submitted yet.</p>
+                    <p className="text-xs text-[#575B70]">No payout requests submitted yet.</p>
                   ) : (
                     <div className="space-y-2.5">
                       {settlements.map((sr) => (
                         <div
                           key={sr.id}
-                          className="p-3.5 rounded-xl bg-white border border-[#D9DBEA] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                          className="p-3.5 rounded-xl bg-white border border-[#E2E0D8] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
                         >
                           <div>
-                            <div className="font-bold text-[#0E1030]">
+                            <div className="font-bold text-[#11131C]">
                               {fmtGhs(sr.amountMinor, sr.currency)} · {sr.destinationLabel}
                             </div>
-                            <div className="text-[11px] text-[#5B5F85]">
+                            <div className="text-[11px] text-[#575B70]">
                               {sr.accountName} · {sr.createdAt.slice(0, 10)}
                               {sr.transferRef ? ` · Ref: ${sr.transferRef}` : ""}
                             </div>
@@ -1308,10 +1307,10 @@ export function OrgPortalClient({
                           <span
                             className={`px-2.5 py-1 rounded-full font-bold text-[11px] uppercase w-fit ${
                               sr.status === "completed"
-                                ? "bg-[#E6F8F0] text-[#0F9D6B]"
+                                ? "bg-[#E6F6EF] text-[#0D8A5B]"
                                 : sr.status === "rejected"
-                                ? "bg-[#D13A3A]/10 text-[#D13A3A]"
-                                : "bg-[#FDF3D6] text-[#C77700]"
+                                ? "bg-[#C43232]/10 text-[#C43232]"
+                                : "bg-[#FDF5E2] text-[#A36E0A]"
                             }`}
                           >
                             {sr.status}
@@ -1329,43 +1328,43 @@ export function OrgPortalClient({
 
       {showNewEventModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-[#D9DBEA] shadow-2xl space-y-5">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 border border-[#E2E0D8] shadow-2xl space-y-5">
             <div className="flex items-center justify-between">
-              <h3 className="font-heading font-extrabold text-xl text-[#0E1030]">Create Competition</h3>
-              <button type="button" onClick={() => setShowNewEventModal(false)} className="p-1.5 rounded-full hover:bg-[#F6F7FC]">
-                <X className="w-5 h-5 text-[#5B5F85]" />
+              <h3 className="font-heading font-extrabold text-xl text-[#11131C]">Create Competition</h3>
+              <button type="button" onClick={() => setShowNewEventModal(false)} className="p-1.5 rounded-full hover:bg-[#F7F6F2]">
+                <X className="w-5 h-5 text-[#575B70]" />
               </button>
             </div>
             <form onSubmit={handleCreateEvent} className="space-y-4 text-xs">
               <div>
-                <label className="block font-bold text-[#5B5F85] uppercase mb-1">Event Title *</label>
+                <label className="block font-bold text-[#575B70] uppercase mb-1">Event Title *</label>
                 <input
                   type="text"
                   required
                   value={newEventName}
                   onChange={(e) => setNewEventName(e.target.value)}
                   placeholder="e.g. TekVotes Campus Awards 2026"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-[#5B5F85] uppercase mb-1">Short Code *</label>
+                  <label className="block font-bold text-[#575B70] uppercase mb-1">Short Code *</label>
                   <input
                     type="text"
                     required
                     value={newEventCode}
                     onChange={(e) => setNewEventCode(e.target.value)}
                     placeholder="e.g. TCA26"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm font-mono text-[#0E1030]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm font-mono text-[#11131C]"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-[#5B5F85] uppercase mb-1">Event Format / Type</label>
+                  <label className="block font-bold text-[#575B70] uppercase mb-1">Event Format / Type</label>
                   <select
                     value={newEventType}
                     onChange={(e) => setNewEventType(e.target.value as typeof newEventType)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
                   >
                     <option value="ticketed_event">Ticket-Only Event (Movie Premiere / Show / Concert)</option>
                     <option value="beauty_pageant">Beauty Pageant (Voting &amp; Tickets)</option>
@@ -1380,18 +1379,18 @@ export function OrgPortalClient({
                 <div className="space-y-3">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block font-bold text-[#5B5F85] uppercase mb-1">First Ticket Tier *</label>
+                      <label className="block font-bold text-[#575B70] uppercase mb-1">First Ticket Tier *</label>
                       <input
                         type="text"
                         required
                         value={newTicketTierName}
                         onChange={(e) => setNewTicketTierName(e.target.value)}
                         placeholder="e.g. Regular / VIP"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
                       />
                     </div>
                     <div>
-                      <label className="block font-bold text-[#5B5F85] uppercase mb-1">Ticket Price (GHS) *</label>
+                      <label className="block font-bold text-[#575B70] uppercase mb-1">Ticket Price (GHS) *</label>
                       <input
                         type="number"
                         step="1"
@@ -1399,12 +1398,12 @@ export function OrgPortalClient({
                         required
                         value={newTicketPriceGhs}
                         onChange={(e) => setNewTicketPriceGhs(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm font-mono text-[#0E1030]"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm font-mono text-[#11131C]"
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="block font-bold text-[#5B5F85] uppercase mb-1">
+                    <label className="block font-bold text-[#575B70] uppercase mb-1">
                       Specific Event Date &amp; Time *
                     </label>
                     <input
@@ -1412,24 +1411,24 @@ export function OrgPortalClient({
                       required
                       value={newEventDateLocal}
                       onChange={(e) => setNewEventDateLocal(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
                     />
                   </div>
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block font-bold text-[#5B5F85] uppercase mb-1">First Voting Category *</label>
+                    <label className="block font-bold text-[#575B70] uppercase mb-1">First Voting Category *</label>
                     <input
                       type="text"
                       required
                       value={newCategoryName}
                       onChange={(e) => setNewCategoryName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-[#5B5F85] uppercase mb-1">Price / Vote (GHS) *</label>
+                    <label className="block font-bold text-[#575B70] uppercase mb-1">Price / Vote (GHS) *</label>
                     <input
                       type="number"
                       step="0.5"
@@ -1437,16 +1436,16 @@ export function OrgPortalClient({
                       required
                       value={newEventPrice}
                       onChange={(e) => setNewEventPrice(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
                     />
                   </div>
                 </div>
               )}
 
-              <div className="p-3 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] space-y-2.5">
+              <div className="p-3 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-[#0E1030]">Voting Duration</span>
-                  <div className="grid grid-cols-2 gap-1 bg-white p-0.5 rounded-lg border border-[#D9DBEA]">
+                  <span className="font-bold text-[#11131C]">Voting Duration</span>
+                  <div className="grid grid-cols-2 gap-1 bg-white p-0.5 rounded-lg border border-[#E2E0D8]">
                     {(
                       [
                         { id: "tba", label: "TBA / Open" },
@@ -1458,7 +1457,7 @@ export function OrgPortalClient({
                         type="button"
                         onClick={() => setNewDurationMode(m.id)}
                         className={`px-2.5 py-1 rounded-md text-[11px] font-bold cursor-pointer ${
-                          newDurationMode === m.id ? "bg-[#4B35E0] text-white" : "text-[#5B5F85]"
+                          newDurationMode === m.id ? "bg-[#2E269E] text-white" : "text-[#575B70]"
                         }`}
                       >
                         {m.label}
@@ -1469,46 +1468,46 @@ export function OrgPortalClient({
                 {newDurationMode === "scheduled" ? (
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="block text-[10px] font-bold text-[#5B5F85] uppercase mb-1">Opens At</label>
+                      <label className="block text-[10px] font-bold text-[#575B70] uppercase mb-1">Opens At</label>
                       <input
                         type="datetime-local"
                         value={newOpensLocal}
                         onChange={(e) => setNewOpensLocal(e.target.value)}
-                        className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-[#D9DBEA] text-[11px] text-[#0E1030]"
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-[#E2E0D8] text-[11px] text-[#11131C]"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-[#5B5F85] uppercase mb-1">Closes At</label>
+                      <label className="block text-[10px] font-bold text-[#575B70] uppercase mb-1">Closes At</label>
                       <input
                         type="datetime-local"
                         value={newClosesLocal}
                         onChange={(e) => setNewClosesLocal(e.target.value)}
-                        className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-[#D9DBEA] text-[11px] text-[#0E1030]"
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-[#E2E0D8] text-[11px] text-[#11131C]"
                       />
                     </div>
                   </div>
                 ) : (
-                  <p className="text-[11px] text-[#5B5F85]">
+                  <p className="text-[11px] text-[#575B70]">
                     Open-ended / TBA duration (you can set a closing date anytime in Edit Event).
                   </p>
                 )}
               </div>
 
-              <div className="p-3 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] flex items-center justify-between gap-3">
+              <div className="p-3 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   {newBannerUrl ? (
-                    <img src={newBannerUrl} alt="Event banner preview" className="w-16 h-10 rounded-lg object-cover border border-[#D9DBEA]" />
+                    <img src={newBannerUrl} alt="Event banner preview" className="w-16 h-10 rounded-lg object-cover border border-[#E2E0D8]" />
                   ) : null}
                   <div>
-                    <span className="block font-bold text-[#0E1030]">
+                    <span className="block font-bold text-[#11131C]">
                       {newEventType === "ticketed_event"
                         ? "Ticket Event Flyer (For /tickets Page)"
                         : "Voting Event Flyer (For Events Page)"}
                     </span>
-                    <span className="text-[11px] text-[#5B5F85]">JPEG / PNG / WebP up to 4 MB</span>
+                    <span className="text-[11px] text-[#575B70]">JPEG / PNG / WebP up to 4 MB</span>
                   </div>
                 </div>
-                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#4B35E0] text-white font-bold hover:bg-[#3B28B8] cursor-pointer shrink-0">
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#2E269E] text-white font-bold hover:bg-[#221B7A] cursor-pointer shrink-0">
                   {uploadingBanner ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
                   <span>{uploadingBanner ? "Uploading..." : newBannerUrl ? "Replace" : "Upload"}</span>
                   <input
@@ -1524,7 +1523,7 @@ export function OrgPortalClient({
               <button
                 type="submit"
                 disabled={busyId === "create-event" || uploadingBanner}
-                className="w-full py-3 rounded-xl bg-[#4B35E0] text-white font-bold text-sm hover:bg-[#3B28B8] disabled:opacity-50 cursor-pointer"
+                className="w-full py-3 rounded-xl bg-[#2E269E] text-white font-bold text-sm hover:bg-[#221B7A] disabled:opacity-50 cursor-pointer"
               >
                 {busyId === "create-event" ? "Creating Event..." : "Publish Event Preview"}
               </button>
@@ -1535,24 +1534,24 @@ export function OrgPortalClient({
 
       {showAddCategoryModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-[#D9DBEA] shadow-2xl space-y-5">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 border border-[#E2E0D8] shadow-2xl space-y-5">
             <div className="flex items-center justify-between">
-              <h3 className="font-heading font-extrabold text-xl text-[#0E1030]">Add Event Category</h3>
+              <h3 className="font-heading font-extrabold text-xl text-[#11131C]">Add Event Category</h3>
               <button
                 type="button"
                 onClick={() => setShowAddCategoryModal(false)}
-                className="p-1.5 rounded-full hover:bg-[#F6F7FC]"
+                className="p-1.5 rounded-full hover:bg-[#F7F6F2]"
               >
-                <X className="w-5 h-5 text-[#5B5F85]" />
+                <X className="w-5 h-5 text-[#575B70]" />
               </button>
             </div>
             <form onSubmit={handleCreateCategory} className="space-y-4 text-xs">
               <div>
-                <label className="block font-bold text-[#5B5F85] uppercase mb-1">Event *</label>
+                <label className="block font-bold text-[#575B70] uppercase mb-1">Event *</label>
                 <select
                   value={catEventId}
                   onChange={(e) => setCatEventId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
                 >
                   {events.map((ev) => (
                     <option key={ev.id} value={ev.id}>
@@ -1562,18 +1561,18 @@ export function OrgPortalClient({
                 </select>
               </div>
               <div>
-                <label className="block font-bold text-[#5B5F85] uppercase mb-1">Category Name *</label>
+                <label className="block font-bold text-[#575B70] uppercase mb-1">Category Name *</label>
                 <input
                   type="text"
                   required
                   value={catName}
                   onChange={(e) => setCatName(e.target.value)}
                   placeholder="e.g. Best Talent"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
                 />
               </div>
               <div>
-                <label className="block font-bold text-[#5B5F85] uppercase mb-1">
+                <label className="block font-bold text-[#575B70] uppercase mb-1">
                   Price per Vote ({org.defaultCurrency}) *
                 </label>
                 <input
@@ -1583,13 +1582,13 @@ export function OrgPortalClient({
                   required
                   value={catPriceGhs}
                   onChange={(e) => setCatPriceGhs(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
                 />
               </div>
               <button
                 type="submit"
                 disabled={busyId === "create-category"}
-                className="w-full py-3 rounded-xl bg-[#4B35E0] text-white font-bold text-sm hover:bg-[#3B28B8] disabled:opacity-50 cursor-pointer"
+                className="w-full py-3 rounded-xl bg-[#2E269E] text-white font-bold text-sm hover:bg-[#221B7A] disabled:opacity-50 cursor-pointer"
               >
                 {busyId === "create-category" ? "Adding Category..." : "Create Category"}
               </button>
@@ -1639,15 +1638,15 @@ export function OrgPortalClient({
       )}
       {showOrgProfileModal && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
             <div className="flex items-center justify-between">
-              <h2 className="font-heading font-bold text-lg text-[#0E1030]">
+              <h2 className="font-heading font-bold text-lg text-[#11131C]">
                 Edit Public Organiser Profile
               </h2>
               <button
                 type="button"
                 onClick={() => setShowOrgProfileModal(false)}
-                className="p-2 rounded-full hover:bg-[#F6F7FC] cursor-pointer"
+                className="p-2 rounded-full hover:bg-[#F7F6F2] cursor-pointer"
                 aria-label="Close modal"
               >
                 <X className="w-5 h-5" />
@@ -1655,7 +1654,7 @@ export function OrgPortalClient({
             </div>
             <form onSubmit={handleSaveOrgProfile} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#5B5F85] mb-1">
+                <label className="block text-xs font-semibold text-[#575B70] mb-1">
                   Organiser Display Name
                 </label>
                 <input
@@ -1664,16 +1663,16 @@ export function OrgPortalClient({
                   maxLength={140}
                   value={orgProfileName}
                   onChange={(e) => setOrgProfileName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DBEA] text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E0D8] text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#5B5F85] mb-1">
+                <label className="block text-xs font-semibold text-[#575B70] mb-1">
                   Organiser Logo
                 </label>
                 <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 rounded-2xl border border-[#D9DBEA] bg-[#F6F7FC] overflow-hidden flex items-center justify-center shrink-0">
+                  <div className="w-16 h-16 rounded-2xl border border-[#E2E0D8] bg-[#F7F6F2] overflow-hidden flex items-center justify-center shrink-0">
                     {orgProfileLogo ? (
                       <img
                         src={orgProfileLogo}
@@ -1681,11 +1680,11 @@ export function OrgPortalClient({
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <span className="text-xs font-bold text-[#5B5F85]">Logo</span>
+                      <span className="text-xs font-bold text-[#575B70]">Logo</span>
                     )}
                   </div>
                   <div className="flex-1 space-y-2">
-                    <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#D9DBEA] text-xs font-semibold text-[#0E1030] hover:bg-[#F6F7FC] cursor-pointer">
+                    <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#E2E0D8] text-xs font-semibold text-[#11131C] hover:bg-[#F7F6F2] cursor-pointer">
                       {orgLogoUploading ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
                       ) : (
@@ -1717,7 +1716,7 @@ export function OrgPortalClient({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#5B5F85] mb-1">
+                <label className="block text-xs font-semibold text-[#575B70] mb-1">
                   Public Bio / About Organiser
                 </label>
                 <textarea
@@ -1726,9 +1725,9 @@ export function OrgPortalClient({
                   value={orgProfileBio}
                   onChange={(e) => setOrgProfileBio(e.target.value)}
                   placeholder="Tell voters and ticket buyers about your events, pageants, or shows..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DBEA] text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E0D8] text-sm"
                 />
-                <p className="text-[11px] text-[#5B5F85] mt-1">
+                <p className="text-[11px] text-[#575B70] mt-1">
                   Shown on your public page at <span className="font-mono">/organisers/{org.slug}</span>.
                 </p>
               </div>
@@ -1736,7 +1735,7 @@ export function OrgPortalClient({
               <button
                 type="submit"
                 disabled={busyId === "org-profile" || orgLogoUploading}
-                className="w-full py-3 rounded-xl bg-[#4B35E0] text-white font-bold text-sm hover:bg-[#3B28B8] disabled:opacity-50 cursor-pointer"
+                className="w-full py-3 rounded-xl bg-[#2E269E] text-white font-bold text-sm hover:bg-[#221B7A] disabled:opacity-50 cursor-pointer"
               >
                 {busyId === "org-profile" ? "Saving..." : "Save Public Profile"}
               </button>

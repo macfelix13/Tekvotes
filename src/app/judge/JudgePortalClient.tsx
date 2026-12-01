@@ -130,21 +130,21 @@ export function JudgePortalClient({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F7FC]">
+    <div className="min-h-screen flex flex-col bg-[#F7F6F2]">
       <Navbar />
 
       <main className="flex-1 py-10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="bg-[#0E1030] text-white rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-[#11131C] text-white rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#F2A900] text-xs font-bold uppercase tracking-wider">
-                <Scale className="w-3.5 h-3.5" /> Official Adjudicator Ballot · Phase 12
-              </div>
-              <h1 className="font-heading font-extrabold text-2xl sm:text-3xl">
-                {active ? `${active.eventName} — ${active.categoryName}` : "TekVotes Judge Ballot Portal"}
+              <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-white">
+                {active ? `${active.eventName} — ${active.categoryName}` : "Judge Ballot Portal"}
               </h1>
-              <p className="text-xs sm:text-sm text-white/75">
-                Signed in as <strong>{userEmail}</strong>. Once submitted, scores are cryptographically locked (Rule Q38).
+              <p className="text-xs font-mono text-[#EAB338]">
+                Adjudicator · {userEmail}
+              </p>
+              <p className="text-xs sm:text-sm text-[#C9CBD6] pt-1">
+                Submit your category scores below. Once submitted, ballots are locked in the official tally.
               </p>
             </div>
             <div className="flex items-center gap-2.5 shrink-0">
@@ -170,8 +170,8 @@ export function JudgePortalClient({
             <div
               className={`p-4 rounded-2xl border text-xs font-semibold flex items-center gap-2.5 ${
                 notice.kind === "ok"
-                  ? "bg-[#E6F8F0] border-[#0F9D6B]/30 text-[#0F9D6B]"
-                  : "bg-[#D13A3A]/10 border-[#D13A3A]/30 text-[#D13A3A]"
+                  ? "bg-[#E6F6EF] border-[#0D8A5B]/30 text-[#0D8A5B]"
+                  : "bg-[#C43232]/10 border-[#C43232]/30 text-[#C43232]"
               }`}
             >
               {notice.kind === "ok" ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
@@ -180,25 +180,25 @@ export function JudgePortalClient({
           ) : null}
 
           {!active ? (
-            <div className="bg-white rounded-3xl border border-[#D9DBEA] p-8 text-center space-y-3 shadow-xs">
-              <Scale className="w-10 h-10 text-[#4B35E0] mx-auto" />
-              <h2 className="font-heading font-extrabold text-xl text-[#0E1030]">
+            <div className="bg-white rounded-2xl border border-[#E2E0D8] p-8 text-center space-y-3 shadow-xs">
+              <Scale className="w-10 h-10 text-[#2E269E] mx-auto" />
+              <h2 className="font-heading font-extrabold text-xl text-[#11131C]">
                 No Active Judging Assignments Yet
               </h2>
-              <p className="text-sm text-[#5B5F85] max-w-md mx-auto">
+              <p className="text-sm text-[#575B70] max-w-md mx-auto">
                 An Organiser or Super Admin must assign <strong>{userEmail}</strong> to a competition category under{" "}
-                <code className="font-mono text-[#4B35E0]">/org → Judging &amp; Results</code> before ballots appear here.
+                <code className="font-mono text-[#2E269E]">/org → Judging &amp; Results</code> before ballots appear here.
               </p>
               <div className="pt-2 flex items-center justify-center gap-3">
                 <Link
                   href="/org"
-                  className="px-4 py-2.5 rounded-xl bg-[#4B35E0] text-white text-xs font-bold hover:bg-[#3B28B8]"
+                  className="px-4 py-2.5 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A]"
                 >
                   Go to Organiser Portal
                 </Link>
                 <Link
                   href="/competitions"
-                  className="px-4 py-2.5 rounded-xl border border-[#D9DBEA] text-xs font-bold text-[#0E1030] hover:bg-[#F6F7FC]"
+                  className="px-4 py-2.5 rounded-xl border border-[#E2E0D8] text-xs font-bold text-[#11131C] hover:bg-[#F7F6F2]"
                 >
                   Browse Events
                 </Link>
@@ -207,15 +207,15 @@ export function JudgePortalClient({
           ) : (
             <>
               {assignments.length > 1 ? (
-                <div className="bg-white rounded-2xl border border-[#D9DBEA] p-4 flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-xs font-bold uppercase text-[#5B5F85]">Assigned Category Ballot</span>
+                <div className="bg-white rounded-2xl border border-[#E2E0D8] p-4 flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-xs font-bold uppercase text-[#575B70]">Assigned Category Ballot</span>
                   <select
                     value={active.assignmentId}
                     onChange={(e) => {
                       setSelectedAssignmentId(e.target.value);
                       setNotice(null);
                     }}
-                    className="px-3.5 py-2 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs font-semibold text-[#0E1030]"
+                    className="px-3.5 py-2 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-xs font-semibold text-[#11131C]"
                   >
                     {assignments.map((a) => (
                       <option key={a.assignmentId} value={a.assignmentId}>
@@ -227,12 +227,12 @@ export function JudgePortalClient({
               ) : null}
 
               {active.criteria.length === 0 ? (
-                <div className="bg-white rounded-2xl border border-[#D9DBEA] p-6 text-center text-sm text-[#5B5F85]">
+                <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 text-center text-sm text-[#575B70]">
                   Judging criteria have not been configured for <strong>{active.categoryName}</strong> yet. Ask the
-                  organizer to set up criteria in <code className="font-mono text-[#4B35E0]">/org</code>.
+                  organizer to set up criteria in <code className="font-mono text-[#2E269E]">/org</code>.
                 </div>
               ) : active.entries.length === 0 ? (
-                <div className="bg-white rounded-2xl border border-[#D9DBEA] p-6 text-center text-sm text-[#5B5F85]">
+                <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 text-center text-sm text-[#575B70]">
                   No active contestants found in <strong>{active.categoryName}</strong>.
                 </div>
               ) : (
@@ -244,38 +244,38 @@ export function JudgePortalClient({
                     return (
                       <div
                         key={entry.categoryEntryId}
-                        className="bg-white rounded-2xl border border-[#D9DBEA] p-6 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+                        className="bg-white rounded-2xl border border-[#E2E0D8] p-6 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-6"
                       >
                         <div className="flex items-center gap-4 min-w-[230px]">
                           {entry.photoUrl ? (
                             <img
                               src={entry.photoUrl}
                               alt={entry.name}
-                              className="w-14 h-14 rounded-2xl object-cover border border-[#D9DBEA] shrink-0"
+                              className="w-14 h-14 rounded-2xl object-cover border border-[#E2E0D8] shrink-0"
                             />
                           ) : (
-                            <div className="w-14 h-14 rounded-2xl bg-[#0E1030] text-white flex items-center justify-center shrink-0">
+                            <div className="w-14 h-14 rounded-2xl bg-[#11131C] text-white flex items-center justify-center shrink-0">
                               <User className="w-6 h-6 text-white/70" />
                             </div>
                           )}
                           <div className="space-y-1">
                             <div className="flex items-center gap-2">
-                              <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#E8E5FD] text-[#4B35E0]">
+                              <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#ECEBFF] text-[#2E269E]">
                                 {entry.code}
                               </span>
                               {entry.locked ? (
-                                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#E6F8F0] text-[#0F9D6B]">
+                                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#E6F6EF] text-[#0D8A5B]">
                                   <Lock className="w-3 h-3" /> Locked
                                 </span>
                               ) : (
-                                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FDF3D6] text-[#C77700]">
+                                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FDF5E2] text-[#A36E0A]">
                                   Draft Ballot
                                 </span>
                               )}
                             </div>
-                            <h3 className="font-heading font-bold text-lg text-[#0E1030]">{entry.name}</h3>
-                            <p className="text-xs text-[#5B5F85]">
-                              Weighted Score: <strong className="text-[#4B35E0]">{weighted100} / 100</strong>
+                            <h3 className="font-heading font-bold text-lg text-[#11131C]">{entry.name}</h3>
+                            <p className="text-xs text-[#575B70]">
+                              Weighted Score: <strong className="text-[#2E269E]">{weighted100} / 100</strong>
                             </p>
                           </div>
                         </div>
@@ -283,7 +283,7 @@ export function JudgePortalClient({
                         <div className="grid sm:grid-cols-3 gap-4 flex-1">
                           {active.criteria.map((crit) => (
                             <div key={crit.id}>
-                              <label className="block text-[11px] font-bold text-[#5B5F85] uppercase mb-1">
+                              <label className="block text-[11px] font-bold text-[#575B70] uppercase mb-1">
                                 {crit.name} ({Math.round(crit.weightBps / 100)}%) · {crit.minScore}–{crit.maxScore}
                               </label>
                               <input
@@ -294,7 +294,7 @@ export function JudgePortalClient({
                                 disabled={entry.locked || isBusy}
                                 value={getScore(entry, crit)}
                                 onChange={(e) => setScore(entry.categoryEntryId, crit, parseFloat(e.target.value))}
-                                className="w-full px-3.5 py-2 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] font-mono font-bold text-sm text-[#0E1030] disabled:opacity-60"
+                                className="w-full px-3.5 py-2 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] font-mono font-bold text-sm text-[#11131C] disabled:opacity-60"
                               />
                             </div>
                           ))}
@@ -302,8 +302,8 @@ export function JudgePortalClient({
 
                         <div className="flex items-center justify-end shrink-0">
                           {entry.locked ? (
-                            <div className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs font-bold text-[#5B5F85]">
-                              <CheckCircle2 className="w-4 h-4 text-[#0F9D6B]" />
+                            <div className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-xs font-bold text-[#575B70]">
+                              <CheckCircle2 className="w-4 h-4 text-[#0D8A5B]" />
                               Submitted &amp; Immutable
                             </div>
                           ) : (
@@ -311,7 +311,7 @@ export function JudgePortalClient({
                               type="button"
                               disabled={isBusy}
                               onClick={() => void handleSubmitBallot(entry)}
-                              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#4B35E0] text-white text-xs font-bold hover:bg-[#3B28B8] shadow-sm disabled:opacity-50 cursor-pointer"
+                              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A] shadow-sm disabled:opacity-50 cursor-pointer"
                             >
                               {isBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Lock className="w-3.5 h-3.5" />}
                               <span>{isBusy ? "Locking..." : "Submit & Lock Ballot"}</span>
