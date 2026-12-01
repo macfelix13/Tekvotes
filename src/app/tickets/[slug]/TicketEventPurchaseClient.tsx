@@ -278,7 +278,9 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                         />
                       </div>
                       <div>
-                        <label className="block font-semibold text-[#0E1030] mb-1">Email Address</label>
+                        <label className="block font-semibold text-[#0E1030] mb-1">
+                          Email Address (For E-Ticket Pass Delivery)
+                        </label>
                         <input
                           type="email"
                           value={buyerEmail}

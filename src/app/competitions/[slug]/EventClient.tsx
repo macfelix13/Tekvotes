@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Navbar } from "@/components/navigation/Navbar";
 import { Reveal } from "@/components/ui/Reveal";
 import { VotingDrawer, type Contestant } from "@/components/voting/VotingDrawer";
-import { TicketCheckoutDrawer } from "@/components/tickets/TicketCheckoutDrawer";
 import type { PublicEventDetail, PublicCategoryEntry, PublicEventGalleryPhoto } from "@/lib/public-events";
 import {
   Building2,
@@ -23,7 +22,6 @@ import {
   MapPin,
   ShieldCheck,
   X,
-  Ticket,
 } from "lucide-react";
 
 const initials = (name: string) =>
@@ -87,22 +85,15 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
     ? event.entries.find((e) => e.code.toLowerCase() === cleanedInitial.toLowerCase()) ?? null
     : null;
 
-  const isTicketOnlyEvent =
-    event.eventType === "ticketed_event" ||
-    (event.entries.length === 0 && (event.ticketTiers?.length ?? 0) > 0);
-
   const [selected, setSelected] = useState<PublicCategoryEntry | null>(
     event.votingOpen && initialMatch ? initialMatch : null
   );
-  const [activeTab, setActiveTab] = useState<"contestants" | "leaderboard" | "about" | "gallery">(
-    isTicketOnlyEvent ? "about" : "contestants"
-  );
+  const [activeTab, setActiveTab] = useState<"contestants" | "leaderboard" | "about" | "gallery">("contestants");
   const [searchTerm, setSearchTerm] = useState(cleanedInitial);
   const [activeCategoryId, setActiveCategoryId] = useState<string>("all");
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [galleryFilter, setGalleryFilter] = useState<"all" | "event" | "contestant">("all");
   const [lightboxPhoto, setLightboxPhoto] = useState<PublicEventGalleryPhoto | null>(null);
-  const [ticketDrawerOpen, setTicketDrawerOpen] = useState(false);
 
   const handleShareContestant = async (c: PublicCategoryEntry) => {
     const shareUrl = `${window.location.origin}/competitions/${event.slug}?code=${encodeURIComponent(c.code)}`;
@@ -165,19 +156,15 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
       }
     : null;
 
-  const heroFlyerUrl = isTicketOnlyEvent
-    ? event.ticketFlyerUrl || event.bannerUrl
-    : event.bannerUrl;
-
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F7FC]">
       <Navbar />
 
       <main className="flex-1 pb-20">
         <div className="relative bg-[#0E1030] text-white overflow-hidden">
-          {heroFlyerUrl ? (
+          {event.bannerUrl ? (
             <div className="absolute inset-0 opacity-35">
-              <img src={heroFlyerUrl} alt={event.name} className="w-full h-full object-cover" />
+              <img src={event.bannerUrl} alt={event.name} className="w-full h-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0E1030] via-[#0E1030]/80 to-transparent" />
             </div>
           ) : null}
@@ -214,25 +201,12 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                 ) : null}
                 <span className="flex items-center gap-1.5">
                   <Calendar className="w-4 h-4 text-[#F2A900]" />
-                  {isTicketOnlyEvent
-                    ? event.eventDate
-                      ? `Event Date: ${formatDateTime(event.eventDate)}`
-                      : "Event Date TBA"
-                    : formatDurationBadge(event)}
+                  {formatDurationBadge(event)}
                 </span>
-                {!isTicketOnlyEvent && minPrice != null ? (
+                {minPrice != null ? (
                   <span className="flex items-center gap-1.5">
                     <Trophy className="w-4 h-4 text-[#F2A900]" /> From GHS {(minPrice / 100).toFixed(2)} / vote
                   </span>
-                ) : null}
-                {event.ticketTiers && event.ticketTiers.length > 0 ? (
-                  <Link
-                    href={`/tickets/${event.slug}`}
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#F2A900] text-[#0E1030] font-bold text-xs hover:bg-[#D99600] shadow-sm"
-                  >
-                    <Ticket className="w-4 h-4" />
-                    <span>Purchase Tickets</span>
-                  </Link>
                 ) : null}
               </div>
             </div>
@@ -243,17 +217,12 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
           <div className="bg-white rounded-2xl p-4 border border-[#D9DBEA] shadow-lg flex flex-col lg:flex-row items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
               {(
-                isTicketOnlyEvent
-                  ? ([
-                      { id: "about", label: "Event Details & Tickets", Icon: Info },
-                      { id: "gallery", label: `Gallery (${event.galleryPhotos.length})`, Icon: Images },
-                    ] as const)
-                  : ([
-                      { id: "contestants", label: `Contestants (${event.entries.length})`, Icon: Users },
-                      { id: "leaderboard", label: "Leaderboard", Icon: BarChart3 },
-                      { id: "about", label: "About", Icon: Info },
-                      { id: "gallery", label: `Gallery (${event.galleryPhotos.length})`, Icon: Images },
-                    ] as const)
+                [
+                  { id: "contestants", label: `Contestants (${event.entries.length})`, Icon: Users },
+                  { id: "leaderboard", label: "Leaderboard", Icon: BarChart3 },
+                  { id: "about", label: "About", Icon: Info },
+                  { id: "gallery", label: `Gallery (${event.galleryPhotos.length})`, Icon: Images },
+                ] as const
               ).map(({ id, label, Icon }) => (
                 <button
                   key={id}
@@ -527,44 +496,8 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                     </p>
                     {event.rulesText ? (
                       <div className="p-4 rounded-2xl bg-[#F6F7FC] border border-[#D9DBEA] space-y-1.5">
-                        <h3 className="font-heading font-bold text-sm text-[#0E1030]">Event Rules &amp; Guidelines</h3>
+                        <h3 className="font-heading font-bold text-sm text-[#0E1030]">Voting Rules &amp; Guidelines</h3>
                         <p className="text-xs text-[#5B5F85] whitespace-pre-line">{event.rulesText}</p>
-                      </div>
-                    ) : null}
-                    {event.ticketTiers && event.ticketTiers.length > 0 ? (
-                      <div className="p-5 rounded-2xl bg-[#F6F7FC] border border-[#D9DBEA] space-y-3">
-                        <div className="flex items-center justify-between">
-                          <h3 className="font-heading font-bold text-base text-[#0E1030]">
-                            Available Ticket Tiers
-                          </h3>
-                          <button
-                            type="button"
-                            onClick={() => setTicketDrawerOpen(true)}
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4B35E0] text-white font-bold text-xs hover:bg-[#3B28B8] cursor-pointer"
-                          >
-                            <Ticket className="w-3.5 h-3.5" />
-                            <span>Buy Tickets Now</span>
-                          </button>
-                        </div>
-                        <div className="grid sm:grid-cols-2 gap-3">
-                          {event.ticketTiers.map((t) => (
-                            <div
-                              key={t.id}
-                              onClick={() => setTicketDrawerOpen(true)}
-                              className="p-3.5 rounded-xl bg-white border border-[#D9DBEA] hover:border-[#4B35E0] flex items-center justify-between cursor-pointer"
-                            >
-                              <div>
-                                <div className="font-bold text-xs text-[#0E1030]">{t.name}</div>
-                                {t.description ? (
-                                  <div className="text-[11px] text-[#5B5F85]">{t.description}</div>
-                                ) : null}
-                              </div>
-                              <span className="font-mono font-extrabold text-sm text-[#4B35E0]">
-                                {t.currency} {(t.priceMinor / 100).toFixed(2)}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
                       </div>
                     ) : null}
                   </div>
@@ -590,28 +523,24 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                           <strong className="text-[#C77700]">{formatDateTime(event.eventDate)}</strong>
                         </div>
                       ) : null}
-                      {!isTicketOnlyEvent ? (
-                        <>
-                          <div className="flex items-center justify-between py-2 border-b border-[#D9DBEA]">
-                            <span className="text-[#5B5F85]">Duration Mode</span>
-                            <strong className="text-[#4B35E0]">
-                              {event.opensAt || event.closesAt ? "Scheduled Window" : "Open-Ended / TBA"}
-                            </strong>
-                          </div>
-                          <div className="flex items-center justify-between py-2 border-b border-[#D9DBEA]">
-                            <span className="text-[#5B5F85]">Voting Opens</span>
-                            <strong className="text-[#0E1030]">
-                              {formatDateTime(event.opensAt) ?? (event.votingOpen ? "Active Now" : "TBA")}
-                            </strong>
-                          </div>
-                          <div className="flex items-center justify-between py-2 border-b border-[#D9DBEA]">
-                            <span className="text-[#5B5F85]">Voting Closes</span>
-                            <strong className="text-[#0E1030]">
-                              {formatDateTime(event.closesAt) ?? (event.votingOpen ? "Open-Ended (TBA)" : formatDate(event.closesAt))}
-                            </strong>
-                          </div>
-                        </>
-                      ) : null}
+                      <div className="flex items-center justify-between py-2 border-b border-[#D9DBEA]">
+                        <span className="text-[#5B5F85]">Duration Mode</span>
+                        <strong className="text-[#4B35E0]">
+                          {event.opensAt || event.closesAt ? "Scheduled Window" : "Open-Ended / TBA"}
+                        </strong>
+                      </div>
+                      <div className="flex items-center justify-between py-2 border-b border-[#D9DBEA]">
+                        <span className="text-[#5B5F85]">Voting Opens</span>
+                        <strong className="text-[#0E1030]">
+                          {formatDateTime(event.opensAt) ?? (event.votingOpen ? "Active Now" : "TBA")}
+                        </strong>
+                      </div>
+                      <div className="flex items-center justify-between py-2 border-b border-[#D9DBEA]">
+                        <span className="text-[#5B5F85]">Voting Closes</span>
+                        <strong className="text-[#0E1030]">
+                          {formatDateTime(event.closesAt) ?? (event.votingOpen ? "Open-Ended (TBA)" : formatDate(event.closesAt))}
+                        </strong>
+                      </div>
                       <div className="flex items-center justify-between py-2 border-b border-[#D9DBEA]">
                         <span className="text-[#5B5F85]">Categories</span>
                         <strong className="text-[#0E1030]">{event.categories.length}</strong>
@@ -797,15 +726,6 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
           onSuccess={() => setSelected(null)}
         />
       )}
-
-      {ticketDrawerOpen && event.ticketTiers && event.ticketTiers.length > 0 ? (
-        <TicketCheckoutDrawer
-          eventName={event.name}
-          venue={event.venue}
-          tiers={event.ticketTiers}
-          onClose={() => setTicketDrawerOpen(false)}
-        />
-      ) : null}
     </div>
   );
 }

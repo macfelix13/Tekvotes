@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getPublicEvent } from "@/lib/public-events";
 import { TicketEventPurchaseClient } from "./TicketEventPurchaseClient";
 
@@ -35,5 +35,8 @@ export default async function TicketEventDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const event = await getPublicEvent(slug);
   if (!event) notFound();
+  if (event.eventType !== "ticketed_event" && (event.ticketTiers?.length ?? 0) === 0) {
+    redirect(`/competitions/${event.slug}`);
+  }
   return <TicketEventPurchaseClient event={event} />;
 }

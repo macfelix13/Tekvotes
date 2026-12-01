@@ -17,6 +17,20 @@ const CheckInSchema = z.object({
   ticketCode: z.string().trim().min(4, "Enter a ticket pass code"),
 });
 
+function extractTicketCode(raw: string): string {
+  const upper = raw.trim().toUpperCase();
+  const match = upper.match(/TT-[0-9A-Z]+-[0-9A-Z]+-[0-9]{2,4}/);
+  if (match) return match[0];
+  try {
+    const url = new URL(raw.trim());
+    const ref = url.searchParams.get("ref") || url.searchParams.get("code");
+    if (ref) return ref.trim().toUpperCase();
+  } catch {
+    // Direct pass code string
+  }
+  return upper;
+}
+
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   const parsed = CreateTierSchema.safeParse(body);
@@ -82,7 +96,7 @@ export async function PATCH(req: NextRequest) {
   if (!auth.ok) return auth.response;
 
   const admin = createAdminClient();
-  const cleanCode = ticketCode.toUpperCase();
+  const cleanCode = extractTicketCode(ticketCode);
 
   const { data: pass } = await admin
     .from("issued_tickets")

@@ -1,9 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import jsQR from "jsqr";
 import { downloadCsv } from "@/lib/csv";
-import { Ticket, Plus, Trash2, CheckCircle2, Search, Loader2, Download } from "lucide-react";
+import {
+  Ticket,
+  Plus,
+  Trash2,
+  CheckCircle2,
+  Search,
+  Loader2,
+  Download,
+  QrCode,
+  CameraOff,
+} from "lucide-react";
 
 export interface OrgTicketOrderRow {
   id: string;
@@ -78,6 +89,156 @@ export function OrgTicketingPanel({
 
   const [checkInCode, setCheckInCode] = useState("");
   const [checkingIn, setCheckingIn] = useState(false);
+  const [scannerOpen, setScannerOpen] = useState(false);
+  const [cameraError, setCameraError] = useState("");
+  const [scanBanner, setScanBanner] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const checkingRef = useRef(false);
+  const lastScanRef = useRef<{ code: string; at: number }>({ code: "", at: 0 });
+
+  const extractPassCode = (raw: string): string => {
+    const upper = raw.trim().toUpperCase();
+    const match = upper.match(/TT-[0-9A-Z]+-[0-9A-Z]+-[0-9]{2,4}/);
+    if (match) return match[0];
+    try {
+      const url = new URL(raw.trim());
+      const ref = url.searchParams.get("ref") || url.searchParams.get("code");
+      if (ref) return ref.trim().toUpperCase();
+    } catch {
+      // Raw pass code
+    }
+    return upper;
+  };
+
+  const stopCameraResources = useCallback(() => {
+    if (rafRef.current != null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      stopCameraResources();
+    };
+  }, [stopCameraResources]);
+
+  const submitCheckInCode = useCallback(
+    async (rawInput: string) => {
+      const code = extractPassCode(rawInput);
+      if (!code || checkingRef.current) return;
+      checkingRef.current = true;
+      setCheckingIn(true);
+      setCheckInCode(code);
+      try {
+        const res = await fetch("/api/v1/org/tickets", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            organizationId,
+            ticketCode: code,
+          }),
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok) {
+          const errText = data?.message || "Check-in failed.";
+          setScanBanner({ kind: "err", text: errText });
+          onNotice({ kind: "err", text: errText });
+          return;
+        }
+        const okText = `Checked in ${data.pass.holder_name} (${data.pass.ticket_code})!`;
+        setCheckInCode("");
+        setScanBanner({ kind: "ok", text: okText });
+        onNotice({ kind: "ok", text: okText });
+        router.refresh();
+      } catch {
+        const netText = "Network error checking in ticket.";
+        setScanBanner({ kind: "err", text: netText });
+        onNotice({ kind: "err", text: netText });
+      } finally {
+        checkingRef.current = false;
+        setCheckingIn(false);
+      }
+    },
+    [organizationId, onNotice, router]
+  );
+
+  const stopScanner = () => {
+    stopCameraResources();
+    setScannerOpen(false);
+  };
+
+  const startScanner = async () => {
+    setCameraError("");
+    setScanBanner(null);
+    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+      setCameraError("Camera access is not supported on this browser or connection.");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" }, width: { ideal: 640 }, height: { ideal: 480 } },
+        audio: false,
+      });
+      streamRef.current = stream;
+      setScannerOpen(true);
+
+      const video = videoRef.current;
+      if (video) {
+        video.srcObject = stream;
+        await video.play().catch(() => null);
+      }
+
+      const scanTick = () => {
+        const vid = videoRef.current;
+        const canvas = canvasRef.current;
+        if (vid && canvas && vid.readyState >= HTMLMediaElement.HAVE_ENOUGH_DATA) {
+          const w = vid.videoWidth;
+          const h = vid.videoHeight;
+          if (w > 0 && h > 0) {
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d", { willReadFrequently: true });
+            if (ctx) {
+              ctx.drawImage(vid, 0, 0, w, h);
+              const imgData = ctx.getImageData(0, 0, w, h);
+              const qr = jsQR(imgData.data, w, h, { inversionAttempts: "dontInvert" });
+              if (qr?.data) {
+                const code = extractPassCode(qr.data);
+                const now = Date.now();
+                const isSameRecent =
+                  lastScanRef.current.code === code && now - lastScanRef.current.at < 3500;
+                if (code.length >= 4 && !checkingRef.current && !isSameRecent) {
+                  lastScanRef.current = { code, at: now };
+                  void submitCheckInCode(code);
+                }
+              }
+            }
+          }
+        }
+        if (streamRef.current) {
+          rafRef.current = requestAnimationFrame(scanTick);
+        }
+      };
+
+      rafRef.current = requestAnimationFrame(scanTick);
+    } catch {
+      stopCameraResources();
+      setScannerOpen(false);
+      setCameraError("Camera permission denied or no camera found. You can still type or scan with a USB/Bluetooth scanner below.");
+    }
+  };
 
   const handleCreateTier = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -133,32 +294,7 @@ export function OrgTicketingPanel({
   const handleCheckIn = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!checkInCode.trim()) return;
-    setCheckingIn(true);
-    try {
-      const res = await fetch("/api/v1/org/tickets", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          organizationId,
-          ticketCode: checkInCode.trim().toUpperCase(),
-        }),
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        onNotice({ kind: "err", text: data?.message || "Check-in failed." });
-        return;
-      }
-      setCheckInCode("");
-      onNotice({
-        kind: "ok",
-        text: `Checked in ${data.pass.holder_name} (${data.pass.ticket_code})!`,
-      });
-      router.refresh();
-    } catch {
-      onNotice({ kind: "err", text: "Network error checking in ticket." });
-    } finally {
-      setCheckingIn(false);
-    }
+    await submitCheckInCode(checkInCode);
   };
 
   return (
@@ -301,11 +437,69 @@ export function OrgTicketingPanel({
           <div>
             <span className="text-xs font-bold uppercase text-[#0F9D6B]">Venue Entrance Control</span>
             <h2 className="font-heading font-bold text-lg text-[#0E1030]">
-              Ticket Pass Verification &amp; Check-In
+              QR Scanner &amp; Gate Check-In
             </h2>
             <p className="text-xs text-[#5B5F85]">
-              Enter an attendee&apos;s pass code (e.g. <code className="font-mono">TT-261121-XXXX-01</code>) to verify authenticity and mark it checked in at the gate.
+              Scan an attendee&apos;s E-Ticket QR code with your phone/webcam or enter a pass code (<code className="font-mono">TT-261201-XXXX-01</code>) for instant gate verification.
             </p>
+          </div>
+
+          <div className="space-y-2.5">
+            {!scannerOpen ? (
+              <button
+                type="button"
+                onClick={() => void startScanner()}
+                className="w-full py-2.5 px-4 rounded-xl bg-[#0E1030] text-white text-xs font-bold hover:bg-[#1B1E4B] inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <QrCode className="w-4 h-4 text-[#F2A900]" />
+                <span>Scan Ticket QR Code with Camera</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={stopScanner}
+                className="w-full py-2.5 px-4 rounded-xl bg-[#D13A3A]/10 border border-[#D13A3A]/30 text-[#D13A3A] text-xs font-bold hover:bg-[#D13A3A]/15 inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <CameraOff className="w-4 h-4" />
+                <span>Close Camera Scanner</span>
+              </button>
+            )}
+
+            <div className={scannerOpen ? "space-y-2" : "hidden"}>
+              <div className="relative rounded-2xl overflow-hidden bg-[#0E1030] border-2 border-[#4B35E0] aspect-[4/3]">
+                <video
+                  ref={videoRef}
+                  playsInline
+                  muted
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-6 border-2 border-[#F2A900]/80 rounded-2xl pointer-events-none" />
+                <div className="absolute bottom-2 inset-x-2 text-center">
+                  <span className="inline-block px-2.5 py-1 rounded-full bg-black/70 text-[10px] font-bold text-white uppercase tracking-wider">
+                    {checkingIn ? "Verifying QR Pass..." : "Point camera at E-Ticket QR code"}
+                  </span>
+                </div>
+              </div>
+              <canvas ref={canvasRef} className="hidden" />
+            </div>
+
+            {cameraError ? (
+              <div className="p-2.5 rounded-xl bg-[#FDF3D6] border border-[#C77700]/30 text-[11px] font-semibold text-[#C77700]">
+                {cameraError}
+              </div>
+            ) : null}
+
+            {scanBanner ? (
+              <div
+                className={`p-3 rounded-xl text-xs font-bold border ${
+                  scanBanner.kind === "ok"
+                    ? "bg-[#E6F8F0] border-[#0F9D6B]/30 text-[#0F9D6B]"
+                    : "bg-[#FDECEC] border-[#D13A3A]/30 text-[#D13A3A]"
+                }`}
+              >
+                {scanBanner.text}
+              </div>
+            ) : null}
           </div>
 
           <form onSubmit={handleCheckIn} className="space-y-3 text-xs">

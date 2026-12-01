@@ -3,6 +3,7 @@
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { Navbar } from "@/components/navigation/Navbar";
 import {
   ShieldCheck,
@@ -269,28 +270,36 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
                   {ticketReceipt.passes.map((p) => (
                     <div
                       key={p.id}
-                      className="p-4 rounded-2xl bg-[#0E1030] text-white border border-white/15 flex items-center justify-between"
+                      className="p-4 rounded-2xl bg-[#0E1030] text-white border border-white/15 flex items-center justify-between gap-3"
                     >
-                      <div>
+                      <div className="space-y-1.5 min-w-0">
                         <span className="text-[10px] uppercase text-[#F2A900] font-bold block">
                           {ticketReceipt.tierName}
                         </span>
-                        <span className="font-mono font-extrabold text-sm text-white block mt-0.5">
+                        <span className="font-mono font-extrabold text-sm text-white block break-all">
                           {p.ticketCode}
                         </span>
-                        <span className="text-[11px] text-white/70 block">{p.holderName}</span>
+                        <span className="text-[11px] text-white/70 block truncate">{p.holderName}</span>
+                        <span
+                          className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                            p.status === "valid"
+                              ? "bg-[#E6F8F0] text-[#0F9D6B]"
+                              : p.status === "checked_in"
+                              ? "bg-[#FDF3D6] text-[#C77700]"
+                              : "bg-[#D13A3A] text-white"
+                          }`}
+                        >
+                          {p.status === "valid" ? "VALID PASS" : p.status.replace(/_/g, " ")}
+                        </span>
                       </div>
-                      <span
-                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase ${
-                          p.status === "valid"
-                            ? "bg-[#E6F8F0] text-[#0F9D6B]"
-                            : p.status === "checked_in"
-                            ? "bg-[#FDF3D6] text-[#C77700]"
-                            : "bg-[#D13A3A] text-white"
-                        }`}
-                      >
-                        {p.status === "valid" ? "VALID PASS" : p.status.replace(/_/g, " ")}
-                      </span>
+                      <Image
+                        src={`/api/v1/tickets/qr?code=${encodeURIComponent(p.ticketCode)}`}
+                        alt={`QR code for ${p.ticketCode}`}
+                        width={96}
+                        height={96}
+                        unoptimized
+                        className="w-24 h-24 rounded-xl bg-white p-1 shrink-0"
+                      />
                     </div>
                   ))}
                 </div>

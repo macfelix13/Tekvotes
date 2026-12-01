@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getPublicEvent } from "@/lib/public-events";
 import { EventClient } from "./EventClient";
 
@@ -41,5 +41,8 @@ export default async function CompetitionDetailPage({ params, searchParams }: Pa
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const event = await getPublicEvent(slug);
   if (!event) notFound();
+  if (event.eventType === "ticketed_event") {
+    redirect(`/tickets/${event.slug}`);
+  }
   return <EventClient event={event} initialCode={query.code} />;
 }
