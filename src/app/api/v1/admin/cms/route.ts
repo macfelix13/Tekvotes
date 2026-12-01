@@ -10,8 +10,10 @@ const CmsPatchSchema = z.object({
   announcementLink: z.string().trim().max(500).optional(),
   heroTitle: z.string().trim().min(2).max(200).optional(),
   heroHighlight: z.string().trim().min(1).max(80).optional(),
+  heroHighlightWords: z.array(z.string().trim().min(1).max(60)).min(1).max(12).optional(),
   heroSubtitle: z.string().trim().min(10).max(600).optional(),
   heroImageUrl: z.string().trim().min(1).max(1000).optional(),
+  heroSlideUrls: z.array(z.string().trim().min(1).max(1000)).min(1).max(10).optional(),
   heroPrimaryCta: z.string().trim().min(2).max(60).optional(),
   heroSecondaryCta: z.string().trim().min(2).max(60).optional(),
   marqueeEnabled: z.boolean().optional(),
@@ -60,8 +62,15 @@ export async function PATCH(req: NextRequest) {
   if (d.announcementLink !== undefined) updates.announcement_link = d.announcementLink;
   if (d.heroTitle !== undefined) updates.hero_title = d.heroTitle;
   if (d.heroHighlight !== undefined) updates.hero_highlight = d.heroHighlight;
+  if (d.heroHighlightWords !== undefined) updates.hero_highlight_words = d.heroHighlightWords;
   if (d.heroSubtitle !== undefined) updates.hero_subtitle = d.heroSubtitle;
   if (d.heroImageUrl !== undefined) updates.hero_image_url = d.heroImageUrl;
+  if (d.heroSlideUrls !== undefined) {
+    updates.hero_slide_urls = d.heroSlideUrls;
+    if (d.heroSlideUrls[0] && d.heroImageUrl === undefined) {
+      updates.hero_image_url = d.heroSlideUrls[0];
+    }
+  }
   if (d.heroPrimaryCta !== undefined) updates.hero_primary_cta = d.heroPrimaryCta;
   if (d.heroSecondaryCta !== undefined) updates.hero_secondary_cta = d.heroSecondaryCta;
   if (d.marqueeEnabled !== undefined) updates.marquee_enabled = d.marqueeEnabled;

@@ -31,6 +31,12 @@ export function AdminCmsPanel({
 }: AdminCmsPanelProps) {
   const router = useRouter();
   const [form, setForm] = useState<PlatformCmsSettings>(initialSettings);
+  const [wordsInput, setWordsInput] = useState<string>(
+    (initialSettings.heroHighlightWords?.length
+      ? initialSettings.heroHighlightWords
+      : [initialSettings.heroHighlight || "Champions"]
+    ).join(", ")
+  );
   const [savingSettings, setSavingSettings] = useState(false);
   const [uploadingHero, setUploadingHero] = useState(false);
 
@@ -83,10 +89,21 @@ export function AdminCmsPanel({
     e.preventDefault();
     setSavingSettings(true);
     try {
+      const parsedWords = wordsInput
+        .split(",")
+        .map((w) => w.trim())
+        .filter(Boolean);
+      const nextWords = parsedWords.length > 0 ? parsedWords : ["Champions"];
+      const payload: PlatformCmsSettings = {
+        ...form,
+        heroHighlight: nextWords[0]!,
+        heroHighlightWords: nextWords,
+        heroImageUrl: form.heroSlideUrls[0] || form.heroImageUrl,
+      };
       const res = await fetch("/api/v1/admin/cms", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) {
@@ -275,8 +292,8 @@ export function AdminCmsPanel({
             </h2>
           </div>
 
-          <div className="grid sm:grid-cols-3 gap-4 text-xs">
-            <div className="sm:col-span-2">
+          <div className="grid sm:grid-cols-12 gap-4 text-xs">
+            <div className="sm:col-span-6">
               <label className="block font-bold text-[#5B5F85] uppercase mb-1">Main Hero Title *</label>
               <input
                 type="text"
@@ -286,15 +303,21 @@ export function AdminCmsPanel({
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
               />
             </div>
-            <div>
-              <label className="block font-bold text-[#5B5F85] uppercase mb-1">Gold Highlight Word *</label>
+            <div className="sm:col-span-6">
+              <label className="block font-bold text-[#5B5F85] uppercase mb-1">
+                Rotating Gold Highlight Words (Comma-Separated) *
+              </label>
               <input
                 type="text"
                 required
-                value={form.heroHighlight}
-                onChange={(e) => updateField("heroHighlight", e.target.value)}
+                value={wordsInput}
+                onChange={(e) => setWordsInput(e.target.value)}
+                placeholder="Champions, Winners, Icons, Royalty, Headliners"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm font-bold text-[#C77700]"
               />
+              <span className="text-[11px] text-[#5B5F85] mt-1 block">
+                Cycles automatically on the homepage hero headline every 2.8 seconds.
+              </span>
             </div>
           </div>
 
@@ -309,7 +332,7 @@ export function AdminCmsPanel({
             />
           </div>
 
-          <div className="grid sm:grid-cols-3 gap-4 text-xs items-end">
+          <div className="grid sm:grid-cols-2 gap-4 text-xs">
             <div>
               <label className="block font-bold text-[#5B5F85] uppercase mb-1">Primary Button Label *</label>
               <input
@@ -330,33 +353,82 @@ export function AdminCmsPanel({
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm text-[#0E1030]"
               />
             </div>
-            <div className="p-3 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <img
-                  src={form.heroImageUrl || "/images/hero-voter.jpg"}
-                  alt="Hero preview"
-                  className="w-12 h-10 rounded-lg object-cover border border-[#D9DBEA] shrink-0"
-                />
-                <div className="min-w-0">
-                  <span className="block font-bold text-[#0E1030] truncate">Hero Image</span>
-                  <span className="text-[10px] text-[#5B5F85] truncate block">{form.heroImageUrl}</span>
-                </div>
+          </div>
+
+          <div className="pt-3 border-t border-[#D9DBEA] space-y-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="font-bold uppercase text-[#5B5F85] block">
+                  Hero Slideshow Images ({form.heroSlideUrls.length} slides)
+                </span>
+                <span className="text-[11px] text-[#5B5F85]">
+                  Slides transition automatically every 4.5 seconds on the homepage hero.
+                </span>
               </div>
-              <label className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#4B35E0] text-white font-bold hover:bg-[#3B28B8] cursor-pointer shrink-0">
+              <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#4B35E0] text-white font-bold hover:bg-[#3B28B8] cursor-pointer shrink-0">
                 {uploadingHero ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
-                <span>{uploadingHero ? "..." : "Upload"}</span>
+                <span>{uploadingHero ? "Uploading..." : "Add Hero Slide"}</span>
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   disabled={uploadingHero}
                   onChange={(e) => {
                     const f = e.target.files?.[0];
-                    if (f) void handleUploadImage(f, (url) => updateField("heroImageUrl", url), setUploadingHero);
+                    if (f) {
+                      void handleUploadImage(
+                        f,
+                        (url) => {
+                          setForm((prev) => ({
+                            ...prev,
+                            heroSlideUrls: [...prev.heroSlideUrls, url],
+                            heroImageUrl: prev.heroSlideUrls[0] || url,
+                          }));
+                        },
+                        setUploadingHero
+                      );
+                    }
                     e.target.value = "";
                   }}
                   className="sr-only"
                 />
               </label>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {form.heroSlideUrls.map((slideUrl, idx) => (
+                <div
+                  key={`${slideUrl}-${idx}`}
+                  className="relative group rounded-xl overflow-hidden border border-[#D9DBEA] bg-[#F6F7FC]"
+                >
+                  <img
+                    src={slideUrl}
+                    alt={`Hero slide ${idx + 1}`}
+                    className="w-full h-24 object-cover"
+                  />
+                  <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-black/70 text-[10px] font-bold text-white">
+                    Slide {idx + 1}
+                  </span>
+                  {form.heroSlideUrls.length > 1 ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setForm((prev) => {
+                          const next = prev.heroSlideUrls.filter((_, i) => i !== idx);
+                          return {
+                            ...prev,
+                            heroSlideUrls: next,
+                            heroImageUrl: next[0] || prev.heroImageUrl,
+                          };
+                        })
+                      }
+                      className="absolute top-1.5 right-1.5 p-1 rounded-md bg-[#D13A3A] text-white hover:bg-[#B32D2D] cursor-pointer"
+                      title="Remove slide"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  ) : null}
+                </div>
+              ))}
             </div>
           </div>
         </div>

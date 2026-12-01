@@ -7,8 +7,10 @@ export interface PlatformCmsSettings {
   announcementLink: string;
   heroTitle: string;
   heroHighlight: string;
+  heroHighlightWords: string[];
   heroSubtitle: string;
   heroImageUrl: string;
+  heroSlideUrls: string[];
   heroPrimaryCta: string;
   heroSecondaryCta: string;
   marqueeEnabled: boolean;
@@ -42,9 +44,16 @@ export const DEFAULT_CMS_SETTINGS: PlatformCmsSettings = {
   announcementLink: "",
   heroTitle: "Cast Your Vote for Ghana's Next",
   heroHighlight: "Champions",
+  heroHighlightWords: ["Champions", "Winners", "Icons", "Royalty", "Headliners"],
   heroSubtitle:
     "Instant, transparent and fraud-free digital voting for awards, pageants, and talent competitions. Pay securely with MTN MoMo, Telecel Cash, and AT Money.",
   heroImageUrl: "/images/hero-voter.jpg",
+  heroSlideUrls: [
+    "/images/hero-voter.jpg",
+    "/images/hero-pageant.jpg",
+    "/images/hero-awards.jpg",
+    "/images/hero-tickets.jpg",
+  ],
   heroPrimaryCta: "Browse Active Competitions",
   heroSecondaryCta: "Host an Event",
   marqueeEnabled: true,
@@ -76,14 +85,42 @@ function anonClient() {
 
 export function mapCmsRow(row: Record<string, unknown> | null | undefined): PlatformCmsSettings {
   if (!row) return DEFAULT_CMS_SETTINGS;
+
+  const primaryHighlight = String(row.hero_highlight ?? DEFAULT_CMS_SETTINGS.heroHighlight).trim();
+  const rawWords = Array.isArray(row.hero_highlight_words)
+    ? row.hero_highlight_words.map((w) => String(w).trim()).filter(Boolean)
+    : [];
+  const heroHighlightWords =
+    rawWords.length > 0
+      ? rawWords[0]?.toLowerCase() === primaryHighlight.toLowerCase()
+        ? rawWords
+        : [primaryHighlight, ...rawWords.filter((w) => w.toLowerCase() !== primaryHighlight.toLowerCase())]
+      : [
+          primaryHighlight || "Champions",
+          ...DEFAULT_CMS_SETTINGS.heroHighlightWords.filter(
+            (w) => w.toLowerCase() !== (primaryHighlight || "Champions").toLowerCase()
+          ),
+        ];
+
+  const primaryImage = String(row.hero_image_url || DEFAULT_CMS_SETTINGS.heroImageUrl).trim();
+  const rawSlides = Array.isArray(row.hero_slide_urls)
+    ? row.hero_slide_urls.map((u) => String(u).trim()).filter(Boolean)
+    : [];
+  const baseSlides = rawSlides.length > 0 ? rawSlides : DEFAULT_CMS_SETTINGS.heroSlideUrls;
+  const heroSlideUrls = baseSlides.includes(primaryImage)
+    ? [primaryImage, ...baseSlides.filter((u) => u !== primaryImage)]
+    : [primaryImage, ...baseSlides];
+
   return {
     announcementEnabled: Boolean(row.announcement_enabled ?? DEFAULT_CMS_SETTINGS.announcementEnabled),
     announcementText: String(row.announcement_text ?? DEFAULT_CMS_SETTINGS.announcementText),
     announcementLink: String(row.announcement_link ?? DEFAULT_CMS_SETTINGS.announcementLink),
     heroTitle: String(row.hero_title ?? DEFAULT_CMS_SETTINGS.heroTitle),
-    heroHighlight: String(row.hero_highlight ?? DEFAULT_CMS_SETTINGS.heroHighlight),
+    heroHighlight: primaryHighlight || DEFAULT_CMS_SETTINGS.heroHighlight,
+    heroHighlightWords,
     heroSubtitle: String(row.hero_subtitle ?? DEFAULT_CMS_SETTINGS.heroSubtitle),
-    heroImageUrl: String(row.hero_image_url || DEFAULT_CMS_SETTINGS.heroImageUrl),
+    heroImageUrl: primaryImage,
+    heroSlideUrls,
     heroPrimaryCta: String(row.hero_primary_cta ?? DEFAULT_CMS_SETTINGS.heroPrimaryCta),
     heroSecondaryCta: String(row.hero_secondary_cta ?? DEFAULT_CMS_SETTINGS.heroSecondaryCta),
     marqueeEnabled: row.marquee_enabled !== false,

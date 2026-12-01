@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Navbar } from "@/components/navigation/Navbar";
 import { HomeSearch } from "@/components/search/HomeSearch";
 import { LogoMarquee } from "@/components/home/LogoMarquee";
+import { HeroImageSlider, HeroRotatingWord } from "@/components/home/HeroShowcase";
 import { Reveal } from "@/components/ui/Reveal";
 import { listPublicEvents, getPublicEvent, listPublicMarqueeItems } from "@/lib/public-events";
 import { getPlatformCmsSettings } from "@/lib/cms";
@@ -64,7 +65,8 @@ export default async function HomePage() {
             <div className="grid lg:grid-cols-12 gap-12 items-center">
               <div className="lg:col-span-7 space-y-6 text-center lg:text-left animate-hero-in">
                 <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.15] text-white">
-                  {cms.heroTitle} <span className="text-[#F2A900]">{cms.heroHighlight}</span>
+                  {cms.heroTitle}{" "}
+                  <HeroRotatingWord words={cms.heroHighlightWords} />
                 </h1>
 
                 <p className="text-base sm:text-lg text-white/80 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal">
@@ -91,20 +93,7 @@ export default async function HomePage() {
 
               {/* Right Hero Visual + Live Event Preview */}
               <div className="lg:col-span-5 relative space-y-4 animate-hero-in" style={{ animationDelay: "120ms" }}>
-                <div className="relative mx-auto max-w-md rounded-3xl overflow-hidden border border-white/15 shadow-2xl bg-[#1A1D47]">
-                  <img
-                    src={cms.heroImageUrl || "/images/hero-voter.jpg"}
-                    alt="Excited TekVotes supporter voting on mobile"
-                    className="w-full h-56 sm:h-64 object-cover object-top"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0E1030]/80 via-transparent to-transparent pointer-events-none" />
-                  <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs text-white">
-                    <span className="font-semibold">Instant MoMo &amp; Card Voting</span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#F2A900] text-[#0E1030] font-bold">
-                      Verified Live
-                    </span>
-                  </div>
-                </div>
+                <HeroImageSlider slides={cms.heroSlideUrls} />
 
                 <div className="relative mx-auto max-w-md rounded-2xl bg-white text-[#0E1030] p-6 shadow-2xl border border-white/20">
                   <div className="flex items-center justify-between pb-4 border-b border-[#D9DBEA]">
