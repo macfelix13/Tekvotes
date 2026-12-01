@@ -513,7 +513,12 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
 
 function VerifyReceiptWithParams() {
   const searchParams = useSearchParams();
-  const initialRef = (searchParams.get("ref") || searchParams.get("reference") || "").trim();
+  const initialRef = (
+    searchParams.get("ref") ||
+    searchParams.get("reference") ||
+    searchParams.get("trxref") ||
+    ""
+  ).trim();
   return <VerifyReceiptContent key={initialRef} initialRef={initialRef} />;
 }
 

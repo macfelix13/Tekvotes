@@ -186,7 +186,7 @@ export async function fulfillTicketOrderByReference(reference: string): Promise<
   const { data: order, error: orderErr } = await supabase
     .from("ticket_orders")
     .select("id, reference, status, total_amount_minor, currency")
-    .eq("reference", reference)
+    .ilike("reference", reference.trim())
     .maybeSingle();
 
   if (orderErr) throw new Error(orderErr.message);

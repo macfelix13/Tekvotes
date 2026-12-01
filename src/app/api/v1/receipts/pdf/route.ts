@@ -68,8 +68,26 @@ async function buildTicketPdf(rawRef: string, appOrigin: string, inline: boolean
     .select(
       "id, reference, status, buyer_name, buyer_phone_e164, buyer_email, quantity, unit_price_minor, base_amount_minor, surcharge_minor, total_amount_minor, currency, channel, paid_at, created_at, events(name, venue, event_date), event_ticket_tiers(name)"
     )
-    .eq("reference", orderRef)
+    .ilike("reference", orderRef)
     .maybeSingle();
+
+  if (!order) {
+    const { data: passMatch } = await admin
+      .from("issued_tickets")
+      .select("order_id")
+      .ilike("ticket_code", rawRef)
+      .maybeSingle();
+    if (passMatch?.order_id) {
+      const byId = await admin
+        .from("ticket_orders")
+        .select(
+          "id, reference, status, buyer_name, buyer_phone_e164, buyer_email, quantity, unit_price_minor, base_amount_minor, surcharge_minor, total_amount_minor, currency, channel, paid_at, created_at, events(name, venue, event_date), event_ticket_tiers(name)"
+        )
+        .eq("id", passMatch.order_id)
+        .maybeSingle();
+      order = byId.data;
+    }
+  }
 
   if (!order) {
     return NextResponse.json({ error: "NOT_FOUND", message: "Ticket order not found." }, { status: 404 });

@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { fulfillTicketOrderByReference } from "@/lib/paystack";
 
+const ORDER_SELECT =
+  "id, reference, status, buyer_name, buyer_phone_e164, buyer_email, quantity, unit_price_minor, base_amount_minor, surcharge_minor, total_amount_minor, currency, channel, paid_at, created_at, events(name, slug, venue, event_date), event_ticket_tiers(name)";
+
 export async function GET(
   _req: NextRequest,
   context: { params: Promise<{ reference: string }> }
@@ -9,42 +12,81 @@ export async function GET(
   const { reference } = await context.params;
   const cleaned = reference.trim().toUpperCase();
   if (!cleaned) {
-    return NextResponse.json({ error: "INVALID_REF", message: "Enter a valid ticket reference." }, { status: 400 });
+    return NextResponse.json(
+      { error: "INVALID_REF", message: "Enter a valid ticket reference." },
+      { status: 400 }
+    );
   }
 
   const admin = createAdminClient();
 
-  // First check if it's an individual ticket pass code (e.g. TT-261121-ABCD1234-01)
+  // Check direct order reference first (case-insensitive)
   let orderRef = cleaned;
   if (/^TT-[0-9A-Z]+-[0-9A-Z]+-[0-9]{2}$/.test(cleaned)) {
     orderRef = cleaned.replace(/-[0-9]{2}$/, "");
   }
 
-  let { data: order } = await admin
+  let { data: order, error: orderErr } = await admin
     .from("ticket_orders")
-    .select(
-      "id, reference, status, buyer_name, buyer_phone_e164, buyer_email, quantity, unit_price_minor, base_amount_minor, surcharge_minor, total_amount_minor, currency, channel, paid_at, created_at, events(name, slug, venue), event_ticket_tiers(name)"
-    )
-    .eq("reference", orderRef)
+    .select(ORDER_SELECT)
+    .ilike("reference", orderRef)
     .maybeSingle();
 
+  if (orderErr) {
+    console.error("Ticket order lookup error:", orderErr.message);
+    return NextResponse.json(
+      { error: "LOOKUP_FAILED", message: "Failed to query ticket order." },
+      { status: 500 }
+    );
+  }
+
+  // Fallback: look up directly in issued_tickets in case an individual pass code was entered
   if (!order) {
-    return NextResponse.json({ error: "NOT_FOUND", message: "Ticket order not found." }, { status: 404 });
+    const { data: passMatch } = await admin
+      .from("issued_tickets")
+      .select("order_id")
+      .ilike("ticket_code", cleaned)
+      .maybeSingle();
+
+    if (passMatch?.order_id) {
+      const byId = await admin
+        .from("ticket_orders")
+        .select(ORDER_SELECT)
+        .eq("id", passMatch.order_id)
+        .maybeSingle();
+      order = byId.data;
+      orderErr = byId.error;
+      if (orderErr) {
+        console.error("Ticket order by ID lookup error:", orderErr.message);
+        return NextResponse.json(
+          { error: "LOOKUP_FAILED", message: "Failed to query ticket order." },
+          { status: 500 }
+        );
+      }
+    }
+  }
+
+  if (!order) {
+    return NextResponse.json(
+      { error: "NOT_FOUND", message: "Ticket order not found." },
+      { status: 404 }
+    );
   }
 
   if (order.status !== "paid") {
     try {
-      await fulfillTicketOrderByReference(orderRef);
+      await fulfillTicketOrderByReference(String(order.reference));
       const refreshed = await admin
         .from("ticket_orders")
-        .select(
-          "id, reference, status, buyer_name, buyer_phone_e164, buyer_email, quantity, unit_price_minor, base_amount_minor, surcharge_minor, total_amount_minor, currency, channel, paid_at, created_at, events(name, slug, venue), event_ticket_tiers(name)"
-        )
-        .eq("reference", orderRef)
+        .select(ORDER_SELECT)
+        .eq("id", order.id)
         .maybeSingle();
       if (refreshed.data) order = refreshed.data;
-    } catch {
-      // Keep current state if Paystack verify fails
+    } catch (err) {
+      console.warn(
+        "Paystack verify on ticket lookup:",
+        err instanceof Error ? err.message : err
+      );
     }
   }
 
@@ -54,12 +96,14 @@ export async function GET(
     .eq("order_id", order.id)
     .order("ticket_code", { ascending: true });
 
-  type EvJoin = { name: string; slug: string; venue: string | null } | { name: string; slug: string; venue: string | null }[] | null;
-  type TierJoin = { name: string } | { name: string }[] | null;
-  const ev = Array.isArray(order.events as EvJoin) ? (order.events as EvJoin[])[0] : (order.events as EvJoin);
-  const tier = Array.isArray(order.event_ticket_tiers as TierJoin)
-    ? (order.event_ticket_tiers as TierJoin[])[0]
-    : (order.event_ticket_tiers as TierJoin);
+  type EvObj = { name: string; slug: string; venue: string | null; event_date: string | null };
+  type EvJoin = EvObj | EvObj[] | null;
+  type TierObj = { name: string };
+  type TierJoin = TierObj | TierObj[] | null;
+  const evRaw = order.events as EvJoin;
+  const ev = Array.isArray(evRaw) ? evRaw[0] : evRaw;
+  const tierRaw = order.event_ticket_tiers as TierJoin;
+  const tier = Array.isArray(tierRaw) ? tierRaw[0] : tierRaw;
 
   return NextResponse.json({
     ticketReceipt: {
@@ -67,10 +111,11 @@ export async function GET(
       reference: order.reference,
       status: order.status,
       buyerName: order.buyer_name,
-      eventName: (ev as { name?: string } | null)?.name ?? "Event",
-      eventSlug: (ev as { slug?: string } | null)?.slug ?? "",
-      venue: (ev as { venue?: string | null } | null)?.venue ?? null,
-      tierName: (tier as { name?: string } | null)?.name ?? "Ticket",
+      eventName: ev?.name ?? "Event",
+      eventSlug: ev?.slug ?? "",
+      venue: ev?.venue ?? null,
+      eventDate: ev?.event_date ?? null,
+      tierName: tier?.name ?? "Ticket",
       quantity: Number(order.quantity),
       unitPriceMinor: Number(order.unit_price_minor),
       baseAmountMinor: Number(order.base_amount_minor),
