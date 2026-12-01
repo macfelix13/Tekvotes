@@ -1,0 +1,22 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { GateScannerClient } from "./GateScannerClient";
+
+export const metadata: Metadata = {
+  title: "Gate Check-In Scanner | TekVotes",
+  description: "Restricted venue usher and security gate QR ticket check-in portal.",
+};
+
+export default function GatePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#0E1030] text-white flex items-center justify-center text-sm font-bold">
+          Loading Gate Scanner...
+        </div>
+      }
+    >
+      <GateScannerClient />
+    </Suspense>
+  );
+}

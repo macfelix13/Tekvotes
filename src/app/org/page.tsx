@@ -139,7 +139,7 @@ export default async function OrganiserPortalPage({
         .limit(200),
       admin
         .from("issued_tickets")
-        .select("id, ticket_code, holder_name, holder_phone_e164, event_id, tier_id, status, checked_in_at, created_at")
+        .select("id, ticket_code, holder_name, holder_phone_e164, event_id, tier_id, status, checked_in_at, checked_in_gate_label, created_at")
         .eq("organization_id", activeOrg.id)
         .order("created_at", { ascending: false })
         .limit(100),
@@ -313,6 +313,7 @@ export default async function OrganiserPortalPage({
     tierName: tierNameById.get(p.tier_id as string) ?? "Ticket",
     status: String(p.status),
     checkedInAt: (p.checked_in_at as string | null) ?? null,
+    checkedInGateLabel: (p.checked_in_gate_label as string | null) ?? null,
     createdAt: String(p.created_at),
   }));
 

@@ -14,6 +14,10 @@ import {
   Download,
   QrCode,
   CameraOff,
+  KeyRound,
+  Copy,
+  ShieldAlert,
+  ExternalLink,
 } from "lucide-react";
 
 export interface OrgTicketOrderRow {
@@ -57,6 +61,21 @@ export interface OrgIssuedTicketRow {
   tierName: string;
   status: string;
   checkedInAt: string | null;
+  checkedInGateLabel?: string | null;
+  createdAt: string;
+}
+
+interface GateScannerRow {
+  id: string;
+  eventId: string;
+  eventName: string;
+  eventCode: string;
+  label: string;
+  pinCode: string;
+  accessToken: string;
+  active: boolean;
+  scansCount: number;
+  lastUsedAt: string | null;
   createdAt: string;
 }
 
@@ -92,6 +111,135 @@ export function OrgTicketingPanel({
   const [scannerOpen, setScannerOpen] = useState(false);
   const [cameraError, setCameraError] = useState("");
   const [scanBanner, setScanBanner] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+
+  const [gateScanners, setGateScanners] = useState<GateScannerRow[]>([]);
+  const [gateEventId, setGateEventId] = useState(events[0]?.id ?? "");
+  const [gateLabel, setGateLabel] = useState("");
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const loadGateScanners = useCallback(async () => {
+    try {
+      const res = await fetch(
+        `/api/v1/org/gate-pins?organizationId=${encodeURIComponent(organizationId)}`,
+        { cache: "no-store" }
+      );
+      const data = await res.json().catch(() => null);
+      if (res.ok && Array.isArray(data?.scanners)) {
+        setGateScanners(data.scanners as GateScannerRow[]);
+      }
+    } catch {
+      // Non-fatal
+    }
+  }, [organizationId]);
+
+  useEffect(() => {
+    let mounted = true;
+    fetch(`/api/v1/org/gate-pins?organizationId=${encodeURIComponent(organizationId)}`, {
+      cache: "no-store",
+    })
+      .then((res) => res.json().catch(() => null))
+      .then((data) => {
+        if (mounted && Array.isArray(data?.scanners)) {
+          setGateScanners(data.scanners as GateScannerRow[]);
+        }
+      })
+      .catch(() => null);
+    return () => {
+      mounted = false;
+    };
+  }, [organizationId]);
+
+  const handleCreateGateScanner = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!gateEventId || !gateLabel.trim()) return;
+    setBusyId("create-gate-pin");
+    try {
+      const res = await fetch("/api/v1/org/gate-pins", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          organizationId,
+          eventId: gateEventId,
+          label: gateLabel.trim(),
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.scanner) {
+        onNotice({ kind: "err", text: data?.message || "Could not create Gate PIN." });
+        return;
+      }
+      setGateLabel("");
+      onNotice({
+        kind: "ok",
+        text: `Created Gate PIN ${data.scanner.pinCode} for "${data.scanner.label}".`,
+      });
+      await loadGateScanners();
+    } catch {
+      onNotice({ kind: "err", text: "Network error creating Gate PIN." });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleToggleGateScanner = async (scanner: GateScannerRow) => {
+    setBusyId(`toggle-${scanner.id}`);
+    try {
+      const res = await fetch("/api/v1/org/gate-pins", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          organizationId,
+          scannerId: scanner.id,
+          active: !scanner.active,
+        }),
+      });
+      if (!res.ok) {
+        onNotice({ kind: "err", text: "Could not update Gate PIN status." });
+        return;
+      }
+      onNotice({
+        kind: "ok",
+        text: !scanner.active
+          ? `Re-enabled Gate PIN for "${scanner.label}".`
+          : `Revoked Gate PIN for "${scanner.label}".`,
+      });
+      await loadGateScanners();
+    } catch {
+      onNotice({ kind: "err", text: "Network error updating Gate PIN." });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleDeleteGateScanner = async (scannerId: string) => {
+    setBusyId(`del-${scannerId}`);
+    try {
+      const res = await fetch(`/api/v1/org/gate-pins?scannerId=${encodeURIComponent(scannerId)}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        onNotice({ kind: "err", text: "Could not delete Gate PIN." });
+        return;
+      }
+      onNotice({ kind: "ok", text: "Gate PIN deleted." });
+      await loadGateScanners();
+    } catch {
+      onNotice({ kind: "err", text: "Network error deleting Gate PIN." });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const copyText = async (key: string, text: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(key);
+      onNotice({ kind: "ok", text: `Copied ${label} to clipboard!` });
+      setTimeout(() => setCopiedId((prev) => (prev === key ? null : prev)), 2000);
+    } catch {
+      onNotice({ kind: "err", text: "Clipboard copy blocked by browser." });
+    }
+  };
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -567,6 +715,7 @@ export function OrgTicketingPanel({
                       <span className="font-semibold text-[#0E1030]">{p.holderName} · {p.holderPhone}</span>
                       <span className="text-[11px] text-[#5B5F85] block">
                         {p.eventName} — {p.tierName}
+                        {p.checkedInGateLabel ? ` · Gate: ${p.checkedInGateLabel}` : ""}
                       </span>
                     </div>
                     <span
@@ -584,6 +733,165 @@ export function OrgTicketingPanel({
             )}
           </div>
         </div>
+      </div>
+
+      {/* Restricted Venue Usher / Bouncer Gate PINs & Share Links */}
+      <div className="bg-white rounded-2xl border border-[#D9DBEA] p-6 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#D9DBEA] pb-4">
+          <div>
+            <span className="text-xs font-bold uppercase text-[#0F9D6B] inline-flex items-center gap-1.5">
+              <KeyRound className="w-3.5 h-3.5" /> Restricted Entrance Staff Access
+            </span>
+            <h2 className="font-heading font-bold text-lg text-[#0E1030]">
+              Gate Usher &amp; Bouncer Scanner PINs (<code className="font-mono text-sm">/gate</code>)
+            </h2>
+            <p className="text-xs text-[#5B5F85]">
+              Hand venue ushers or security staff a one-tap Usher Link or 6-digit Gate PIN. They can <strong>only scan &amp; check in tickets</strong> on their phones — with zero access to revenue balances, payouts, or event editing.
+            </p>
+          </div>
+          <a
+            href="/gate"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0E1030] text-white text-xs font-bold hover:bg-[#1B1E4B] shrink-0"
+          >
+            <ExternalLink className="w-3.5 h-3.5 text-[#F2A900]" />
+            <span>Open /gate Portal</span>
+          </a>
+        </div>
+
+        <form onSubmit={handleCreateGateScanner} className="grid sm:grid-cols-12 gap-3 items-end text-xs">
+          <div className="sm:col-span-5">
+            <label className="block font-bold text-[#5B5F85] uppercase mb-1">Event *</label>
+            <select
+              value={gateEventId}
+              onChange={(e) => setGateEventId(e.target.value)}
+              className="w-full px-3 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-[#0E1030]"
+            >
+              {events.map((ev) => (
+                <option key={ev.id} value={ev.id}>
+                  {ev.name} ({ev.code})
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="sm:col-span-4">
+            <label className="block font-bold text-[#5B5F85] uppercase mb-1">
+              Usher / Gate Label *
+            </label>
+            <input
+              type="text"
+              required
+              value={gateLabel}
+              onChange={(e) => setGateLabel(e.target.value)}
+              placeholder="e.g. Main Gate Usher 1 / VIP Bouncer"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-[#0E1030]"
+            />
+          </div>
+          <div className="sm:col-span-3">
+            <button
+              type="submit"
+              disabled={busyId === "create-gate-pin" || events.length === 0 || !gateLabel.trim()}
+              className="w-full py-2.5 px-4 rounded-xl bg-[#4B35E0] text-white font-bold hover:bg-[#3B28B8] disabled:opacity-50 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>{busyId === "create-gate-pin" ? "Generating..." : "Generate Gate PIN"}</span>
+            </button>
+          </div>
+        </form>
+
+        {gateScanners.length === 0 ? (
+          <p className="text-xs text-[#5B5F85]">
+            No usher or bouncer PINs created yet. Generate one above to share via WhatsApp before doors open.
+          </p>
+        ) : (
+          <div className="grid md:grid-cols-2 gap-3">
+            {gateScanners.map((gs) => {
+              const origin = typeof window !== "undefined" ? window.location.origin : "";
+              const shareUrl = `${origin}/gate?token=${encodeURIComponent(gs.accessToken)}`;
+              const pinInstructions = `TekVotes Gate Scanner (${gs.eventName} - ${gs.label})\nLink: ${shareUrl}\nOr visit ${origin}/gate -> Event Code: ${gs.eventCode} | PIN: ${gs.pinCode}`;
+              return (
+                <div
+                  key={gs.id}
+                  className={`p-4 rounded-2xl border space-y-3 text-xs ${
+                    gs.active
+                      ? "bg-[#F6F7FC] border-[#D9DBEA]"
+                      : "bg-[#F6F7FC]/50 border-[#D9DBEA]/60 opacity-75"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="font-heading font-bold text-sm text-[#0E1030]">
+                        {gs.label}
+                      </div>
+                      <div className="text-[11px] text-[#5B5F85]">
+                        {gs.eventName} (<span className="font-mono font-bold text-[#4B35E0]">{gs.eventCode}</span>) · Checked in: <strong>{gs.scansCount}</strong>
+                      </div>
+                    </div>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                        gs.active
+                          ? "bg-[#E6F8F0] text-[#0F9D6B]"
+                          : "bg-[#FDECEC] text-[#D13A3A]"
+                      }`}
+                    >
+                      {gs.active ? "Active" : "Revoked"}
+                    </span>
+                  </div>
+
+                  <div className="p-2.5 rounded-xl bg-white border border-[#D9DBEA] flex items-center justify-between gap-2">
+                    <div>
+                      <span className="text-[10px] uppercase text-[#5B5F85] font-bold block">
+                        Event Code + 6-Digit PIN
+                      </span>
+                      <span className="font-mono font-extrabold text-sm text-[#0E1030]">
+                        {gs.eventCode} · <span className="text-[#4B35E0] tracking-widest">{gs.pinCode}</span>
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => void copyText(`link-${gs.id}`, shareUrl, "one-tap Usher Link")}
+                        className="px-2.5 py-1.5 rounded-lg bg-[#4B35E0] text-white font-bold text-[11px] hover:bg-[#3B28B8] inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Copy className="w-3 h-3" />
+                        <span>{copiedId === `link-${gs.id}` ? "Copied!" : "Copy Usher Link"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void copyText(`msg-${gs.id}`, pinInstructions, "WhatsApp instructions")}
+                        className="px-2.5 py-1.5 rounded-lg border border-[#D9DBEA] bg-[#F6F7FC] text-[#0E1030] font-bold text-[11px] hover:border-[#4B35E0] cursor-pointer"
+                      >
+                        {copiedId === `msg-${gs.id}` ? "Copied!" : "Copy PIN Info"}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-1">
+                    <button
+                      type="button"
+                      disabled={busyId === `toggle-${gs.id}`}
+                      onClick={() => void handleToggleGateScanner(gs)}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#C77700] hover:underline cursor-pointer"
+                    >
+                      <ShieldAlert className="w-3.5 h-3.5" />
+                      <span>{gs.active ? "Revoke Access" : "Re-Enable Access"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyId === `del-${gs.id}`}
+                      onClick={() => void handleDeleteGateScanner(gs.id)}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#D13A3A] hover:underline cursor-pointer"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      <span>Delete</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Dedicated Ticket Purchase Orders & Buyer Ledger */}
