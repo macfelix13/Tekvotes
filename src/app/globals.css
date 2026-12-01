@@ -106,3 +106,16 @@ body {
     transition: none !important;
   }
 }
+
+@media print {
+  body {
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  nav,
+  .no-print {
+    display: none !important;
+  }
+}

@@ -16,6 +16,8 @@ import {
   RefreshCw,
   ArrowLeft,
   Ticket,
+  Download,
+  Printer,
 } from "lucide-react";
 
 interface ApiReceipt {
@@ -157,7 +159,7 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-      <div className="text-center space-y-2">
+      <div className="text-center space-y-2 no-print">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E8E5FD] text-[#4B35E0] text-xs font-bold uppercase tracking-wider">
           <ShieldCheck className="w-4 h-4" /> Public Vote &amp; Ticket Verifier
         </div>
@@ -171,7 +173,7 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
 
       <form
         onSubmit={handleVerify}
-        className="bg-white p-4 rounded-2xl border border-[#D9DBEA] shadow-md flex flex-col sm:flex-row gap-3"
+        className="bg-white p-4 rounded-2xl border border-[#D9DBEA] shadow-md flex flex-col sm:flex-row gap-3 no-print"
       >
         <div className="relative flex-1">
           <input
@@ -321,7 +323,7 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
               </div>
             </div>
 
-            <div className="pt-4 border-t border-[#D9DBEA] flex flex-wrap items-center justify-between gap-3">
+            <div className="pt-4 border-t border-[#D9DBEA] flex flex-wrap items-center justify-between gap-3 no-print">
               <Link
                 href="/tickets"
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4B35E0] hover:underline"
@@ -329,16 +331,34 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
                 <ArrowLeft className="w-3.5 h-3.5" />
                 Back to Event Tickets
               </Link>
-              {ticketReceipt.status !== "paid" ? (
+              <div className="flex flex-wrap items-center gap-2">
+                {ticketReceipt.status !== "paid" ? (
+                  <button
+                    type="button"
+                    onClick={() => void lookupReference(ticketReceipt.reference)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs font-bold text-[#0E1030] hover:border-[#4B35E0] cursor-pointer"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    Re-check Status
+                  </button>
+                ) : null}
                 <button
                   type="button"
-                  onClick={() => void lookupReference(ticketReceipt.reference)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs font-bold text-[#0E1030] hover:border-[#4B35E0] cursor-pointer"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs font-bold text-[#0E1030] hover:border-[#4B35E0] cursor-pointer"
                 >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  Re-check Status
+                  <Printer className="w-3.5 h-3.5" />
+                  Print Ticket
                 </button>
-              ) : null}
+                <a
+                  href={`/api/v1/receipts/pdf?ref=${encodeURIComponent(ticketReceipt.reference)}`}
+                  download
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4B35E0] text-white text-xs font-bold hover:bg-[#3B28B8] shadow-sm"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Download PDF E-Ticket
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -446,7 +466,7 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
               ) : null}
             </div>
 
-            <div className="pt-4 border-t border-[#D9DBEA] flex flex-wrap items-center justify-between gap-3">
+            <div className="pt-4 border-t border-[#D9DBEA] flex flex-wrap items-center justify-between gap-3 no-print">
               <Link
                 href={`/competitions/${receipt.eventSlug}`}
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4B35E0] hover:underline"
@@ -455,16 +475,34 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
                 Back to {receipt.eventName}
               </Link>
 
-              {(receipt.status === "pending" || receipt.status === "payment_initiated") && (
+              <div className="flex flex-wrap items-center gap-2">
+                {(receipt.status === "pending" || receipt.status === "payment_initiated") && (
+                  <button
+                    type="button"
+                    onClick={() => void lookupReference(receipt.reference)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs font-bold text-[#0E1030] hover:border-[#4B35E0] cursor-pointer"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    Re-check Status
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => void lookupReference(receipt.reference)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs font-bold text-[#0E1030] hover:border-[#4B35E0] cursor-pointer"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-xs font-bold text-[#0E1030] hover:border-[#4B35E0] cursor-pointer"
                 >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  Re-check Status
+                  <Printer className="w-3.5 h-3.5" />
+                  Print Receipt
                 </button>
-              )}
+                <a
+                  href={`/api/v1/receipts/pdf?ref=${encodeURIComponent(receipt.reference)}`}
+                  download
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4B35E0] text-white text-xs font-bold hover:bg-[#3B28B8] shadow-sm"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Download PDF Receipt
+                </a>
+              </div>
             </div>
           </div>
         </div>

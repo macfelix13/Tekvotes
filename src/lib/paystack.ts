@@ -379,8 +379,11 @@ async function sendTicketPassesEmail(
             ${passesHtml}
           </div>
           <div style="text-align: center; margin-top: 20px;">
-            <a href="${verifyUrl}" style="display: inline-block; background: #4B35E0; color: #FFFFFF; text-decoration: none; font-weight: bold; font-size: 13px; padding: 12px 22px; border-radius: 10px;">
-              View &amp; Verify Your E-Ticket Online
+            <a href="${appOrigin}/api/v1/receipts/pdf?ref=${encodeURIComponent(reference)}" style="display: inline-block; background: #0E1030; color: #F2A900; text-decoration: none; font-weight: bold; font-size: 13px; padding: 12px 20px; border-radius: 10px; margin: 4px;">
+              Download PDF E-Ticket
+            </a>
+            <a href="${verifyUrl}" style="display: inline-block; background: #4B35E0; color: #FFFFFF; text-decoration: none; font-weight: bold; font-size: 13px; padding: 12px 20px; border-radius: 10px; margin: 4px;">
+              View &amp; Verify Online
             </a>
           </div>
         </div>
@@ -409,6 +412,7 @@ async function sendVoterReceiptEmail(
 
   const receipt = receiptData as ReceiptRecord;
   const auditHash = computeAuditHash(receipt) ?? "Pending";
+  const appOrigin = (process.env.NEXT_PUBLIC_APP_URL || "https://tekvotes-macfelix13.vercel.app").replace(/\/$/, "");
   const fromEmail = process.env.NOTIFICATIONS_FROM_EMAIL || "onboarding@resend.dev";
   const totalFormatted = `${receipt.currency} ${(receipt.totalAmountMinor / 100).toFixed(2)}`;
 
@@ -438,6 +442,14 @@ async function sendVoterReceiptEmail(
           <p style="color: #8A8EAE; font-size: 11px; word-break: break-all;">
             Audit Hash: ${auditHash}
           </p>
+          <div style="text-align: center; margin-top: 18px;">
+            <a href="${appOrigin}/api/v1/receipts/pdf?ref=${encodeURIComponent(receipt.reference)}" style="display: inline-block; background: #0E1030; color: #F2A900; text-decoration: none; font-weight: bold; font-size: 13px; padding: 11px 18px; border-radius: 10px; margin: 4px;">
+              Download PDF Receipt
+            </a>
+            <a href="${appOrigin}/verify?ref=${encodeURIComponent(receipt.reference)}" style="display: inline-block; background: #4B35E0; color: #FFFFFF; text-decoration: none; font-weight: bold; font-size: 13px; padding: 11px 18px; border-radius: 10px; margin: 4px;">
+              Verify Online
+            </a>
+          </div>
         </div>
       `,
     }),
