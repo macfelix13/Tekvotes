@@ -65,6 +65,62 @@ export async function initializePaystackTransaction(params: {
   };
 }
 
+export type GhanaMomoProvider = "mtn" | "vod" | "tgo";
+
+export interface PaystackMomoChargeResult {
+  reference: string;
+  status: string;
+  displayText: string;
+}
+
+/**
+ * Initiates a direct Paystack Mobile Money charge (POST /charge),
+ * which triggers a MoMo PIN approval prompt directly on the voter's phone
+ * without requiring a smartphone or web browser (used for USSD offline voting).
+ */
+export async function chargePaystackMobileMoney(params: {
+  email: string;
+  amountMinor: number;
+  currency: string;
+  reference: string;
+  localPhone: string;
+  provider: GhanaMomoProvider;
+  metadata?: Record<string, unknown>;
+}): Promise<PaystackMomoChargeResult> {
+  const secret = getPaystackSecretKey();
+  const res = await fetch(`${PAYSTACK_API_BASE}/charge`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${secret}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      email: params.email,
+      amount: params.amountMinor,
+      currency: params.currency,
+      reference: params.reference,
+      mobile_money: {
+        phone: params.localPhone,
+        provider: params.provider,
+      },
+      metadata: params.metadata ?? {},
+    }),
+    signal: AbortSignal.timeout(15000),
+  });
+
+  const payload = await res.json().catch(() => null);
+  if (!res.ok || !payload?.status) {
+    throw new Error(payload?.message || `Paystack MoMo charge failed (${res.status})`);
+  }
+
+  const d = (payload.data ?? {}) as Record<string, unknown>;
+  return {
+    reference: String(d.reference ?? params.reference),
+    status: String(d.status ?? "send_otp"),
+    displayText: String(d.display_text ?? payload.message ?? "Approve the MoMo prompt on your phone."),
+  };
+}
+
 export interface PaystackVerifyResult {
   status: string;
   reference: string;
