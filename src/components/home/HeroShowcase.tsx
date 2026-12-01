@@ -103,9 +103,9 @@ export function HeroImageSlider({ slides }: { slides: string[] }) {
     <div
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="group relative mx-auto max-w-md rounded-3xl overflow-hidden border border-white/15 shadow-2xl bg-[#1A1D47]"
+      className="group relative mx-auto w-full max-w-lg rounded-3xl overflow-hidden border border-white/15 shadow-2xl bg-[#0E1030]"
     >
-      <div className="relative w-full h-60 sm:h-68 overflow-hidden">
+      <div className="relative w-full aspect-[16/9] overflow-hidden bg-[#0E1030]">
         {safeSlides.map((src, idx) => {
           const isActive = idx === currentIdx;
           const slideMeta = SLIDE_META[idx % SLIDE_META.length]!;
@@ -121,38 +121,36 @@ export function HeroImageSlider({ slides }: { slides: string[] }) {
                   target.src = "/images/hero-voter.jpg";
                 }
               }}
-              className={`absolute inset-0 w-full h-full object-cover object-top transition-all duration-700 ease-out ${
-                isActive ? "opacity-100 scale-105 z-10" : "opacity-0 scale-100 z-0 pointer-events-none"
+              className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 ease-out ${
+                isActive ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
               }`}
             />
           );
         })}
+
+        {safeSlides.length > 1 ? (
+          <>
+            <button
+              type="button"
+              aria-label="Previous hero slide"
+              onClick={goPrev}
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full bg-black/45 text-white/90 hover:bg-black/70 flex items-center justify-center opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next hero slide"
+              onClick={goNext}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full bg-black/45 text-white/90 hover:bg-black/70 flex items-center justify-center opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </>
+        ) : null}
       </div>
 
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0E1030]/90 via-[#0E1030]/20 to-transparent pointer-events-none z-20" />
-
-      {safeSlides.length > 1 ? (
-        <>
-          <button
-            type="button"
-            aria-label="Previous hero slide"
-            onClick={goPrev}
-            className="absolute left-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full bg-black/45 text-white/90 hover:bg-black/70 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            aria-label="Next hero slide"
-            onClick={goNext}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full bg-black/45 text-white/90 hover:bg-black/70 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
-        </>
-      ) : null}
-
-      <div className="absolute bottom-3 left-4 right-4 z-30 space-y-2">
+      <div className="bg-[#0E1030]/95 border-t border-white/10 px-4 py-2.5 space-y-2">
         <div className="flex items-center justify-between gap-2 text-xs text-white">
           <span className="font-semibold truncate">{meta.caption}</span>
           <span className="px-2.5 py-0.5 rounded-full bg-[#F2A900] text-[#0E1030] font-bold shrink-0">
