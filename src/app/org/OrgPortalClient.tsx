@@ -15,6 +15,7 @@ import {
   type EditableEventProfile,
 } from "@/components/admin/EventProfileModal";
 import { OrgJudgingPanel } from "@/components/admin/OrgJudgingPanel";
+import { OrgTeamPanel } from "@/components/admin/OrgTeamPanel";
 import {
   OrgTicketingPanel,
   type OrgTicketTierRow,
@@ -27,6 +28,7 @@ import {
   Wallet,
   Scale,
   Ticket,
+  UserPlus,
   Plus,
   Eye,
   Lock,
@@ -113,6 +115,9 @@ interface OrgPortalProps {
   userEmail: string;
   org: OrgMembership;
   availableOrgs?: OrgMembership[];
+  viewerMode?: "org_staff" | "contestant_manager";
+  canViewFinance?: boolean;
+  canManageTeam?: boolean;
   events: OrgEventRow[];
   categories: OrgCategoryRow[];
   contestants: OrgContestantRow[];
@@ -135,6 +140,9 @@ export function OrgPortalClient({
   userEmail,
   org,
   availableOrgs = [],
+  viewerMode = "org_staff",
+  canViewFinance = true,
+  canManageTeam = true,
   events,
   categories,
   contestants,
@@ -145,7 +153,10 @@ export function OrgPortalClient({
   totals,
 }: OrgPortalProps) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"events" | "contestants" | "ticketing" | "judging" | "funds">("events");
+  const isContestantManager = viewerMode === "contestant_manager";
+  const [activeTab, setActiveTab] = useState<
+    "events" | "contestants" | "ticketing" | "judging" | "team" | "funds"
+  >(isContestantManager ? "contestants" : "events");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
@@ -483,13 +494,15 @@ export function OrgPortalClient({
                   <Eye className="w-4 h-4" /> Public Event Page
                 </Link>
               ) : null}
-              <button
-                type="button"
-                onClick={() => setShowNewEventModal(true)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F2A900] text-[#0E1030] font-bold text-xs hover:bg-[#D99600] cursor-pointer"
-              >
-                <Plus className="w-4 h-4" /> Create New Event
-              </button>
+              {!isContestantManager ? (
+                <button
+                  type="button"
+                  onClick={() => setShowNewEventModal(true)}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F2A900] text-[#0E1030] font-bold text-xs hover:bg-[#D99600] cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" /> Create New Event
+                </button>
+              ) : null}
               <button
                 type="button"
                 onClick={handleSignOut}
@@ -517,57 +530,71 @@ export function OrgPortalClient({
             </div>
           ) : null}
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            <div className="bg-white p-5 rounded-2xl border border-[#D9DBEA] shadow-xs">
-              <span className="text-xs font-semibold text-[#5B5F85]">Total Credited Votes</span>
-              <div className="font-heading font-extrabold text-2xl text-[#0E1030] mt-1">
-                {totals.totalVotes.toLocaleString()}
+          {canViewFinance ? (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <div className="bg-white p-5 rounded-2xl border border-[#D9DBEA] shadow-xs">
+                <span className="text-xs font-semibold text-[#5B5F85]">Total Credited Votes</span>
+                <div className="font-heading font-extrabold text-2xl text-[#0E1030] mt-1">
+                  {totals.totalVotes.toLocaleString()}
+                </div>
+                <span className="text-[11px] text-[#0F9D6B] font-semibold mt-1 block">
+                  Ledger-verified whole votes
+                </span>
               </div>
-              <span className="text-[11px] text-[#0F9D6B] font-semibold mt-1 block">
-                Ledger-verified whole votes
-              </span>
-            </div>
 
-            <div className="bg-white p-5 rounded-2xl border border-[#D9DBEA] shadow-xs">
-              <span className="text-xs font-semibold text-[#5B5F85]">Held Escrow (L-ORG-PEND)</span>
-              <div className="font-heading font-extrabold text-2xl text-[#4B35E0] mt-1">
-                {fmtGhs(totals.pendingEscrowMinor, org.defaultCurrency)}
+              <div className="bg-white p-5 rounded-2xl border border-[#D9DBEA] shadow-xs">
+                <span className="text-xs font-semibold text-[#5B5F85]">Held Escrow (L-ORG-PEND)</span>
+                <div className="font-heading font-extrabold text-2xl text-[#4B35E0] mt-1">
+                  {fmtGhs(totals.pendingEscrowMinor, org.defaultCurrency)}
+                </div>
+                <span className="text-[11px] text-[#5B5F85] mt-1 block">
+                  Unlocks after voting closes
+                </span>
               </div>
-              <span className="text-[11px] text-[#5B5F85] mt-1 block">
-                Unlocks after voting closes
-              </span>
-            </div>
 
-            <div className="bg-white p-5 rounded-2xl border border-[#D9DBEA] shadow-xs">
-              <span className="text-xs font-semibold text-[#5B5F85]">Available Post-Close (L-ORG-AVAIL)</span>
-              <div className="font-heading font-extrabold text-2xl text-[#0F9D6B] mt-1">
-                {fmtGhs(totals.availableMinor, org.defaultCurrency)}
+              <div className="bg-white p-5 rounded-2xl border border-[#D9DBEA] shadow-xs">
+                <span className="text-xs font-semibold text-[#5B5F85]">Available Post-Close (L-ORG-AVAIL)</span>
+                <div className="font-heading font-extrabold text-2xl text-[#0F9D6B] mt-1">
+                  {fmtGhs(totals.availableMinor, org.defaultCurrency)}
+                </div>
+                <span className="text-[11px] text-[#0F9D6B] font-semibold mt-1 block">
+                  Ready for Super Admin settlement
+                </span>
               </div>
-              <span className="text-[11px] text-[#0F9D6B] font-semibold mt-1 block">
-                Ready for Super Admin settlement
-              </span>
-            </div>
 
-            <div className="bg-white p-5 rounded-2xl border border-[#D9DBEA] shadow-xs">
-              <span className="text-xs font-semibold text-[#5B5F85]">Published Competitions</span>
-              <div className="font-heading font-extrabold text-2xl text-[#0E1030] mt-1">
-                {events.length}
+              <div className="bg-white p-5 rounded-2xl border border-[#D9DBEA] shadow-xs">
+                <span className="text-xs font-semibold text-[#5B5F85]">Published Competitions</span>
+                <div className="font-heading font-extrabold text-2xl text-[#0E1030] mt-1">
+                  {events.length}
+                </div>
+                <span className="text-[11px] text-[#5B5F85] mt-1 block">
+                  {contestants.length} registered profiles
+                </span>
               </div>
-              <span className="text-[11px] text-[#5B5F85] mt-1 block">
-                {contestants.length} registered profiles
-              </span>
             </div>
-          </div>
+          ) : null}
 
           <div className="flex flex-wrap items-center gap-2 border-b border-[#D9DBEA] pb-3">
-            {(
-              [
-                { id: "events", label: `Events & Visibility (${events.length})`, Icon: Trophy },
-                { id: "contestants", label: `Contestants & Profiles (${contestants.length})`, Icon: Users },
-                { id: "ticketing", label: `Ticketing & Check-In (${ticketTiers.length})`, Icon: Ticket },
-                { id: "judging", label: "Judging & Results", Icon: Scale },
-                { id: "funds", label: "Event Funds & Post-Close Payouts", Icon: Wallet },
-              ] as const
+            {(isContestantManager
+              ? [
+                  {
+                    id: "contestants" as const,
+                    label: `Assigned Nominee Profile (${contestants.length})`,
+                    Icon: Users,
+                  },
+                ]
+              : [
+                  { id: "events" as const, label: `Events & Visibility (${events.length})`, Icon: Trophy },
+                  { id: "contestants" as const, label: `Contestants & Profiles (${contestants.length})`, Icon: Users },
+                  { id: "ticketing" as const, label: `Ticketing & Check-In (${ticketTiers.length})`, Icon: Ticket },
+                  { id: "judging" as const, label: "Judging & Results", Icon: Scale },
+                  ...(canManageTeam
+                    ? [{ id: "team" as const, label: "Team & Role Delegation", Icon: UserPlus }]
+                    : []),
+                  ...(canViewFinance
+                    ? [{ id: "funds" as const, label: "Event Funds & Post-Close Payouts", Icon: Wallet }]
+                    : []),
+                ]
             ).map(({ id, label, Icon }) => (
               <button
                 key={id}
@@ -882,14 +909,16 @@ export function OrgPortalClient({
                   >
                     <Download className="w-3.5 h-3.5" /> Export Tallies CSV
                   </button>
-                  <button
-                    type="button"
-                    disabled={events.length === 0}
-                    onClick={() => openCreateProfile()}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4B35E0] text-white text-xs font-bold hover:bg-[#3B28B8] disabled:opacity-50 cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" /> Add Contestant Profile
-                  </button>
+                  {!isContestantManager ? (
+                    <button
+                      type="button"
+                      disabled={events.length === 0}
+                      onClick={() => openCreateProfile()}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4B35E0] text-white text-xs font-bold hover:bg-[#3B28B8] disabled:opacity-50 cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Add Contestant Profile
+                    </button>
+                  ) : null}
                 </div>
               </div>
 
@@ -982,7 +1011,16 @@ export function OrgPortalClient({
 
           {activeTab === "judging" && <OrgJudgingPanel categories={categories} />}
 
-          {activeTab === "funds" && (
+          {activeTab === "team" && canManageTeam && (
+            <OrgTeamPanel
+              organizationId={org.id}
+              isOwner={org.isOwner}
+              events={events.map((e) => ({ id: e.id, name: e.name, code: e.code }))}
+              onNotice={setNotice}
+            />
+          )}
+
+          {activeTab === "funds" && canViewFinance && (
             <div className="bg-white rounded-2xl border border-[#D9DBEA] p-6 space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[#D9DBEA]">
                 <div>

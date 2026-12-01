@@ -24,7 +24,7 @@ export default async function OrganiserPortalPage({
 }) {
   await connection();
   const params = await searchParams;
-  const { user, activeOrg, availableOrgs } = await requireOrgPage(params.orgId);
+  const { user, access, activeOrg, availableOrgs } = await requireOrgPage(params.orgId);
 
   const admin = createAdminClient();
 
@@ -96,7 +96,7 @@ export default async function OrganiserPortalPage({
       </div>
     );
   }
-  const [{ data: evRows }, { data: catRows }, { data: fundRows }, { data: ceRows }, { data: socialRows }, { data: settleReqRows }, { data: brandingRows }, { data: tierRows }, { data: ticketOrderRows }, { data: issuedTicketRows }] =
+  const [{ data: evRows }, { data: catRows }, { data: fundRows }, { data: ceRows }, { data: socialRows }, { data: settleReqRows }, { data: brandingRows }, { data: tierRows }, { data: ticketOrderRows }, { data: issuedTicketRows }, { data: myRaRows }] =
     await Promise.all([
       admin
         .from("events")
@@ -112,7 +112,7 @@ export default async function OrganiserPortalPage({
       admin
         .from("category_entries")
         .select(
-          "id, event_id, category_id, status, contestant_entries(public_code, event_bio, contestants(id, display_name, bio, gender, profile_public_id)), category_entry_tallies(total_votes)"
+          "id, entry_id, event_id, category_id, status, contestant_entries(public_code, event_bio, contestants(id, display_name, bio, gender, profile_public_id)), category_entry_tallies(total_votes)"
         )
         .eq("organization_id", activeOrg.id),
       admin
@@ -143,6 +143,12 @@ export default async function OrganiserPortalPage({
         .eq("organization_id", activeOrg.id)
         .order("created_at", { ascending: false })
         .limit(100),
+      admin
+        .from("role_assignments")
+        .select("entry_id, event_id, can_delegate, role_templates(key), role_assignment_overrides(permission_key, effect)")
+        .eq("organization_id", activeOrg.id)
+        .eq("user_id", user.id)
+        .eq("status", "active"),
     ]);
 
   const bannerByEvent = new Map((brandingRows ?? []).map((b) => [b.event_id as string, (b.banner_public_id as string | null) ?? ""]));
@@ -172,7 +178,53 @@ export default async function OrganiserPortalPage({
     | { public_code: string; event_bio: string | null; contestants: ContestantEmbed }[]
     | null;
 
-  const contestants: OrgContestantRow[] = (ceRows ?? []).map((ce) => {
+  type RaTplEmbed = { key: string } | { key: string }[] | null;
+  type RaOverride = { permission_key: string; effect: string };
+
+  const isFullOwnerOrSuper = Boolean(access.isSuperAdmin || activeOrg.isOwner);
+  const myRoleKeys = new Set<string>();
+  const assignedEntryIds = new Set<string>();
+  const assignedEventIds = new Set<string>();
+  let hasFinanceOverride = false;
+  let hasTeamDelegatePerm = false;
+
+  for (const ra of myRaRows ?? []) {
+    const tplRaw = ra.role_templates as RaTplEmbed;
+    const tpl = Array.isArray(tplRaw) ? tplRaw[0] : tplRaw;
+    if (tpl?.key) myRoleKeys.add(tpl.key);
+    if (ra.entry_id) assignedEntryIds.add(String(ra.entry_id));
+    if (ra.event_id) assignedEventIds.add(String(ra.event_id));
+    if (ra.can_delegate) hasTeamDelegatePerm = true;
+    const ovs = (ra.role_assignment_overrides ?? []) as RaOverride[];
+    for (const o of ovs) {
+      if (o.effect === "grant" && o.permission_key === "organization.finance.view") {
+        hasFinanceOverride = true;
+      }
+      if (o.effect === "grant" && o.permission_key === "organization.members.manage") {
+        hasTeamDelegatePerm = true;
+      }
+    }
+  }
+
+  const isContestantManagerOnly =
+    !isFullOwnerOrSuper &&
+    !myRoleKeys.has("org_admin") &&
+    !myRoleKeys.has("event_manager") &&
+    myRoleKeys.has("contestant_manager");
+
+  const isEventManagerOnly =
+    !isFullOwnerOrSuper && !myRoleKeys.has("org_admin") && myRoleKeys.has("event_manager");
+
+  const canViewFinance = isFullOwnerOrSuper || hasFinanceOverride;
+  const canManageTeam = isFullOwnerOrSuper || hasTeamDelegatePerm;
+
+  const filteredCeRows = (ceRows ?? []).filter((ce) => {
+    if (isContestantManagerOnly) return assignedEntryIds.has(String(ce.entry_id));
+    if (isEventManagerOnly) return assignedEventIds.has(String(ce.event_id));
+    return true;
+  });
+
+  const contestants: OrgContestantRow[] = filteredCeRows.map((ce) => {
     const entryRaw = ce.contestant_entries as EntryEmbed;
     const entry = Array.isArray(entryRaw) ? entryRaw[0] : entryRaw;
     const conRaw = entry?.contestants ?? null;
@@ -206,7 +258,14 @@ export default async function OrganiserPortalPage({
     };
   });
 
-  const events: OrgEventRow[] = (evRows ?? []).map((ev) => {
+  const filteredEvRows = (evRows ?? []).filter((ev) => {
+    if (isContestantManagerOnly || isEventManagerOnly) {
+      return assignedEventIds.has(String(ev.id));
+    }
+    return true;
+  });
+
+  const events: OrgEventRow[] = filteredEvRows.map((ev) => {
     const vf = fundByEvent.get(ev.id);
     return {
       id: ev.id,
@@ -322,14 +381,26 @@ export default async function OrganiserPortalPage({
       userEmail={user.email ?? ""}
       org={activeOrg}
       availableOrgs={availableOrgs}
+      viewerMode={isContestantManagerOnly ? "contestant_manager" : "org_staff"}
+      canViewFinance={canViewFinance}
+      canManageTeam={canManageTeam}
       events={events}
       categories={categories}
       contestants={contestants}
-      settlements={settlements}
-      ticketTiers={ticketTiers}
-      ticketOrders={ticketOrders}
-      issuedTickets={issuedTickets}
-      totals={totals}
+      settlements={canViewFinance ? settlements : []}
+      ticketTiers={isContestantManagerOnly ? [] : ticketTiers}
+      ticketOrders={canViewFinance ? ticketOrders : []}
+      issuedTickets={isContestantManagerOnly ? [] : issuedTickets}
+      totals={
+        canViewFinance
+          ? totals
+          : {
+              totalVotes: totals.totalVotes,
+              pendingEscrowMinor: 0,
+              availableMinor: 0,
+              inFlightMinor: 0,
+            }
+      }
     />
   );
 }
