@@ -121,6 +121,14 @@ export function Navbar() {
           >
             Verify Receipt
           </Link>
+          <Link
+            href="/me"
+            className={`hover:text-[#4B35E0] transition-colors ${
+              pathname.startsWith("/me") ? "font-semibold text-[#0E1030]" : ""
+            }`}
+          >
+            My History
+          </Link>
 
           {/* Unified Portals Dropdown (Judge, Organiser, Admin) */}
           <div className="relative" ref={dropdownRef}>
@@ -272,6 +280,17 @@ export function Navbar() {
               }`}
             >
               Verify Receipt
+            </Link>
+            <Link
+              href="/me"
+              onClick={() => setMobileOpen(false)}
+              className={`block px-3 py-2.5 rounded-xl text-sm font-semibold ${
+                pathname.startsWith("/me")
+                  ? "bg-[#E8E5FD] text-[#4B35E0]"
+                  : "text-[#0E1030] hover:bg-[#F6F7FC]"
+              }`}
+            >
+              My History &amp; Favourites
             </Link>
           </div>
 

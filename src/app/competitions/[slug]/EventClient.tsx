@@ -1,11 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/navigation/Navbar";
 import { Reveal } from "@/components/ui/Reveal";
 import { VotingDrawer, type Contestant } from "@/components/voting/VotingDrawer";
 import type { PublicEventDetail, PublicCategoryEntry, PublicEventGalleryPhoto } from "@/lib/public-events";
+import {
+  loadFavouriteContestants,
+  subscribeFavouritesChanged,
+  toggleFavouriteContestant,
+} from "@/lib/favourites";
 import {
   Building2,
   Calendar,
@@ -22,6 +27,7 @@ import {
   MapPin,
   ShieldCheck,
   X,
+  Heart,
 } from "lucide-react";
 
 const initials = (name: string) =>
@@ -94,6 +100,28 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [galleryFilter, setGalleryFilter] = useState<"all" | "event" | "contestant">("all");
   const [lightboxPhoto, setLightboxPhoto] = useState<PublicEventGalleryPhoto | null>(null);
+  const [favIds, setFavIds] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    const sync = () => {
+      setFavIds(new Set(loadFavouriteContestants().map((f) => f.categoryEntryId)));
+    };
+    sync();
+    return subscribeFavouritesChanged(sync);
+  }, []);
+
+  const handleToggleFav = (c: PublicCategoryEntry) => {
+    const next = toggleFavouriteContestant({
+      categoryEntryId: c.id,
+      code: c.code,
+      name: c.name,
+      photoUrl: c.photoUrl,
+      categoryName: c.categoryName,
+      eventName: event.name,
+      eventSlug: event.slug,
+    });
+    setFavIds(new Set(next.map((f) => f.categoryEntryId)));
+  };
 
   const handleShareContestant = async (c: PublicCategoryEntry) => {
     const shareUrl = `${window.location.origin}/competitions/${event.slug}?code=${encodeURIComponent(c.code)}`;
@@ -372,6 +400,19 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                             >
                               Track
                             </Link>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleFav(c)}
+                              aria-label={favIds.has(c.id) ? `Remove ${c.name} from favourites` : `Save ${c.name} to favourites`}
+                              title={favIds.has(c.id) ? "Saved in My Favourites" : "Save to My Favourites"}
+                              className={`p-3 rounded-xl border transition-colors shrink-0 cursor-pointer ${
+                                favIds.has(c.id)
+                                  ? "border-rose-200 bg-rose-50 text-rose-600"
+                                  : "border-[#D9DBEA] bg-white text-[#5B5F85] hover:border-rose-200 hover:text-rose-600"
+                              }`}
+                            >
+                              <Heart className={`w-4 h-4 ${favIds.has(c.id) ? "fill-rose-500 text-rose-500" : ""}`} />
+                            </button>
                           </div>
                         </div>
                       </div>

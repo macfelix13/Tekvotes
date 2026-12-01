@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/server";
 import { initializePaystackTransaction } from "@/lib/paystack";
+import { normalizeGhanaPhone } from "@/lib/phone";
 
 const CreateTicketOrderSchema = z.object({
   tierId: z.string().uuid("Invalid ticket tier ID"),
@@ -11,14 +12,6 @@ const CreateTicketOrderSchema = z.object({
   buyerPhone: z.string().min(9, "Enter a valid mobile number").max(20),
   buyerEmail: z.string().email("Enter a valid email address").optional().or(z.literal("")),
 });
-
-function normalizeGhanaPhone(raw: string): string | null {
-  const cleaned = raw.replace(/[\s()-]/g, "");
-  if (/^\+[1-9][0-9]{7,14}$/.test(cleaned)) return cleaned;
-  if (/^0[0-9]{9}$/.test(cleaned)) return `+233${cleaned.slice(1)}`;
-  if (/^233[0-9]{9}$/.test(cleaned)) return `+${cleaned}`;
-  return null;
-}
 
 function resolveOrigin(req: NextRequest): string {
   const fwdHost = req.headers.get("x-forwarded-host");
