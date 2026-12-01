@@ -191,9 +191,18 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
               ) : null}
 
               <div className="flex flex-wrap items-center gap-6 pt-2 text-xs sm:text-sm text-white/75">
-                <span className="flex items-center gap-1.5">
-                  <Building2 className="w-4 h-4 text-[#F2A900]" /> {event.organizerName}
-                </span>
+                {event.organizerSlug ? (
+                  <Link
+                    href={`/organisers/${event.organizerSlug}`}
+                    className="flex items-center gap-1.5 hover:text-white transition-colors underline decoration-white/30 underline-offset-4"
+                  >
+                    <Building2 className="w-4 h-4 text-[#F2A900]" /> {event.organizerName}
+                  </Link>
+                ) : (
+                  <span className="flex items-center gap-1.5">
+                    <Building2 className="w-4 h-4 text-[#F2A900]" /> {event.organizerName}
+                  </span>
+                )}
                 {event.venue ? (
                   <span className="flex items-center gap-1.5">
                     <MapPin className="w-4 h-4 text-[#F2A900]" /> {event.venue}

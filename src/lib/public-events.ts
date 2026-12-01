@@ -14,6 +14,7 @@ export interface PublicEventSummary {
   name: string;
   eventType: string;
   organizerName: string;
+  organizerSlug: string | null;
   votingOpen: boolean;
   votingStatus: string;
   contestantsCount: number;
@@ -78,6 +79,7 @@ export interface PublicTicketedEvent {
   name: string;
   eventType: string;
   organizerName: string;
+  organizerSlug: string | null;
   venue: string | null;
   eventDate: string | null;
   opensAt: string | null;
@@ -92,7 +94,7 @@ export async function listPublicTicketedEvents(): Promise<PublicTicketedEvent[]>
 
   const { data: events, error } = await db
     .from("events")
-    .select("id, slug, name, event_type, venue, event_date, voting_opens_at, voting_closes_at, organizations(name)")
+    .select("id, slug, name, event_type, venue, event_date, voting_opens_at, voting_closes_at, organizations(name, slug)")
     .order("created_at", { ascending: false });
   if (error || !events?.length) return [];
 
@@ -136,6 +138,7 @@ export async function listPublicTicketedEvents(): Promise<PublicTicketedEvent[]>
       name: e.name as string,
       eventType: e.event_type as string,
       organizerName: orgName(e.organizations as OrgEmbed),
+      organizerSlug: orgSlug(e.organizations as OrgEmbed),
       venue: (e.venue as string | null) ?? null,
       eventDate: (e.event_date as string | null) ?? null,
       opensAt: (e.voting_opens_at as string | null) ?? null,
@@ -218,8 +221,9 @@ function service(): SupabaseClient {
   return createClient(env("NEXT_PUBLIC_SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), noSession);
 }
 
-type OrgEmbed = { name: string } | { name: string }[] | null;
+type OrgEmbed = { name: string; slug?: string | null } | { name: string; slug?: string | null }[] | null;
 const orgName = (o: OrgEmbed) => (Array.isArray(o) ? o[0]?.name : o?.name) ?? "Organiser";
+const orgSlug = (o: OrgEmbed) => (Array.isArray(o) ? o[0]?.slug : o?.slug) ?? null;
 
 export interface PublicMarqueeItem {
   id: string;
@@ -282,7 +286,7 @@ export async function listPublicEvents(): Promise<PublicEventSummary[]> {
 
   const { data: events, error } = await db
     .from("events")
-    .select("id, slug, name, event_type, voting_status, approval_status, voting_opens_at, voting_closes_at, organizations(name)")
+    .select("id, slug, name, event_type, voting_status, approval_status, voting_opens_at, voting_closes_at, organizations(name, slug)")
     .neq("event_type", "ticketed_event")
     .order("created_at", { ascending: false });
   if (error) throw new Error(`Failed to load events: ${error.message}`);
@@ -316,6 +320,7 @@ export async function listPublicEvents(): Promise<PublicEventSummary[]> {
       name: e.name,
       eventType: e.event_type,
       organizerName: orgName(e.organizations as OrgEmbed),
+      organizerSlug: orgSlug(e.organizations as OrgEmbed),
       votingStatus: effectiveStatus,
       votingOpen:
         effectiveStatus === "active" &&
@@ -338,7 +343,7 @@ export async function getPublicEvent(slug: string): Promise<PublicEventDetail | 
   const { data: event, error } = await db
     .from("events")
     .select(
-      "id, slug, name, description, rules_text, venue, event_date, event_type, voting_status, approval_status, voting_opens_at, voting_closes_at, organizations(name)"
+      "id, slug, name, description, rules_text, venue, event_date, event_type, voting_status, approval_status, voting_opens_at, voting_closes_at, organizations(name, slug)"
     )
     .eq("slug", slug)
     .limit(1)
@@ -612,6 +617,7 @@ export async function getPublicEvent(slug: string): Promise<PublicEventDetail | 
     eventDate: (event.event_date as string | null) ?? null,
     eventType: event.event_type,
     organizerName: orgName(event.organizations as OrgEmbed),
+    organizerSlug: orgSlug(event.organizations as OrgEmbed),
     votingStatus: effectiveStatus,
     votingOpen:
       effectiveStatus === "active" &&
@@ -701,5 +707,46 @@ export async function getContestantTracker(
       totalCategoryVotes,
       totalContestantsInCategory: catEntryIds.length,
     },
+  };
+}
+
+export interface PublicOrganiserProfile {
+  id: string;
+  slug: string;
+  name: string;
+  bio: string | null;
+  logoUrl: string | null;
+  createdAt: string;
+  votingEvents: PublicEventSummary[];
+  ticketedEvents: PublicTicketedEvent[];
+}
+
+export async function getPublicOrganiserProfile(slug: string): Promise<PublicOrganiserProfile | null> {
+  await connection();
+  const db = anon();
+  const { data: org, error } = await db
+    .from("organizations")
+    .select("id, slug, name, status, logo_public_id, bio, created_at")
+    .eq("slug", slug)
+    .eq("status", "approved")
+    .maybeSingle();
+
+  if (error || !org) return null;
+
+  const orgSlugStr = String(org.slug);
+  const [allVotingEvents, allTicketedEvents] = await Promise.all([
+    listPublicEvents(),
+    listPublicTicketedEvents(),
+  ]);
+
+  return {
+    id: org.id as string,
+    slug: orgSlugStr,
+    name: String(org.name),
+    bio: (org.bio as string | null) ?? null,
+    logoUrl: (org.logo_public_id as string | null) ?? null,
+    createdAt: String(org.created_at),
+    votingEvents: allVotingEvents.filter((e) => e.organizerSlug === orgSlugStr),
+    ticketedEvents: allTicketedEvents.filter((e) => e.organizerSlug === orgSlugStr),
   };
 }

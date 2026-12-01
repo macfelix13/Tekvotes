@@ -131,7 +131,17 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                   <div className="flex items-center gap-2">
                     <Building2 className="w-4 h-4 text-[#4B35E0]" />
                     <span>
-                      Organised by <strong className="text-[#0E1030]">{event.organizerName}</strong>
+                      Organised by{" "}
+                      {event.organizerSlug ? (
+                        <Link
+                          href={`/organisers/${event.organizerSlug}`}
+                          className="font-bold text-[#0E1030] hover:text-[#4B35E0] underline decoration-[#D9DBEA] underline-offset-4 transition-colors"
+                        >
+                          {event.organizerName}
+                        </Link>
+                      ) : (
+                        <strong className="text-[#0E1030]">{event.organizerName}</strong>
+                      )}
                     </span>
                   </div>
                   {event.venue ? (

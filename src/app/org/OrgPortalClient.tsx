@@ -114,6 +114,9 @@ export interface OrgSettlementRow {
 interface OrgPortalProps {
   userEmail: string;
   org: OrgMembership;
+  orgBio?: string;
+  orgLogoUrl?: string;
+  canManageOrgProfile?: boolean;
   availableOrgs?: OrgMembership[];
   viewerMode?: "org_staff" | "contestant_manager";
   canViewFinance?: boolean;
@@ -146,6 +149,9 @@ const fmtGhs = (minor: number, currency = "GHS") =>
 export function OrgPortalClient({
   userEmail,
   org,
+  orgBio = "",
+  orgLogoUrl = "",
+  canManageOrgProfile = false,
   availableOrgs = [],
   viewerMode = "org_staff",
   canViewFinance = true,
@@ -183,6 +189,13 @@ export function OrgPortalClient({
   >("beauty_pageant");
   const [newCategoryName, setNewCategoryName] = useState("Main Category");
   const [newEventPrice, setNewEventPrice] = useState("1.00");
+
+  // Edit Org Profile modal state
+  const [showOrgProfileModal, setShowOrgProfileModal] = useState(false);
+  const [orgProfileName, setOrgProfileName] = useState(org.name);
+  const [orgProfileBio, setOrgProfileBio] = useState(orgBio);
+  const [orgProfileLogo, setOrgProfileLogo] = useState(orgLogoUrl);
+  const [orgLogoUploading, setOrgLogoUploading] = useState(false);
   const [newTicketTierName, setNewTicketTierName] = useState("Regular Ticket");
   const [newTicketPriceGhs, setNewTicketPriceGhs] = useState("50.00");
   const [newEventDateLocal, setNewEventDateLocal] = useState("");
@@ -466,6 +479,52 @@ export function OrgPortalClient({
     router.refresh();
   };
 
+  const handleUploadOrgLogo = async (file: File) => {
+    setOrgLogoUploading(true);
+    setNotice(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("bucket", "event-media");
+      fd.append("organizationId", org.id);
+      const res = await fetch("/api/v1/media/upload", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Upload failed");
+      setOrgProfileLogo(data.publicUrl as string);
+    } catch (err) {
+      setNotice({ kind: "err", text: err instanceof Error ? err.message : "Logo upload failed" });
+    } finally {
+      setOrgLogoUploading(false);
+    }
+  };
+
+  const handleSaveOrgProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusyId("org-profile");
+    setNotice(null);
+    try {
+      const res = await fetch("/api/v1/org/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          organizationId: org.id,
+          name: orgProfileName.trim(),
+          bio: orgProfileBio.trim() || null,
+          logoPublicId: orgProfileLogo.trim() || null,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Failed to update organiser profile");
+      setShowOrgProfileModal(false);
+      setNotice({ kind: "ok", text: "Public organiser profile updated." });
+      router.refresh();
+    } catch (err) {
+      setNotice({ kind: "err", text: err instanceof Error ? err.message : "Update failed" });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F7FC]">
       <Navbar />
@@ -499,6 +558,26 @@ export function OrgPortalClient({
                     </option>
                   ))}
                 </select>
+              ) : null}
+              <Link
+                href={`/organisers/${org.slug}`}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold border border-white/15"
+              >
+                <Eye className="w-4 h-4" /> Public Organiser Page
+              </Link>
+              {!isContestantManager && canManageOrgProfile ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOrgProfileName(org.name);
+                    setOrgProfileBio(orgBio);
+                    setOrgProfileLogo(orgLogoUrl);
+                    setShowOrgProfileModal(true);
+                  }}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold border border-white/15 cursor-pointer"
+                >
+                  <Pencil className="w-4 h-4" /> Edit Org Profile
+                </button>
               ) : null}
               {events[0] ? (
                 <Link
@@ -1557,6 +1636,113 @@ export function OrgPortalClient({
             router.refresh();
           }}
         />
+      )}
+      {showOrgProfileModal && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h2 className="font-heading font-bold text-lg text-[#0E1030]">
+                Edit Public Organiser Profile
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowOrgProfileModal(false)}
+                className="p-2 rounded-full hover:bg-[#F6F7FC] cursor-pointer"
+                aria-label="Close modal"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleSaveOrgProfile} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-[#5B5F85] mb-1">
+                  Organiser Display Name
+                </label>
+                <input
+                  required
+                  minLength={2}
+                  maxLength={140}
+                  value={orgProfileName}
+                  onChange={(e) => setOrgProfileName(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DBEA] text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#5B5F85] mb-1">
+                  Organiser Logo
+                </label>
+                <div className="flex items-center gap-4">
+                  <div className="w-16 h-16 rounded-2xl border border-[#D9DBEA] bg-[#F6F7FC] overflow-hidden flex items-center justify-center shrink-0">
+                    {orgProfileLogo ? (
+                      <img
+                        src={orgProfileLogo}
+                        alt="Organiser logo preview"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span className="text-xs font-bold text-[#5B5F85]">Logo</span>
+                    )}
+                  </div>
+                  <div className="flex-1 space-y-2">
+                    <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#D9DBEA] text-xs font-semibold text-[#0E1030] hover:bg-[#F6F7FC] cursor-pointer">
+                      {orgLogoUploading ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Upload className="w-4 h-4" />
+                      )}
+                      {orgLogoUploading ? "Uploading..." : "Upload Logo"}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        disabled={orgLogoUploading}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) void handleUploadOrgLogo(file);
+                        }}
+                      />
+                    </label>
+                    {orgProfileLogo ? (
+                      <button
+                        type="button"
+                        onClick={() => setOrgProfileLogo("")}
+                        className="ml-2 text-xs text-red-600 hover:underline cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#5B5F85] mb-1">
+                  Public Bio / About Organiser
+                </label>
+                <textarea
+                  rows={4}
+                  maxLength={2000}
+                  value={orgProfileBio}
+                  onChange={(e) => setOrgProfileBio(e.target.value)}
+                  placeholder="Tell voters and ticket buyers about your events, pageants, or shows..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#D9DBEA] text-sm"
+                />
+                <p className="text-[11px] text-[#5B5F85] mt-1">
+                  Shown on your public page at <span className="font-mono">/organisers/{org.slug}</span>.
+                </p>
+              </div>
+
+              <button
+                type="submit"
+                disabled={busyId === "org-profile" || orgLogoUploading}
+                className="w-full py-3 rounded-xl bg-[#4B35E0] text-white font-bold text-sm hover:bg-[#3B28B8] disabled:opacity-50 cursor-pointer"
+              >
+                {busyId === "org-profile" ? "Saving..." : "Save Public Profile"}
+              </button>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   );

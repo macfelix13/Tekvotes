@@ -137,10 +137,20 @@ export function CompetitionsClient({ events }: { events: PublicEventSummary[] })
                       {event.name}
                     </h3>
                     <div className="mt-2 flex items-center justify-between text-xs text-[#5B5F85]">
-                      <span className="flex items-center gap-1.5">
-                        <Building2 className="w-3.5 h-3.5" />
-                        {event.organizerName}
-                      </span>
+                      {event.organizerSlug ? (
+                        <Link
+                          href={`/organisers/${event.organizerSlug}`}
+                          className="flex items-center gap-1.5 hover:text-[#4B35E0] transition-colors"
+                        >
+                          <Building2 className="w-3.5 h-3.5" />
+                          {event.organizerName}
+                        </Link>
+                      ) : (
+                        <span className="flex items-center gap-1.5">
+                          <Building2 className="w-3.5 h-3.5" />
+                          {event.organizerName}
+                        </span>
+                      )}
                       <span>{event.contestantsCount} contestants</span>
                     </div>
                     <div className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-[#4B35E0]">

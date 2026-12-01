@@ -112,9 +112,18 @@ export function TicketsClient({ events }: { events: PublicTicketedEvent[] }) {
                         <span>Official Date: {formatEventDateTime(ev.eventDate)}</span>
                       </div>
                       <div className="flex items-center justify-between text-xs text-[#5B5F85]">
-                        <span className="inline-flex items-center gap-1.5">
-                          <Building2 className="w-3.5 h-3.5" /> {ev.organizerName}
-                        </span>
+                        {ev.organizerSlug ? (
+                          <Link
+                            href={`/organisers/${ev.organizerSlug}`}
+                            className="inline-flex items-center gap-1.5 hover:text-[#4B35E0] transition-colors"
+                          >
+                            <Building2 className="w-3.5 h-3.5" /> {ev.organizerName}
+                          </Link>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5">
+                            <Building2 className="w-3.5 h-3.5" /> {ev.organizerName}
+                          </span>
+                        )}
                         {ev.venue ? (
                           <span className="inline-flex items-center gap-1 text-[#0E1030] font-semibold">
                             <MapPin className="w-3.5 h-3.5 text-[#4B35E0]" /> {ev.venue}

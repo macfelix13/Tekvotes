@@ -96,7 +96,7 @@ export default async function OrganiserPortalPage({
       </div>
     );
   }
-  const [{ data: evRows }, { data: catRows }, { data: fundRows }, { data: ceRows }, { data: socialRows }, { data: settleReqRows }, { data: brandingRows }, { data: tierRows }, { data: ticketOrderRows }, { data: issuedTicketRows }, roleCtx] =
+  const [{ data: evRows }, { data: catRows }, { data: fundRows }, { data: ceRows }, { data: socialRows }, { data: settleReqRows }, { data: brandingRows }, { data: tierRows }, { data: ticketOrderRows }, { data: issuedTicketRows }, { data: orgProfileRow }, roleCtx] =
     await Promise.all([
       admin
         .from("events")
@@ -143,6 +143,11 @@ export default async function OrganiserPortalPage({
         .eq("organization_id", activeOrg.id)
         .order("created_at", { ascending: false })
         .limit(100),
+      admin
+        .from("organizations")
+        .select("bio, logo_public_id")
+        .eq("id", activeOrg.id)
+        .maybeSingle(),
       getOrgRoleContext(user.id, activeOrg.id, access),
     ]);
 
@@ -193,6 +198,7 @@ export default async function OrganiserPortalPage({
   const canManageJudging = roleCtx.hasPermInAnyScope(["event.judges.manage", "event.results.publish"]);
   const canManageTickets = roleCtx.hasPermInAnyScope(["event.settings.manage", "event.pricing.manage"]);
   const canSubmitForApproval = roleCtx.hasPermInAnyScope(["event.submit_for_approval"]);
+  const canManageOrgProfile = roleCtx.hasPerm("organization.profile.manage");
 
   const filteredCeRows = (ceRows ?? []).filter((ce) => {
     if (isContestantManagerOnly) return assignedEntryIds.has(String(ce.entry_id));
@@ -382,6 +388,9 @@ export default async function OrganiserPortalPage({
     <OrgPortalClient
       userEmail={user.email ?? ""}
       org={activeOrg}
+      orgBio={(orgProfileRow?.bio as string | null) ?? ""}
+      orgLogoUrl={(orgProfileRow?.logo_public_id as string | null) ?? ""}
+      canManageOrgProfile={canManageOrgProfile}
       availableOrgs={availableOrgs}
       viewerMode={isContestantManagerOnly ? "contestant_manager" : "org_staff"}
       canViewFinance={canViewFinance}
