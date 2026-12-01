@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requireApiOrgMember } from "@/lib/auth";
+import { requireApiOrgPerm } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const CreateEventSchema = z.object({
@@ -75,7 +75,7 @@ export async function POST(req: NextRequest) {
     bannerUrl,
     ticketFlyerUrl,
   } = parsed.data;
-  const auth = await requireApiOrgMember(organizationId);
+  const auth = await requireApiOrgPerm(organizationId, "organization.events.create");
   if (!auth.ok) return auth.response;
 
   const opensIso = votingOpensAt ? new Date(votingOpensAt).toISOString() : null;

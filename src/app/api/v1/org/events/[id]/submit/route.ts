@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requireApiOrgMember } from "@/lib/auth";
+import { requireApiOrgPerm } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
 export async function POST(
@@ -23,7 +23,9 @@ export async function POST(
     return NextResponse.json({ error: "NOT_FOUND", message: "Event not found." }, { status: 404 });
   }
 
-  const auth = await requireApiOrgMember(ev.organization_id);
+  const auth = await requireApiOrgPerm(ev.organization_id, "event.submit_for_approval", {
+    eventId: ev.id,
+  });
   if (!auth.ok) return auth.response;
 
   const { error: submitErr } = await admin.rpc("app_submit_event_for_approval", {

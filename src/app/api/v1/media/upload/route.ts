@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requireApiOrgMember } from "@/lib/auth";
+import { requireApiOrgPerm, requireApiSuperAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const MAX_BYTES = 4 * 1024 * 1024; // 4 MB (under Vercel's 4.5 MB request body cap)
@@ -79,8 +79,15 @@ export async function POST(req: NextRequest) {
     }
 
     const auth = isPlatformScope
-      ? await (await import("@/lib/auth")).requireApiSuperAdmin()
-      : await requireApiOrgMember(orgParsed.data!);
+      ? await requireApiSuperAdmin()
+      : await requireApiOrgPerm(
+          orgParsed.data!,
+          bucketParsed.data === "event-media"
+            ? ["event.branding.manage", "event.settings.manage"]
+            : ["entry.media.manage", "event.contestants.manage", "event.contestants.register"],
+          undefined,
+          { anyScope: true }
+        );
     if (!auth.ok) return auth.response;
 
     if (file.size <= 0 || file.size > MAX_BYTES) {

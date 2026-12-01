@@ -1,12 +1,11 @@
 import { createHash, randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requireApiOrgMember } from "@/lib/auth";
+import { requireApiOrgPerm } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const ORG_ADMIN_DEFAULT_GRANTS = [
   "organization.profile.manage",
-  "organization.members.manage",
   "organization.events.create",
   "event.settings.manage",
   "event.submit_for_approval",
@@ -75,8 +74,15 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const auth = await requireApiOrgMember(organizationId);
+  const auth = await requireApiOrgPerm(
+    organizationId,
+    ["organization.roles.delegate", "organization.members.manage"],
+    undefined,
+    { anyScope: true }
+  );
   if (!auth.ok) return auth.response;
+
+  const isEventScopedViewer = !auth.roleCtx.hasOrgWideAccess;
 
   const admin = createAdminClient();
   const [
@@ -151,6 +157,10 @@ export async function GET(req: NextRequest) {
     const conRaw = ce?.contestants ?? null;
     const con = Array.isArray(conRaw) ? conRaw[0] : conRaw;
 
+    if (isEventScopedViewer && (!ra.event_id || !auth.roleCtx.assignedEventIds.has(String(ra.event_id)))) {
+      continue;
+    }
+
     const uid = String(ra.user_id);
     const list = assignmentsByUser.get(uid) ?? [];
     list.push({
@@ -167,22 +177,32 @@ export async function GET(req: NextRequest) {
     assignmentsByUser.set(uid, list);
   }
 
-  const members = (memberRows ?? []).map((m) => {
-    const pRaw = m.profiles as ProfileEmbed;
-    const p = Array.isArray(pRaw) ? pRaw[0] : pRaw;
-    const uid = String(m.user_id);
-    return {
-      userId: uid,
-      email: p?.email ?? "Unknown",
-      displayName: p?.display_name || (p?.email ? p.email.split("@")[0] : "Member"),
-      isOwner: Boolean(m.is_owner),
-      joinedAt: String(m.joined_at),
-      assignments: assignmentsByUser.get(uid) ?? [],
-    };
-  });
+  const members = (memberRows ?? [])
+    .filter((m) => {
+      if (!isEventScopedViewer) return true;
+      return Boolean(m.is_owner) || (assignmentsByUser.get(String(m.user_id))?.length ?? 0) > 0;
+    })
+    .map((m) => {
+      const pRaw = m.profiles as ProfileEmbed;
+      const p = Array.isArray(pRaw) ? pRaw[0] : pRaw;
+      const uid = String(m.user_id);
+      return {
+        userId: uid,
+        email: p?.email ?? "Unknown",
+        displayName: p?.display_name || (p?.email ? p.email.split("@")[0] : "Member"),
+        isOwner: Boolean(m.is_owner),
+        joinedAt: String(m.joined_at),
+        assignments: assignmentsByUser.get(uid) ?? [],
+      };
+    });
 
   const nowMs = Date.now();
-  const invitations = (invRows ?? []).map((inv) => {
+  const visibleInvRows = (invRows ?? []).filter((inv) => {
+    if (!isEventScopedViewer) return true;
+    return Boolean(inv.event_id) && auth.roleCtx.assignedEventIds.has(String(inv.event_id));
+  });
+
+  const invitations = visibleInvRows.map((inv) => {
     const tplRaw = inv.role_templates as TplEmbed;
     const tpl = Array.isArray(tplRaw) ? tplRaw[0] : tplRaw;
     const evRaw = inv.events as EvEmbed;
@@ -216,7 +236,12 @@ export async function GET(req: NextRequest) {
     };
   });
 
-  const contestantEntries = (entryRows ?? []).map((e) => {
+  const visibleEntryRows = (entryRows ?? []).filter((e) => {
+    if (!isEventScopedViewer) return true;
+    return auth.roleCtx.assignedEventIds.has(String(e.event_id));
+  });
+
+  const contestantEntries = visibleEntryRows.map((e) => {
     const conRaw = e.contestants as ConNameEmbed;
     const con = Array.isArray(conRaw) ? conRaw[0] : conRaw;
     return {
@@ -243,9 +268,6 @@ export async function POST(req: NextRequest) {
   const { organizationId, email, roleKey, eventId, entryId, canDelegate, allowFinanceView } =
     parsed.data;
 
-  const auth = await requireApiOrgMember(organizationId);
-  if (!auth.ok) return auth.response;
-
   if (roleKey === "event_manager" && !eventId) {
     return NextResponse.json(
       { error: "EVENT_REQUIRED", message: "Select an event for an Event Manager invitation." },
@@ -262,6 +284,15 @@ export async function POST(req: NextRequest) {
       { status: 400 }
     );
   }
+
+  const scopedEventId = roleKey === "org_admin" ? null : eventId ?? null;
+  const scopedEntryId = roleKey === "contestant_manager" ? entryId ?? null : null;
+
+  const auth = await requireApiOrgPerm(organizationId, "organization.roles.delegate", {
+    eventId: scopedEventId,
+    entryId: scopedEntryId,
+  });
+  if (!auth.ok) return auth.response;
 
   const admin = createAdminClient();
   const [{ data: tpl }, { data: orgRow }] = await Promise.all([
@@ -284,14 +315,13 @@ export async function POST(req: NextRequest) {
   const grants: string[] = [];
   if (roleKey === "org_admin") {
     grants.push(...ORG_ADMIN_DEFAULT_GRANTS);
-    if (canDelegate) grants.push("organization.roles.delegate");
+    if (canDelegate) {
+      grants.push("organization.roles.delegate", "organization.members.manage");
+    }
     if (allowFinanceView) grants.push("organization.finance.view");
   } else if (roleKey === "event_manager" && canDelegate) {
     grants.push("organization.roles.delegate");
   }
-
-  const scopedEventId = roleKey === "org_admin" ? null : eventId ?? null;
-  const scopedEntryId = roleKey === "contestant_manager" ? entryId ?? null : null;
 
   const rawToken = randomBytes(24).toString("hex");
   const tokenHash = createHash("sha256").update(rawToken).digest("hex");
@@ -389,7 +419,7 @@ export async function PATCH(req: NextRequest) {
   }
 
   const data = parsed.data;
-  const auth = await requireApiOrgMember(data.organizationId);
+  const auth = await requireApiOrgPerm(data.organizationId, "organization.members.manage");
   if (!auth.ok) return auth.response;
 
   const admin = createAdminClient();
@@ -436,35 +466,7 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
-  // revoke_invitation
-  const callerOrg = auth.access.organizations.find((o) => o.id === data.organizationId);
-  let hasManagePerm = auth.access.isSuperAdmin || Boolean(callerOrg?.isOwner);
-  if (!hasManagePerm) {
-    const { data: permCheck } = await admin
-      .from("role_assignments")
-      .select("id, role_assignment_overrides(permission_key, effect)")
-      .eq("organization_id", data.organizationId)
-      .eq("user_id", auth.user.id)
-      .eq("status", "active");
-
-    hasManagePerm = (permCheck ?? []).some((ra) => {
-      const ovs = (ra.role_assignment_overrides ?? []) as Array<{
-        permission_key: string;
-        effect: string;
-      }>;
-      return ovs.some(
-        (o) => o.permission_key === "organization.members.manage" && o.effect === "grant"
-      );
-    });
-  }
-
-  if (!hasManagePerm) {
-    return NextResponse.json(
-      { error: "FORBIDDEN", message: "Permission organization.members.manage required." },
-      { status: 403 }
-    );
-  }
-
+  // revoke_invitation (permission already verified via requireApiOrgPerm above)
   const { error: updErr } = await admin
     .from("organization_invitations")
     .update({ revoked_at: new Date().toISOString() })

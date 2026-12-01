@@ -117,7 +117,14 @@ interface OrgPortalProps {
   availableOrgs?: OrgMembership[];
   viewerMode?: "org_staff" | "contestant_manager";
   canViewFinance?: boolean;
+  canRequestSettlement?: boolean;
+  canCreateEvents?: boolean;
   canManageTeam?: boolean;
+  canInviteOrgAdmin?: boolean;
+  canManageVisibility?: boolean;
+  canManageJudging?: boolean;
+  canManageTickets?: boolean;
+  canSubmitForApproval?: boolean;
   events: OrgEventRow[];
   categories: OrgCategoryRow[];
   contestants: OrgContestantRow[];
@@ -142,7 +149,14 @@ export function OrgPortalClient({
   availableOrgs = [],
   viewerMode = "org_staff",
   canViewFinance = true,
+  canRequestSettlement = true,
+  canCreateEvents = true,
   canManageTeam = true,
+  canInviteOrgAdmin = true,
+  canManageVisibility = true,
+  canManageJudging = true,
+  canManageTickets = true,
+  canSubmitForApproval = true,
   events,
   categories,
   contestants,
@@ -494,7 +508,7 @@ export function OrgPortalClient({
                   <Eye className="w-4 h-4" /> Public Event Page
                 </Link>
               ) : null}
-              {!isContestantManager ? (
+              {!isContestantManager && canCreateEvents ? (
                 <button
                   type="button"
                   onClick={() => setShowNewEventModal(true)}
@@ -586,8 +600,12 @@ export function OrgPortalClient({
               : [
                   { id: "events" as const, label: `Events & Visibility (${events.length})`, Icon: Trophy },
                   { id: "contestants" as const, label: `Contestants & Profiles (${contestants.length})`, Icon: Users },
-                  { id: "ticketing" as const, label: `Ticketing & Check-In (${ticketTiers.length})`, Icon: Ticket },
-                  { id: "judging" as const, label: "Judging & Results", Icon: Scale },
+                  ...(canManageTickets
+                    ? [{ id: "ticketing" as const, label: `Ticketing & Check-In (${ticketTiers.length})`, Icon: Ticket }]
+                    : []),
+                  ...(canManageJudging
+                    ? [{ id: "judging" as const, label: "Judging & Results", Icon: Scale }]
+                    : []),
                   ...(canManageTeam
                     ? [{ id: "team" as const, label: "Team & Role Delegation", Icon: UserPlus }]
                     : []),
@@ -614,7 +632,7 @@ export function OrgPortalClient({
 
           {activeTab === "events" && (
             <div className="grid lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-8 bg-white rounded-2xl border border-[#D9DBEA] p-6 space-y-4">
+              <div className={`${canManageVisibility ? "lg:col-span-8" : "lg:col-span-12"} bg-white rounded-2xl border border-[#D9DBEA] p-6 space-y-4`}>
                 <h2 className="font-heading font-bold text-lg text-[#0E1030]">Your Competitions</h2>
                 {events.length === 0 ? (
                   <p className="text-sm text-[#5B5F85]">
@@ -649,10 +667,15 @@ export function OrgPortalClient({
                           </div>
                           <h3 className="font-heading font-bold text-base text-[#0E1030]">{ev.name}</h3>
                           <p className="text-xs text-[#5B5F85]">
-                            {ev.totalVotes.toLocaleString()} votes · Pending Escrow:{" "}
-                            <strong className="text-[#0E1030]">{fmtGhs(ev.pendingEscrowMinor, ev.currency)}</strong> ·
-                            Available:{" "}
-                            <strong className="text-[#0F9D6B]">{fmtGhs(ev.availableMinor, ev.currency)}</strong>
+                            {ev.totalVotes.toLocaleString()} votes
+                            {canViewFinance ? (
+                              <>
+                                {" "}· Pending Escrow:{" "}
+                                <strong className="text-[#0E1030]">{fmtGhs(ev.pendingEscrowMinor, ev.currency)}</strong> ·
+                                Available:{" "}
+                                <strong className="text-[#0F9D6B]">{fmtGhs(ev.availableMinor, ev.currency)}</strong>
+                              </>
+                            ) : null}
                           </p>
                           <p className="text-[11px] text-[#5B5F85]">
                             Duration:{" "}
@@ -690,13 +713,15 @@ export function OrgPortalClient({
                             >
                               <Pencil className="w-3 h-3" /> Edit Event &amp; Gallery
                             </button>
-                            <button
-                              type="button"
-                              onClick={() => setActiveTab("ticketing")}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#D9DBEA] bg-white text-xs font-bold text-[#0E1030] hover:border-[#4B35E0] hover:text-[#4B35E0] cursor-pointer"
-                            >
-                              <Ticket className="w-3 h-3" /> Manage Tickets
-                            </button>
+                            {canManageTickets ? (
+                              <button
+                                type="button"
+                                onClick={() => setActiveTab("ticketing")}
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#D9DBEA] bg-white text-xs font-bold text-[#0E1030] hover:border-[#4B35E0] hover:text-[#4B35E0] cursor-pointer"
+                              >
+                                <Ticket className="w-3 h-3" /> Manage Tickets
+                              </button>
+                            ) : null}
                             {ev.eventType !== "ticketed_event" ? (
                               <>
                                 <button
@@ -718,7 +743,7 @@ export function OrgPortalClient({
                                 </button>
                               </>
                             ) : null}
-                            {(ev.approvalStatus === "not_submitted" || ev.approvalStatus === "rejected") && (
+                            {canSubmitForApproval && (ev.approvalStatus === "not_submitted" || ev.approvalStatus === "rejected") && (
                               <button
                                 type="button"
                                 disabled={busyId === ev.id}
@@ -748,27 +773,28 @@ export function OrgPortalClient({
                 )}
               </div>
 
-              <div className="lg:col-span-4 bg-white rounded-2xl border border-[#D9DBEA] p-6 space-y-5">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <span className="text-xs font-bold uppercase text-[#4B35E0]">Rule OD-11 / ND-06</span>
-                    <h3 className="font-heading font-bold text-lg text-[#0E1030] mt-0.5">
-                      Category Leaderboard Visibility
-                    </h3>
+              {canManageVisibility ? (
+                <div className="lg:col-span-4 bg-white rounded-2xl border border-[#D9DBEA] p-6 space-y-5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <span className="text-xs font-bold uppercase text-[#4B35E0]">Rule OD-11 / ND-06</span>
+                      <h3 className="font-heading font-bold text-lg text-[#0E1030] mt-0.5">
+                        Category Leaderboard Visibility
+                      </h3>
+                    </div>
+                    {events.length > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCatEventId(events[0]?.id ?? "");
+                          setShowAddCategoryModal(true);
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#E8E5FD] text-[#4B35E0] text-[11px] font-bold hover:bg-[#DBD5FC] shrink-0 cursor-pointer"
+                      >
+                        <Plus className="w-3 h-3" /> Add Category
+                      </button>
+                    ) : null}
                   </div>
-                  {events.length > 0 ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCatEventId(events[0]?.id ?? "");
-                        setShowAddCategoryModal(true);
-                      }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#E8E5FD] text-[#4B35E0] text-[11px] font-bold hover:bg-[#DBD5FC] shrink-0 cursor-pointer"
-                    >
-                      <Plus className="w-3 h-3" /> Add Category
-                    </button>
-                  ) : null}
-                </div>
 
                 {activeCat ? (
                   <>
@@ -866,7 +892,8 @@ export function OrgPortalClient({
                 ) : (
                   <p className="text-xs text-[#5B5F85]">Create an event first to configure category visibility.</p>
                 )}
-              </div>
+                </div>
+              ) : null}
             </div>
           )}
 
@@ -997,7 +1024,7 @@ export function OrgPortalClient({
             </div>
           )}
 
-          {activeTab === "ticketing" && (
+          {activeTab === "ticketing" && canManageTickets && (
             <OrgTicketingPanel
               organizationId={org.id}
               defaultCurrency={org.defaultCurrency}
@@ -1009,12 +1036,13 @@ export function OrgPortalClient({
             />
           )}
 
-          {activeTab === "judging" && <OrgJudgingPanel categories={categories} />}
+          {activeTab === "judging" && canManageJudging && <OrgJudgingPanel categories={categories} />}
 
           {activeTab === "team" && canManageTeam && (
             <OrgTeamPanel
               organizationId={org.id}
               isOwner={org.isOwner}
+              canInviteOrgAdmin={canInviteOrgAdmin}
               events={events.map((e) => ({ id: e.id, name: e.name, code: e.code }))}
               onNotice={setNotice}
             />
@@ -1083,93 +1111,99 @@ export function OrgPortalClient({
                     </p>
                   </div>
 
-                  <form onSubmit={handleRequestPayout} className="space-y-3 text-xs">
-                    <div className="grid grid-cols-2 gap-2">
-                      {(["mobile_money", "bank"] as const).map((t) => (
-                        <button
-                          key={t}
-                          type="button"
-                          onClick={() => {
-                            setPayoutType(t);
-                            setPayoutProvider(t === "mobile_money" ? "MTN MoMo" : "GCB Bank");
-                          }}
-                          className={`py-2 px-3 rounded-xl font-bold border cursor-pointer ${
-                            payoutType === t
-                              ? "bg-[#4B35E0] text-white border-[#4B35E0]"
-                              : "bg-white text-[#5B5F85] border-[#D9DBEA]"
-                          }`}
-                        >
-                          {t === "mobile_money" ? "Mobile Money" : "Bank Transfer"}
-                        </button>
-                      ))}
-                    </div>
+                  {canRequestSettlement ? (
+                    <form onSubmit={handleRequestPayout} className="space-y-3 text-xs">
+                      <div className="grid grid-cols-2 gap-2">
+                        {(["mobile_money", "bank"] as const).map((t) => (
+                          <button
+                            key={t}
+                            type="button"
+                            onClick={() => {
+                              setPayoutType(t);
+                              setPayoutProvider(t === "mobile_money" ? "MTN MoMo" : "GCB Bank");
+                            }}
+                            className={`py-2 px-3 rounded-xl font-bold border cursor-pointer ${
+                              payoutType === t
+                                ? "bg-[#4B35E0] text-white border-[#4B35E0]"
+                                : "bg-white text-[#5B5F85] border-[#D9DBEA]"
+                            }`}
+                          >
+                            {t === "mobile_money" ? "Mobile Money" : "Bank Transfer"}
+                          </button>
+                        ))}
+                      </div>
 
-                    <div className="grid sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block font-bold text-[#5B5F85] uppercase mb-1">
-                          {payoutType === "mobile_money" ? "Network *" : "Bank Name *"}
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={payoutProvider}
-                          onChange={(e) => setPayoutProvider(e.target.value)}
-                          placeholder={payoutType === "mobile_money" ? "MTN MoMo / Telecel" : "GCB Bank / Ecobank"}
-                          className="w-full px-3 py-2 rounded-xl bg-white border border-[#D9DBEA] text-[#0E1030]"
-                        />
+                      <div className="grid sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block font-bold text-[#5B5F85] uppercase mb-1">
+                            {payoutType === "mobile_money" ? "Network *" : "Bank Name *"}
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={payoutProvider}
+                            onChange={(e) => setPayoutProvider(e.target.value)}
+                            placeholder={payoutType === "mobile_money" ? "MTN MoMo / Telecel" : "GCB Bank / Ecobank"}
+                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#D9DBEA] text-[#0E1030]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block font-bold text-[#5B5F85] uppercase mb-1">
+                            Amount ({org.defaultCurrency}) *
+                          </label>
+                          <input
+                            type="number"
+                            step="0.01"
+                            min="0.01"
+                            required
+                            value={payoutAmountGhs}
+                            onChange={(e) => setPayoutAmountGhs(e.target.value)}
+                            placeholder="0.00"
+                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#D9DBEA] font-mono font-bold text-[#0E1030]"
+                          />
+                        </div>
                       </div>
-                      <div>
-                        <label className="block font-bold text-[#5B5F85] uppercase mb-1">
-                          Amount ({org.defaultCurrency}) *
-                        </label>
-                        <input
-                          type="number"
-                          step="0.01"
-                          min="0.01"
-                          required
-                          value={payoutAmountGhs}
-                          onChange={(e) => setPayoutAmountGhs(e.target.value)}
-                          placeholder="0.00"
-                          className="w-full px-3 py-2 rounded-xl bg-white border border-[#D9DBEA] font-mono font-bold text-[#0E1030]"
-                        />
-                      </div>
-                    </div>
 
-                    <div className="grid sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block font-bold text-[#5B5F85] uppercase mb-1">
-                          {payoutType === "mobile_money" ? "MoMo Number *" : "Account Number *"}
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={payoutAccountNumber}
-                          onChange={(e) => setPayoutAccountNumber(e.target.value)}
-                          placeholder={payoutType === "mobile_money" ? "0241234567" : "101112131415"}
-                          className="w-full px-3 py-2 rounded-xl bg-white border border-[#D9DBEA] text-[#0E1030]"
-                        />
+                      <div className="grid sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block font-bold text-[#5B5F85] uppercase mb-1">
+                            {payoutType === "mobile_money" ? "MoMo Number *" : "Account Number *"}
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={payoutAccountNumber}
+                            onChange={(e) => setPayoutAccountNumber(e.target.value)}
+                            placeholder={payoutType === "mobile_money" ? "0241234567" : "101112131415"}
+                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#D9DBEA] text-[#0E1030]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block font-bold text-[#5B5F85] uppercase mb-1">Account Name *</label>
+                          <input
+                            type="text"
+                            required
+                            value={payoutAccountName}
+                            onChange={(e) => setPayoutAccountName(e.target.value)}
+                            placeholder="Registered Name"
+                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#D9DBEA] text-[#0E1030]"
+                          />
+                        </div>
                       </div>
-                      <div>
-                        <label className="block font-bold text-[#5B5F85] uppercase mb-1">Account Name *</label>
-                        <input
-                          type="text"
-                          required
-                          value={payoutAccountName}
-                          onChange={(e) => setPayoutAccountName(e.target.value)}
-                          placeholder="Registered Name"
-                          className="w-full px-3 py-2 rounded-xl bg-white border border-[#D9DBEA] text-[#0E1030]"
-                        />
-                      </div>
-                    </div>
 
-                    <button
-                      type="submit"
-                      disabled={busyId === "request-payout" || requestableMinor <= 0}
-                      className="w-full py-2.5 rounded-xl bg-[#4B35E0] text-white font-bold hover:bg-[#3B28B8] disabled:opacity-50 cursor-pointer"
-                    >
-                      {busyId === "request-payout" ? "Submitting..." : "Submit Payout Request"}
-                    </button>
-                  </form>
+                      <button
+                        type="submit"
+                        disabled={busyId === "request-payout" || requestableMinor <= 0}
+                        className="w-full py-2.5 rounded-xl bg-[#4B35E0] text-white font-bold hover:bg-[#3B28B8] disabled:opacity-50 cursor-pointer"
+                      >
+                        {busyId === "request-payout" ? "Submitting..." : "Submit Payout Request"}
+                      </button>
+                    </form>
+                  ) : (
+                    <div className="p-3.5 rounded-xl bg-white border border-[#D9DBEA] text-xs text-[#5B5F85]">
+                      View-only finance access — only the Organization Owner can submit payout requests.
+                    </div>
+                  )}
                 </div>
 
                 <div className="lg:col-span-7 bg-[#F6F7FC] rounded-2xl border border-[#D9DBEA] p-5 space-y-3">
@@ -1500,6 +1534,7 @@ export function OrgPortalClient({
           }))}
           defaultEventId={defaultModalEventId}
           editing={editingProfile}
+          restrictedToProfileOnly={isContestantManager}
           onClose={() => {
             setProfileModalOpen(false);
             setEditingProfile(null);

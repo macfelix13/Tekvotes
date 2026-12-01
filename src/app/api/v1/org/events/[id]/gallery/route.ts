@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requireApiOrgMember } from "@/lib/auth";
+import { requireApiOrgPerm } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const CreateGallerySchema = z.object({
@@ -56,9 +56,6 @@ export async function POST(
   }
 
   const { organizationId, imageUrl, caption } = parsed.data;
-  const auth = await requireApiOrgMember(organizationId);
-  if (!auth.ok) return auth.response;
-
   const admin = createAdminClient();
   const { data: ev } = await admin
     .from("events")
@@ -70,6 +67,13 @@ export async function POST(
   if (!ev) {
     return NextResponse.json({ error: "NOT_FOUND", message: "Event not found." }, { status: 404 });
   }
+
+  const auth = await requireApiOrgPerm(
+    organizationId,
+    ["event.branding.manage", "event.settings.manage"],
+    { eventId: id }
+  );
+  if (!auth.ok) return auth.response;
 
   const { data, error } = await admin
     .from("event_gallery_media")
@@ -112,7 +116,11 @@ export async function DELETE(
     return NextResponse.json({ error: "NOT_FOUND", message: "Gallery image not found." }, { status: 404 });
   }
 
-  const auth = await requireApiOrgMember(existing.organization_id as string);
+  const auth = await requireApiOrgPerm(
+    existing.organization_id as string,
+    ["event.branding.manage", "event.settings.manage"],
+    { eventId: id }
+  );
   if (!auth.ok) return auth.response;
 
   const { error } = await admin

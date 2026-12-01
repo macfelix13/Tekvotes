@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requireApiOrgMember } from "@/lib/auth";
+import { getOrgRoleContext, requireApiOrgMember } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const optionalUrl = z
@@ -72,11 +72,12 @@ export async function PATCH(
   const auth = await requireApiOrgMember(organizationId);
   if (!auth.ok) return auth.response;
 
+  const roleCtx = await getOrgRoleContext(auth.user.id, organizationId, auth.access);
   const admin = createAdminClient();
 
   const { data: existing, error: fetchErr } = await admin
     .from("contestants")
-    .select("id, profile_public_id")
+    .select("id, profile_public_id, status")
     .eq("id", id)
     .eq("organization_id", organizationId)
     .maybeSingle();
@@ -88,12 +89,81 @@ export async function PATCH(
     );
   }
 
+  const [{ data: contestantEntryRows }, { data: categoryEntryRows }] = await Promise.all([
+    admin
+      .from("contestant_entries")
+      .select("id, event_id, public_code")
+      .eq("contestant_id", id)
+      .eq("organization_id", organizationId),
+    admin
+      .from("category_entries")
+      .select("id, entry_id, category_id")
+      .eq("organization_id", organizationId),
+  ]);
+
+  const entriesList = (contestantEntryRows ?? []) as Array<{
+    id: string;
+    event_id: string;
+    public_code: string;
+  }>;
+
+  const manageableEntries = entriesList.filter((e) =>
+    roleCtx.hasPerm("event.contestants.manage", { eventId: e.event_id })
+  );
+  const editableEntries = entriesList.filter((e) =>
+    roleCtx.hasAnyPerm(["event.contestants.manage", "entry.profile.edit"], {
+      eventId: e.event_id,
+      entryId: e.id,
+    })
+  );
+
+  if (entriesList.length === 0) {
+    if (!roleCtx.hasPerm("event.contestants.manage")) {
+      return NextResponse.json(
+        { error: "FORBIDDEN", message: "Your role does not have permission to edit this contestant." },
+        { status: 403 }
+      );
+    }
+  } else if (editableEntries.length === 0) {
+    return NextResponse.json(
+      { error: "FORBIDDEN", message: "Your role does not have permission to edit this contestant." },
+      { status: 403 }
+    );
+  }
+
+  const entryIdsSet = new Set(entriesList.map((e) => e.id));
+  const currentCatIds = new Set(
+    (categoryEntryRows ?? [])
+      .filter((ce) => entryIdsSet.has(String(ce.entry_id)))
+      .map((ce) => String(ce.category_id))
+  );
+
+  const isStatusChanging = status !== undefined && status !== String(existing.status);
+  const isCodeChanging =
+    publicCode !== undefined &&
+    !entriesList.some((e) => e.public_code.toUpperCase() === publicCode.toUpperCase());
+  const isCategoryChanging = categoryId !== undefined && !currentCatIds.has(categoryId);
+
+  if ((isStatusChanging || isCodeChanging || isCategoryChanging) && manageableEntries.length === 0 && !roleCtx.hasPerm("event.contestants.manage")) {
+    return NextResponse.json(
+      {
+        error: "FORBIDDEN",
+        message: "Only Event Managers, Co-Admins, or Owners can change contestant status, short code, or category.",
+      },
+      { status: 403 }
+    );
+  }
+
+  const scopedEditableEntryIds = (manageableEntries.length > 0 ? manageableEntries : editableEntries).map(
+    (e) => e.id
+  );
+
   const updates: Record<string, unknown> = {};
   if (displayName !== undefined) updates.display_name = displayName;
   if (bio !== undefined) updates.bio = bio.trim() || null;
   if (gender !== undefined) updates.gender = gender.trim() || null;
   if (photoUrl !== undefined) updates.profile_public_id = photoUrl.trim() || null;
-  if (status !== undefined) updates.status = status;
+  if (isStatusChanging) updates.status = status;
 
   if (Object.keys(updates).length > 0) {
     const { error: updErr } = await admin
@@ -107,29 +177,35 @@ export async function PATCH(
     }
   }
 
-  if (bio !== undefined || publicCode !== undefined) {
+  if (bio !== undefined || isCodeChanging) {
     const entryUpdates: Record<string, unknown> = {};
     if (bio !== undefined) entryUpdates.event_bio = bio.trim() || null;
-    if (publicCode !== undefined) entryUpdates.public_code = publicCode.toUpperCase();
+    if (isCodeChanging && publicCode !== undefined) entryUpdates.public_code = publicCode.toUpperCase();
 
-    const { error: entryErr } = await admin
-      .from("contestant_entries")
-      .update(entryUpdates)
-      .eq("contestant_id", id)
-      .eq("organization_id", organizationId);
-
-    if (entryErr) {
-      if (entryErr.code === "23505") {
-        return NextResponse.json(
-          { error: "DUPLICATE_SHORT_CODE", message: "That contestant short code is already in use." },
-          { status: 409 }
-        );
+    if (Object.keys(entryUpdates).length > 0) {
+      let entryQuery = admin
+        .from("contestant_entries")
+        .update(entryUpdates)
+        .eq("contestant_id", id)
+        .eq("organization_id", organizationId);
+      if (scopedEditableEntryIds.length > 0) {
+        entryQuery = entryQuery.in("id", scopedEditableEntryIds);
       }
-      return NextResponse.json({ error: "ENTRY_UPDATE_FAILED", message: entryErr.message }, { status: 500 });
+      const { error: entryErr } = await entryQuery;
+
+      if (entryErr) {
+        if (entryErr.code === "23505") {
+          return NextResponse.json(
+            { error: "DUPLICATE_SHORT_CODE", message: "That contestant short code is already in use." },
+            { status: 409 }
+          );
+        }
+        return NextResponse.json({ error: "ENTRY_UPDATE_FAILED", message: entryErr.message }, { status: 500 });
+      }
     }
   }
 
-  if (status !== undefined || categoryId !== undefined) {
+  if (isStatusChanging || isCategoryChanging) {
     const { data: entryRows } = await admin
       .from("contestant_entries")
       .select("id, event_id")

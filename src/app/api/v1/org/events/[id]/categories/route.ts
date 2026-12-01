@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requireApiOrgMember } from "@/lib/auth";
+import { requireApiOrgPerm } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const CreateCategorySchema = z.object({
@@ -37,7 +37,9 @@ export async function POST(
     return NextResponse.json({ error: "NOT_FOUND", message: "Event not found." }, { status: 404 });
   }
 
-  const auth = await requireApiOrgMember(ev.organization_id);
+  const auth = await requireApiOrgPerm(ev.organization_id, "event.categories.manage", {
+    eventId: ev.id,
+  });
   if (!auth.ok) return auth.response;
 
   const { name, unitPriceGhs } = parsed.data;

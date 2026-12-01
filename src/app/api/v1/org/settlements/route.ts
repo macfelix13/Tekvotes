@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requireApiOrgMember } from "@/lib/auth";
+import { requireApiOrgPerm } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const RequestSettlementSchema = z.object({
@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
   }
 
   const { organizationId, amountGhs, destinationType, provider, accountNumber, accountName } = parsed.data;
-  const auth = await requireApiOrgMember(organizationId);
+  const auth = await requireApiOrgPerm(organizationId, "settlement.request");
   if (!auth.ok) return auth.response;
 
   const amountMinor = Math.round(amountGhs * 100);

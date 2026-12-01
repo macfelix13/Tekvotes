@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requireApiOrgMember } from "@/lib/auth";
+import { getOrgRoleContext, requireApiOrgMember } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const CreateContestantGallerySchema = z.object({
@@ -61,15 +61,40 @@ export async function POST(
   if (!auth.ok) return auth.response;
 
   const admin = createAdminClient();
-  const { data: existing } = await admin
-    .from("contestants")
-    .select("id, organization_id")
-    .eq("id", id)
-    .eq("organization_id", organizationId)
-    .maybeSingle();
+  const [{ data: existing }, { data: entryRows }] = await Promise.all([
+    admin
+      .from("contestants")
+      .select("id, organization_id")
+      .eq("id", id)
+      .eq("organization_id", organizationId)
+      .maybeSingle(),
+    admin
+      .from("contestant_entries")
+      .select("id, event_id")
+      .eq("contestant_id", id)
+      .eq("organization_id", organizationId),
+  ]);
 
   if (!existing) {
     return NextResponse.json({ error: "NOT_FOUND", message: "Contestant not found." }, { status: 404 });
+  }
+
+  const roleCtx = await getOrgRoleContext(auth.user.id, organizationId, auth.access);
+  const canEditGallery =
+    (entryRows ?? []).length === 0
+      ? roleCtx.hasPerm("event.contestants.manage")
+      : (entryRows ?? []).some((e) =>
+          roleCtx.hasAnyPerm(["event.contestants.manage", "entry.media.manage"], {
+            eventId: String(e.event_id),
+            entryId: String(e.id),
+          })
+        );
+
+  if (!canEditGallery) {
+    return NextResponse.json(
+      { error: "FORBIDDEN", message: "Your role does not have permission to edit this contestant gallery." },
+      { status: 403 }
+    );
   }
 
   const { data, error } = await admin
@@ -114,8 +139,33 @@ export async function DELETE(
     return NextResponse.json({ error: "NOT_FOUND", message: "Gallery image not found." }, { status: 404 });
   }
 
-  const auth = await requireApiOrgMember(existing.organization_id as string);
+  const orgId = existing.organization_id as string;
+  const auth = await requireApiOrgMember(orgId);
   if (!auth.ok) return auth.response;
+
+  const { data: entryRows } = await admin
+    .from("contestant_entries")
+    .select("id, event_id")
+    .eq("contestant_id", id)
+    .eq("organization_id", orgId);
+
+  const roleCtx = await getOrgRoleContext(auth.user.id, orgId, auth.access);
+  const canDeleteGallery =
+    (entryRows ?? []).length === 0
+      ? roleCtx.hasPerm("event.contestants.manage")
+      : (entryRows ?? []).some((e) =>
+          roleCtx.hasAnyPerm(["event.contestants.manage", "entry.media.manage"], {
+            eventId: String(e.event_id),
+            entryId: String(e.id),
+          })
+        );
+
+  if (!canDeleteGallery) {
+    return NextResponse.json(
+      { error: "FORBIDDEN", message: "Your role does not have permission to delete this gallery photo." },
+      { status: 403 }
+    );
+  }
 
   const { error } = await admin
     .from("contestant_media")

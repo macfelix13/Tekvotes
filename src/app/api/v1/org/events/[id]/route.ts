@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requireApiOrgMember } from "@/lib/auth";
+import { requireApiOrgPerm } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const PatchEventSchema = z.object({
@@ -65,8 +65,15 @@ export async function PATCH(
     return NextResponse.json({ error: "NOT_FOUND", message: "Event not found." }, { status: 404 });
   }
 
-  // Allows both Organiser members and Super Admin, before or after approval
-  const auth = await requireApiOrgMember(ev.organization_id);
+  const needBrandingOnly =
+    Object.keys(parsed.data).every((k) => k === "bannerUrl" || k === "ticketFlyerUrl");
+  const auth = await requireApiOrgPerm(
+    ev.organization_id,
+    needBrandingOnly
+      ? ["event.branding.manage", "event.settings.manage"]
+      : "event.settings.manage",
+    { eventId: ev.id }
+  );
   if (!auth.ok) return auth.response;
 
   const { name, publicCode, eventType, description, venue, eventDate, votingOpensAt, votingClosesAt, bannerUrl, ticketFlyerUrl } = parsed.data;

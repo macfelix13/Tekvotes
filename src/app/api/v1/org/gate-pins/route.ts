@@ -1,7 +1,7 @@
 import { randomBytes, randomInt } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requireApiOrgMember } from "@/lib/auth";
+import { requireApiOrgPerm } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const CreateScannerSchema = z.object({
@@ -22,7 +22,12 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "INVALID_ORG", message: "Valid organizationId required." }, { status: 400 });
   }
 
-  const auth = await requireApiOrgMember(organizationId);
+  const auth = await requireApiOrgPerm(
+    organizationId,
+    ["event.settings.manage", "event.pricing.manage"],
+    undefined,
+    { anyScope: true }
+  );
   if (!auth.ok) return auth.response;
 
   const admin = createAdminClient();
@@ -38,7 +43,14 @@ export async function GET(req: NextRequest) {
 
   type EvEmbed = { name: string; public_code: string } | { name: string; public_code: string }[] | null;
 
-  const scanners = (rows ?? []).map((r) => {
+  const visibleRows = (rows ?? []).filter((r) =>
+    auth.roleCtx.hasOrgWideAccess ||
+    auth.roleCtx.hasAnyPerm(["event.settings.manage", "event.pricing.manage"], {
+      eventId: String(r.event_id),
+    })
+  );
+
+  const scanners = visibleRows.map((r) => {
     const evRaw = r.events as EvEmbed;
     const ev = Array.isArray(evRaw) ? evRaw[0] : evRaw;
     return {
@@ -70,7 +82,11 @@ export async function POST(req: NextRequest) {
   }
 
   const { organizationId, eventId, label } = parsed.data;
-  const auth = await requireApiOrgMember(organizationId);
+  const auth = await requireApiOrgPerm(
+    organizationId,
+    ["event.settings.manage", "event.pricing.manage"],
+    { eventId }
+  );
   if (!auth.ok) return auth.response;
 
   const admin = createAdminClient();
@@ -134,10 +150,26 @@ export async function PATCH(req: NextRequest) {
   }
 
   const { organizationId, scannerId, active } = parsed.data;
-  const auth = await requireApiOrgMember(organizationId);
+  const admin = createAdminClient();
+
+  const { data: existing } = await admin
+    .from("event_gate_scanners")
+    .select("id, event_id, organization_id")
+    .eq("id", scannerId)
+    .eq("organization_id", organizationId)
+    .maybeSingle();
+
+  if (!existing) {
+    return NextResponse.json({ error: "NOT_FOUND", message: "Gate scanner not found." }, { status: 404 });
+  }
+
+  const auth = await requireApiOrgPerm(
+    organizationId,
+    ["event.settings.manage", "event.pricing.manage"],
+    { eventId: String(existing.event_id) }
+  );
   if (!auth.ok) return auth.response;
 
-  const admin = createAdminClient();
   const { error } = await admin
     .from("event_gate_scanners")
     .update({ active })
@@ -160,7 +192,7 @@ export async function DELETE(req: NextRequest) {
   const admin = createAdminClient();
   const { data: row } = await admin
     .from("event_gate_scanners")
-    .select("id, organization_id")
+    .select("id, event_id, organization_id")
     .eq("id", scannerId)
     .maybeSingle();
 
@@ -168,7 +200,11 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ error: "NOT_FOUND", message: "Gate scanner not found." }, { status: 404 });
   }
 
-  const auth = await requireApiOrgMember(row.organization_id as string);
+  const auth = await requireApiOrgPerm(
+    row.organization_id as string,
+    ["event.settings.manage", "event.pricing.manage"],
+    { eventId: String(row.event_id) }
+  );
   if (!auth.ok) return auth.response;
 
   await admin.from("event_gate_scanners").delete().eq("id", scannerId);

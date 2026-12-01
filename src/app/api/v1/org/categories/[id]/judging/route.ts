@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requireApiOrgMember } from "@/lib/auth";
+import { requireApiOrgPerm } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const CriteriaItemSchema = z.object({
@@ -49,7 +49,10 @@ export async function GET(
     return NextResponse.json({ error: "NOT_FOUND", message: "Category not found." }, { status: 404 });
   }
 
-  const auth = await requireApiOrgMember(cat.organization_id);
+  const auth = await requireApiOrgPerm(cat.organization_id, "event.judges.manage", {
+    eventId: cat.event_id,
+    categoryId: cat.id,
+  });
   if (!auth.ok) return auth.response;
 
   const [{ data: criteria }, { data: assignments }, { data: entries }, { data: pub }] = await Promise.all([
@@ -128,7 +131,10 @@ export async function POST(
     return NextResponse.json({ error: "NOT_FOUND", message: "Category not found." }, { status: 404 });
   }
 
-  const auth = await requireApiOrgMember(cat.organization_id);
+  const auth = await requireApiOrgPerm(cat.organization_id, "event.judges.manage", {
+    eventId: cat.event_id,
+    categoryId: cat.id,
+  });
   if (!auth.ok) return auth.response;
 
   const payload = parsed.data;

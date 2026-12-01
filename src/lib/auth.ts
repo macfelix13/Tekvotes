@@ -167,3 +167,193 @@ export async function requireApiOrgMember(organizationId: string): Promise<
   }
   return { ok: true, user, access };
 }
+
+export interface OrgScope {
+  eventId?: string | null;
+  categoryId?: string | null;
+  entryId?: string | null;
+}
+
+export interface OrgRoleContext {
+  isSuperAdmin: boolean;
+  isOwner: boolean;
+  hasOrgWideAccess: boolean;
+  roleKeys: Set<string>;
+  assignedEventIds: Set<string>;
+  assignedEntryIds: Set<string>;
+  hasPerm: (permKey: string, scope?: OrgScope) => boolean;
+  hasAnyPerm: (permKeys: string[], scope?: OrgScope) => boolean;
+  hasPermInAnyScope: (permKeys: string[]) => boolean;
+}
+
+interface ActiveRoleAssignmentRow {
+  id: string;
+  role_template_id: string;
+  event_id: string | null;
+  category_id: string | null;
+  entry_id: string | null;
+  can_delegate: boolean;
+  expires_at: string | null;
+  role_templates: { key: string } | { key: string }[] | null;
+  role_assignment_overrides: Array<{ permission_key: string; effect: string }> | null;
+}
+
+export async function getOrgRoleContext(
+  userId: string,
+  organizationId: string,
+  existingAccess?: UserAccess
+): Promise<OrgRoleContext> {
+  const access = existingAccess ?? (await getUserAccess(userId));
+  const isSuperAdmin = access.isSuperAdmin;
+  const orgMembership = access.organizations.find(
+    (o) => o.id === organizationId && o.status === "approved"
+  );
+  const isOwner = Boolean(orgMembership?.isOwner);
+
+  if (isSuperAdmin || isOwner) {
+    return {
+      isSuperAdmin,
+      isOwner,
+      hasOrgWideAccess: true,
+      roleKeys: new Set(isOwner ? ["org_owner"] : []),
+      assignedEventIds: new Set<string>(),
+      assignedEntryIds: new Set<string>(),
+      hasPerm: () => true,
+      hasAnyPerm: () => true,
+      hasPermInAnyScope: () => true,
+    };
+  }
+
+  const admin = createAdminClient();
+  const { data: raRows } = await admin
+    .from("role_assignments")
+    .select(
+      "id, role_template_id, event_id, category_id, entry_id, can_delegate, expires_at, role_templates(key), role_assignment_overrides(permission_key, effect)"
+    )
+    .eq("organization_id", organizationId)
+    .eq("user_id", userId)
+    .eq("status", "active");
+
+  const nowMs = Date.now();
+  const activeAssignments = ((raRows ?? []) as ActiveRoleAssignmentRow[]).filter(
+    (ra) => !ra.expires_at || new Date(ra.expires_at).getTime() > nowMs
+  );
+
+  const templateIds = Array.from(
+    new Set(activeAssignments.map((ra) => ra.role_template_id).filter(Boolean))
+  );
+
+  const templatePermsById = new Map<string, Set<string>>();
+  if (templateIds.length > 0) {
+    const { data: rtpRows } = await admin
+      .from("role_template_permissions")
+      .select("role_template_id, permission_key")
+      .in("role_template_id", templateIds);
+
+    for (const rtp of rtpRows ?? []) {
+      const tid = String(rtp.role_template_id);
+      const set = templatePermsById.get(tid) ?? new Set<string>();
+      set.add(String(rtp.permission_key));
+      templatePermsById.set(tid, set);
+    }
+  }
+
+  const roleKeys = new Set<string>();
+  const assignedEventIds = new Set<string>();
+  const assignedEntryIds = new Set<string>();
+
+  for (const ra of activeAssignments) {
+    const tplRaw = ra.role_templates;
+    const tpl = Array.isArray(tplRaw) ? tplRaw[0] : tplRaw;
+    if (tpl?.key) roleKeys.add(String(tpl.key));
+    if (ra.event_id) assignedEventIds.add(String(ra.event_id));
+    if (ra.entry_id) assignedEntryIds.add(String(ra.entry_id));
+  }
+
+  const hasOrgWideAccess = roleKeys.has("org_admin");
+
+  const matchesScope = (ra: ActiveRoleAssignmentRow, scope?: OrgScope): boolean => {
+    const evOk = ra.event_id == null || (scope?.eventId != null && ra.event_id === scope.eventId);
+    const catOk =
+      ra.category_id == null || (scope?.categoryId != null && ra.category_id === scope.categoryId);
+    const entryOk =
+      ra.entry_id == null || (scope?.entryId != null && ra.entry_id === scope.entryId);
+    return evOk && catOk && entryOk;
+  };
+
+  const hasPerm = (permKey: string, scope?: OrgScope): boolean => {
+    const matching = activeAssignments.filter((ra) => matchesScope(ra, scope));
+    if (matching.length === 0) return false;
+
+    let granted = false;
+    for (const ra of matching) {
+      const overrides = ra.role_assignment_overrides ?? [];
+      if (overrides.some((o) => o.permission_key === permKey && o.effect === "deny")) {
+        return false;
+      }
+      const tplPerms = templatePermsById.get(ra.role_template_id);
+      if (
+        tplPerms?.has(permKey) ||
+        overrides.some((o) => o.permission_key === permKey && o.effect === "grant")
+      ) {
+        granted = true;
+      }
+    }
+    return granted;
+  };
+
+  const hasAnyPerm = (permKeys: string[], scope?: OrgScope): boolean =>
+    permKeys.some((k) => hasPerm(k, scope));
+
+  const hasPermInAnyScope = (permKeys: string[]): boolean =>
+    activeAssignments.some((ra) =>
+      hasAnyPerm(permKeys, {
+        eventId: ra.event_id,
+        categoryId: ra.category_id,
+        entryId: ra.entry_id,
+      })
+    );
+
+  return {
+    isSuperAdmin,
+    isOwner,
+    hasOrgWideAccess,
+    roleKeys,
+    assignedEventIds,
+    assignedEntryIds,
+    hasPerm,
+    hasAnyPerm,
+    hasPermInAnyScope,
+  };
+}
+
+export async function requireApiOrgPerm(
+  organizationId: string,
+  requiredPerms: string | string[],
+  scope?: OrgScope,
+  options?: { anyScope?: boolean }
+): Promise<
+  | { ok: true; user: User; access: UserAccess; roleCtx: OrgRoleContext }
+  | { ok: false; response: NextResponse }
+> {
+  const auth = await requireApiOrgMember(organizationId);
+  if (!auth.ok) return auth;
+
+  const roleCtx = await getOrgRoleContext(auth.user.id, organizationId, auth.access);
+  const perms = Array.isArray(requiredPerms) ? requiredPerms : [requiredPerms];
+  const allowed = options?.anyScope
+    ? roleCtx.hasPermInAnyScope(perms)
+    : roleCtx.hasAnyPerm(perms, scope);
+
+  if (!allowed) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: "FORBIDDEN", message: "Your role does not have permission for this action." },
+        { status: 403 }
+      ),
+    };
+  }
+
+  return { ok: true, user: auth.user, access: auth.access, roleCtx };
+}

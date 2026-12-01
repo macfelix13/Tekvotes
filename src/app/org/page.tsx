@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { requireOrgPage } from "@/lib/auth";
+import { getOrgRoleContext, requireOrgPage } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { Navbar } from "@/components/navigation/Navbar";
 import {
@@ -96,7 +96,7 @@ export default async function OrganiserPortalPage({
       </div>
     );
   }
-  const [{ data: evRows }, { data: catRows }, { data: fundRows }, { data: ceRows }, { data: socialRows }, { data: settleReqRows }, { data: brandingRows }, { data: tierRows }, { data: ticketOrderRows }, { data: issuedTicketRows }, { data: myRaRows }] =
+  const [{ data: evRows }, { data: catRows }, { data: fundRows }, { data: ceRows }, { data: socialRows }, { data: settleReqRows }, { data: brandingRows }, { data: tierRows }, { data: ticketOrderRows }, { data: issuedTicketRows }, roleCtx] =
     await Promise.all([
       admin
         .from("events")
@@ -143,12 +143,7 @@ export default async function OrganiserPortalPage({
         .eq("organization_id", activeOrg.id)
         .order("created_at", { ascending: false })
         .limit(100),
-      admin
-        .from("role_assignments")
-        .select("entry_id, event_id, can_delegate, role_templates(key), role_assignment_overrides(permission_key, effect)")
-        .eq("organization_id", activeOrg.id)
-        .eq("user_id", user.id)
-        .eq("status", "active"),
+      getOrgRoleContext(user.id, activeOrg.id, access),
     ]);
 
   const bannerByEvent = new Map((brandingRows ?? []).map((b) => [b.event_id as string, (b.banner_public_id as string | null) ?? ""]));
@@ -178,45 +173,26 @@ export default async function OrganiserPortalPage({
     | { public_code: string; event_bio: string | null; contestants: ContestantEmbed }[]
     | null;
 
-  type RaTplEmbed = { key: string } | { key: string }[] | null;
-  type RaOverride = { permission_key: string; effect: string };
-
-  const isFullOwnerOrSuper = Boolean(access.isSuperAdmin || activeOrg.isOwner);
-  const myRoleKeys = new Set<string>();
-  const assignedEntryIds = new Set<string>();
-  const assignedEventIds = new Set<string>();
-  let hasFinanceOverride = false;
-  let hasTeamDelegatePerm = false;
-
-  for (const ra of myRaRows ?? []) {
-    const tplRaw = ra.role_templates as RaTplEmbed;
-    const tpl = Array.isArray(tplRaw) ? tplRaw[0] : tplRaw;
-    if (tpl?.key) myRoleKeys.add(tpl.key);
-    if (ra.entry_id) assignedEntryIds.add(String(ra.entry_id));
-    if (ra.event_id) assignedEventIds.add(String(ra.event_id));
-    if (ra.can_delegate) hasTeamDelegatePerm = true;
-    const ovs = (ra.role_assignment_overrides ?? []) as RaOverride[];
-    for (const o of ovs) {
-      if (o.effect === "grant" && o.permission_key === "organization.finance.view") {
-        hasFinanceOverride = true;
-      }
-      if (o.effect === "grant" && o.permission_key === "organization.members.manage") {
-        hasTeamDelegatePerm = true;
-      }
-    }
-  }
-
   const isContestantManagerOnly =
-    !isFullOwnerOrSuper &&
-    !myRoleKeys.has("org_admin") &&
-    !myRoleKeys.has("event_manager") &&
-    myRoleKeys.has("contestant_manager");
+    !roleCtx.hasOrgWideAccess &&
+    !roleCtx.roleKeys.has("event_manager") &&
+    roleCtx.roleKeys.has("contestant_manager");
 
   const isEventManagerOnly =
-    !isFullOwnerOrSuper && !myRoleKeys.has("org_admin") && myRoleKeys.has("event_manager");
+    !roleCtx.hasOrgWideAccess && roleCtx.roleKeys.has("event_manager");
 
-  const canViewFinance = isFullOwnerOrSuper || hasFinanceOverride;
-  const canManageTeam = isFullOwnerOrSuper || hasTeamDelegatePerm;
+  const assignedEntryIds = roleCtx.assignedEntryIds;
+  const assignedEventIds = roleCtx.assignedEventIds;
+
+  const canViewFinance = roleCtx.hasPerm("organization.finance.view");
+  const canRequestSettlement = roleCtx.hasPerm("settlement.request");
+  const canCreateEvents = roleCtx.hasPerm("organization.events.create");
+  const canManageTeam = roleCtx.hasPermInAnyScope(["organization.roles.delegate"]);
+  const canInviteOrgAdmin = roleCtx.hasPerm("organization.roles.delegate");
+  const canManageVisibility = roleCtx.hasPermInAnyScope(["event.leaderboard.set_state"]);
+  const canManageJudging = roleCtx.hasPermInAnyScope(["event.judges.manage", "event.results.publish"]);
+  const canManageTickets = roleCtx.hasPermInAnyScope(["event.settings.manage", "event.pricing.manage"]);
+  const canSubmitForApproval = roleCtx.hasPermInAnyScope(["event.submit_for_approval"]);
 
   const filteredCeRows = (ceRows ?? []).filter((ce) => {
     if (isContestantManagerOnly) return assignedEntryIds.has(String(ce.entry_id));
@@ -284,13 +260,20 @@ export default async function OrganiserPortalPage({
       votingOpensAt: (ev.voting_opens_at as string | null) ?? null,
       votingClosesAt: (ev.voting_closes_at as string | null) ?? null,
       totalVotes: votesByEvent.get(ev.id) ?? 0,
-      pendingEscrowMinor: Number(vf?.total_earned_pending_minor ?? 0),
-      availableMinor: Number(vf?.available_to_settle_minor ?? 0),
+      pendingEscrowMinor: canViewFinance ? Number(vf?.total_earned_pending_minor ?? 0) : 0,
+      availableMinor: canViewFinance ? Number(vf?.available_to_settle_minor ?? 0) : 0,
       currency: ev.currency,
     };
   });
 
-  const categories: OrgCategoryRow[] = (catRows ?? []).map((c) => ({
+  const filteredCatRows = (catRows ?? []).filter((c) => {
+    if (isContestantManagerOnly || isEventManagerOnly) {
+      return assignedEventIds.has(String(c.event_id));
+    }
+    return true;
+  });
+
+  const categories: OrgCategoryRow[] = filteredCatRows.map((c) => ({
     id: c.id,
     eventId: c.event_id,
     eventName: eventNameById.get(c.event_id) ?? "Event",
@@ -330,7 +313,13 @@ export default async function OrganiserPortalPage({
     createdAt: sr.created_at,
   }));
 
-  const ticketTiers: OrgTicketTierRow[] = (tierRows ?? []).map((t) => ({
+  const filteredTierRows = isContestantManagerOnly
+    ? []
+    : (tierRows ?? []).filter((t) =>
+        isEventManagerOnly ? assignedEventIds.has(String(t.event_id)) : true
+      );
+
+  const ticketTiers: OrgTicketTierRow[] = filteredTierRows.map((t) => ({
     id: t.id as string,
     eventId: t.event_id as string,
     eventName: eventNameById.get(t.event_id as string) ?? "Event",
@@ -344,7 +333,14 @@ export default async function OrganiserPortalPage({
   }));
   const tierNameById = new Map(ticketTiers.map((t) => [t.id, t.name]));
 
-  const ticketOrders: OrgTicketOrderRow[] = (ticketOrderRows ?? []).map((o) => ({
+  const filteredTicketOrderRows =
+    !canViewFinance || isContestantManagerOnly
+      ? []
+      : (ticketOrderRows ?? []).filter((o) =>
+          isEventManagerOnly ? assignedEventIds.has(String(o.event_id)) : true
+        );
+
+  const ticketOrders: OrgTicketOrderRow[] = filteredTicketOrderRows.map((o) => ({
     id: o.id as string,
     reference: String(o.reference),
     eventName: eventNameById.get(o.event_id as string) ?? "Event",
@@ -363,7 +359,13 @@ export default async function OrganiserPortalPage({
     createdAt: String(o.created_at),
   }));
 
-  const issuedTickets: OrgIssuedTicketRow[] = (issuedTicketRows ?? []).map((p) => ({
+  const filteredIssuedTicketRows = isContestantManagerOnly
+    ? []
+    : (issuedTicketRows ?? []).filter((p) =>
+        isEventManagerOnly ? assignedEventIds.has(String(p.event_id)) : true
+      );
+
+  const issuedTickets: OrgIssuedTicketRow[] = filteredIssuedTicketRows.map((p) => ({
     id: p.id as string,
     ticketCode: String(p.ticket_code),
     holderName: String(p.holder_name),
@@ -383,14 +385,21 @@ export default async function OrganiserPortalPage({
       availableOrgs={availableOrgs}
       viewerMode={isContestantManagerOnly ? "contestant_manager" : "org_staff"}
       canViewFinance={canViewFinance}
+      canRequestSettlement={canRequestSettlement}
+      canCreateEvents={canCreateEvents}
       canManageTeam={canManageTeam}
+      canInviteOrgAdmin={canInviteOrgAdmin}
+      canManageVisibility={canManageVisibility}
+      canManageJudging={canManageJudging}
+      canManageTickets={canManageTickets}
+      canSubmitForApproval={canSubmitForApproval}
       events={events}
       categories={categories}
       contestants={contestants}
       settlements={canViewFinance ? settlements : []}
-      ticketTiers={isContestantManagerOnly ? [] : ticketTiers}
-      ticketOrders={canViewFinance ? ticketOrders : []}
-      issuedTickets={isContestantManagerOnly ? [] : issuedTickets}
+      ticketTiers={ticketTiers}
+      ticketOrders={ticketOrders}
+      issuedTickets={issuedTickets}
       totals={
         canViewFinance
           ? totals

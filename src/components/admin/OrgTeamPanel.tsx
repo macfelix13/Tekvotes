@@ -59,6 +59,7 @@ interface ContestantEntryOption {
 interface OrgTeamPanelProps {
   organizationId: string;
   isOwner: boolean;
+  canInviteOrgAdmin?: boolean;
   events: Array<{ id: string; name: string; code: string }>;
   onNotice: (notice: { kind: "ok" | "err"; text: string }) => void;
 }
@@ -66,6 +67,7 @@ interface OrgTeamPanelProps {
 export function OrgTeamPanel({
   organizationId,
   isOwner,
+  canInviteOrgAdmin = true,
   events,
   onNotice,
 }: OrgTeamPanelProps) {
@@ -76,7 +78,7 @@ export function OrgTeamPanel({
 
   const [email, setEmail] = useState("");
   const [roleKey, setRoleKey] = useState<"org_admin" | "event_manager" | "contestant_manager">(
-    "org_admin"
+    canInviteOrgAdmin ? "org_admin" : "contestant_manager"
   );
   const [selectedEventId, setSelectedEventId] = useState(events[0]?.id ?? "");
   const [selectedEntryId, setSelectedEntryId] = useState("");
@@ -320,9 +322,11 @@ export function OrgTeamPanel({
                 }
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm font-semibold text-[#0E1030]"
               >
-                <option value="org_admin">
-                  Organization Co-Admin (All Events, Contestants &amp; Ticketing)
-                </option>
+                {canInviteOrgAdmin ? (
+                  <option value="org_admin">
+                    Organization Co-Admin (All Events, Contestants &amp; Ticketing)
+                  </option>
+                ) : null}
                 <option value="event_manager">
                   Event Manager (Single Selected Event)
                 </option>

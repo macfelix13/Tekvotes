@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requireApiOrgMember } from "@/lib/auth";
+import { requireApiOrgPerm } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const CreateTierSchema = z.object({
@@ -42,7 +42,11 @@ export async function POST(req: NextRequest) {
   }
 
   const { organizationId, eventId, name, description, priceGhs, capacity } = parsed.data;
-  const auth = await requireApiOrgMember(organizationId);
+  const auth = await requireApiOrgPerm(
+    organizationId,
+    ["event.settings.manage", "event.pricing.manage"],
+    { eventId }
+  );
   if (!auth.ok) return auth.response;
 
   const priceMinor = Math.round(priceGhs * 100);
@@ -92,7 +96,12 @@ export async function PATCH(req: NextRequest) {
   }
 
   const { organizationId, ticketCode } = parsed.data;
-  const auth = await requireApiOrgMember(organizationId);
+  const auth = await requireApiOrgPerm(
+    organizationId,
+    ["event.settings.manage", "event.pricing.manage"],
+    undefined,
+    { anyScope: true }
+  );
   if (!auth.ok) return auth.response;
 
   const admin = createAdminClient();
@@ -100,7 +109,7 @@ export async function PATCH(req: NextRequest) {
 
   const { data: pass } = await admin
     .from("issued_tickets")
-    .select("id, ticket_code, holder_name, status, checked_in_at, events(name), event_ticket_tiers(name)")
+    .select("id, event_id, ticket_code, holder_name, status, checked_in_at, events(name), event_ticket_tiers(name)")
     .eq("organization_id", organizationId)
     .eq("ticket_code", cleanCode)
     .maybeSingle();
@@ -109,6 +118,17 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json(
       { error: "PASS_NOT_FOUND", message: `No ticket pass found matching "${cleanCode}".` },
       { status: 404 }
+    );
+  }
+
+  if (
+    !auth.roleCtx.hasAnyPerm(["event.settings.manage", "event.pricing.manage"], {
+      eventId: pass.event_id as string,
+    })
+  ) {
+    return NextResponse.json(
+      { error: "FORBIDDEN", message: "Your role does not allow checking in passes for this event." },
+      { status: 403 }
     );
   }
 
@@ -149,7 +169,7 @@ export async function DELETE(req: NextRequest) {
   const admin = createAdminClient();
   const { data: tier } = await admin
     .from("event_ticket_tiers")
-    .select("id, organization_id, sold_count")
+    .select("id, event_id, organization_id, sold_count")
     .eq("id", tierId)
     .maybeSingle();
 
@@ -157,7 +177,11 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ error: "NOT_FOUND", message: "Ticket tier not found." }, { status: 404 });
   }
 
-  const auth = await requireApiOrgMember(tier.organization_id as string);
+  const auth = await requireApiOrgPerm(
+    tier.organization_id as string,
+    ["event.settings.manage", "event.pricing.manage"],
+    { eventId: tier.event_id as string }
+  );
   if (!auth.ok) return auth.response;
 
   if (Number(tier.sold_count) > 0) {

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requireApiOrgMember } from "@/lib/auth";
+import { requireApiOrgPerm } from "@/lib/auth";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 
 export async function POST(
@@ -15,7 +15,7 @@ export async function POST(
   const admin = createAdminClient();
   const { data: cat } = await admin
     .from("event_categories")
-    .select("id, organization_id")
+    .select("id, event_id, organization_id")
     .eq("id", id)
     .maybeSingle();
 
@@ -23,7 +23,10 @@ export async function POST(
     return NextResponse.json({ error: "NOT_FOUND", message: "Category not found." }, { status: 404 });
   }
 
-  const auth = await requireApiOrgMember(cat.organization_id);
+  const auth = await requireApiOrgPerm(cat.organization_id, "event.results.publish", {
+    eventId: cat.event_id,
+    categoryId: cat.id,
+  });
   if (!auth.ok) return auth.response;
 
   const supabase = await createClient();

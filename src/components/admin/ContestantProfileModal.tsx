@@ -37,6 +37,7 @@ interface ContestantProfileModalProps {
   categories: ModalCategoryOption[];
   defaultEventId?: string;
   editing?: EditableContestantProfile | null;
+  restrictedToProfileOnly?: boolean;
   onClose: () => void;
   onSaved: (message: string) => void;
 }
@@ -46,6 +47,7 @@ export function ContestantProfileModal({
   categories,
   defaultEventId,
   editing,
+  restrictedToProfileOnly = false,
   onClose,
   onSaved,
 }: ContestantProfileModalProps) {
@@ -197,13 +199,17 @@ export function ContestantProfileModal({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             organizationId,
-            categoryId: categoryId || undefined,
+            ...(restrictedToProfileOnly
+              ? {}
+              : {
+                  categoryId: categoryId || undefined,
+                  publicCode: publicCode.trim(),
+                  status,
+                }),
             displayName: displayName.trim(),
-            publicCode: publicCode.trim(),
             gender: gender.trim(),
             bio: bio.trim(),
             photoUrl: photoUrl.trim(),
-            status,
             instagramUrl: instagramUrl.trim(),
             tiktokUrl: tiktokUrl.trim(),
             facebookUrl: facebookUrl.trim(),
@@ -373,7 +379,7 @@ export function ContestantProfileModal({
               </div>
               <div>
                 <label className="block font-bold text-[#5B5F85] uppercase mb-1">Category *</label>
-                {eventCategories.length > 0 ? (
+                {!restrictedToProfileOnly && eventCategories.length > 0 ? (
                   <select
                     value={categoryId}
                     onChange={(e) => setCategoryId(e.target.value)}
@@ -448,10 +454,11 @@ export function ContestantProfileModal({
               <input
                 type="text"
                 required
+                disabled={restrictedToProfileOnly}
                 value={publicCode}
                 onChange={(e) => setPublicCode(e.target.value.toUpperCase())}
                 placeholder="e.g. FOS-EM26"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm font-mono text-[#0E1030]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F7FC] border border-[#D9DBEA] text-sm font-mono text-[#0E1030] disabled:opacity-60"
               />
             </div>
           </div>
@@ -468,7 +475,7 @@ export function ContestantProfileModal({
               />
             </div>
 
-            {isEdit ? (
+            {isEdit && !restrictedToProfileOnly ? (
               <div>
                 <label className="block font-bold text-[#5B5F85] uppercase mb-1">Participation Status</label>
                 <select

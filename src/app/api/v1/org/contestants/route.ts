@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requireApiOrgMember } from "@/lib/auth";
+import { requireApiOrgPerm } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const optionalUrl = z
@@ -60,7 +60,9 @@ export async function POST(req: NextRequest) {
     facebookUrl,
   } = parsed.data;
 
-  const auth = await requireApiOrgMember(organizationId);
+  const auth = await requireApiOrgPerm(organizationId, "event.contestants.register", {
+    eventId,
+  });
   if (!auth.ok) return auth.response;
 
   const admin = createAdminClient();
