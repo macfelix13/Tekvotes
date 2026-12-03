@@ -321,7 +321,7 @@ export default async function HomePage() {
                                 </span>
                               )}
                               <span className="font-mono text-[#11131C] font-semibold shrink-0 tabular">
-                                {event.contestantsCount} nominees
+                                {event.contestantsCount} {event.contestantsCount === 1 ? "nominee" : "nominees"}
                               </span>
                             </div>
 

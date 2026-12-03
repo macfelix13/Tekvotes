@@ -9,7 +9,6 @@ import {
   Calendar,
   MapPin,
   Ticket,
-  Trophy,
   ArrowRight,
   ArrowLeft,
   ShieldCheck,
@@ -154,20 +153,15 @@ export default async function OrganiserProfilePage({ params }: PageProps) {
           {profile.votingEvents.length > 0 ? (
             <section className="space-y-5">
               <div className="flex items-center justify-between gap-3">
-                <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#2E269E] inline-flex items-center gap-1.5">
-                    <Trophy className="w-3.5 h-3.5" /> Public Voting Competitions
-                  </span>
-                  <h2 className="font-heading font-extrabold text-2xl text-[#11131C] mt-0.5">
-                    Competitions &amp; Awards ({profile.votingEvents.length})
-                  </h2>
-                </div>
+                <h2 className="font-heading font-extrabold text-2xl text-[#11131C]">
+                  Competitions &amp; Awards ({profile.votingEvents.length})
+                </h2>
               </div>
 
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-7">
                 {profile.votingEvents.map((event, idx) => (
                   <Reveal key={event.id} delayMs={Math.min(idx, 5) * 60}>
-                    <div className="bg-white rounded-2xl overflow-hidden border border-[#E2E0D8] shadow-xs hover:shadow-xl transition-all flex flex-col group h-full">
+                    <div className="bg-white rounded-2xl overflow-hidden border border-[#E2E0D8] hover:border-[#2E269E]/45 transition-colors flex flex-col group h-full">
                       <Link
                         href={`/competitions/${event.slug}`}
                         className="relative aspect-[4/5] w-full bg-[#11131C] overflow-hidden flex items-end p-5 block"
@@ -178,7 +172,7 @@ export default async function OrganiserProfilePage({ params }: PageProps) {
                             <img
                               src={event.bannerUrl}
                               alt={event.name}
-                              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                              className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-[#11131C] via-[#11131C]/45 to-transparent" />
                           </>
@@ -186,11 +180,11 @@ export default async function OrganiserProfilePage({ params }: PageProps) {
                         <span className="relative z-10 font-heading font-extrabold text-white text-2xl leading-tight line-clamp-2 drop-shadow-md">
                           {event.name}
                         </span>
-                        <span className="relative z-10 absolute top-3.5 left-3.5 text-xs font-bold text-white px-3 py-1 rounded-full bg-[#2E269E] shadow-xs">
+                        <span className="absolute top-3.5 left-3.5 z-10 text-xs font-bold text-white px-2.5 py-1 rounded-md bg-[#2E269E]">
                           {bucketFor(event.eventType)}
                         </span>
                         <span
-                          className={`relative z-10 absolute top-3.5 right-3.5 text-xs font-bold px-3 py-1 rounded-full ${
+                          className={`absolute top-3.5 right-3.5 z-10 text-xs font-bold px-2.5 py-1 rounded-md ${
                             event.votingOpen ? "bg-[#E6F6EF] text-[#0D8A5B]" : "bg-[#FDF5E2] text-[#A36E0A]"
                           }`}
                         >
@@ -208,7 +202,9 @@ export default async function OrganiserProfilePage({ params }: PageProps) {
                             {event.name}
                           </h3>
                           <div className="text-xs text-[#575B70] flex items-center justify-between">
-                            <span>{event.contestantsCount} contestants</span>
+                            <span className="tabular">
+                              {event.contestantsCount} {event.contestantsCount === 1 ? "contestant" : "contestants"}
+                            </span>
                             <span className="inline-flex items-center gap-1 text-[#2E269E] font-semibold">
                               <Calendar className="w-3.5 h-3.5" />
                               {event.closesAt ? `Closes ${formatDateBadge(event.closesAt)}` : "Open / TBA"}
@@ -219,7 +215,7 @@ export default async function OrganiserProfilePage({ params }: PageProps) {
                         <div className="pt-3 border-t border-[#E2E0D8] flex items-center justify-between">
                           <div>
                             <span className="text-[11px] text-[#575B70] block">Price per vote</span>
-                            <span className="font-heading font-bold text-sm text-[#11131C]">
+                            <span className="font-heading font-bold text-sm text-[#11131C] tabular">
                               {event.minUnitPriceMinor != null
                                 ? `GHS ${(event.minUnitPriceMinor / 100).toFixed(2)}`
                                 : "TBA"}
@@ -229,7 +225,7 @@ export default async function OrganiserProfilePage({ params }: PageProps) {
                             href={`/competitions/${event.slug}`}
                             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A]"
                           >
-                            <span>Vote Now</span>
+                            <span>{event.votingOpen ? "Vote Now" : "View Event"}</span>
                             <ArrowRight className="w-3.5 h-3.5" />
                           </Link>
                         </div>
@@ -244,21 +240,16 @@ export default async function OrganiserProfilePage({ params }: PageProps) {
           {/* Ticketed Shows Section */}
           {profile.ticketedEvents.length > 0 ? (
             <section className="space-y-5">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#A36E0A] inline-flex items-center gap-1.5">
-                  <Ticket className="w-3.5 h-3.5" /> Box Office &amp; Live Events
-                </span>
-                <h2 className="font-heading font-extrabold text-2xl text-[#11131C] mt-0.5">
-                  Ticketed Shows &amp; Premieres ({profile.ticketedEvents.length})
-                </h2>
-              </div>
+              <h2 className="font-heading font-extrabold text-2xl text-[#11131C]">
+                Ticketed Shows &amp; Premieres ({profile.ticketedEvents.length})
+              </h2>
 
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-7">
                 {profile.ticketedEvents.map((ev, idx) => {
                   const minPrice = ev.tiers.length > 0 ? Math.min(...ev.tiers.map((t) => t.priceMinor)) : null;
                   return (
                     <Reveal key={ev.id} delayMs={Math.min(idx, 5) * 60}>
-                      <div className="bg-white rounded-2xl overflow-hidden border border-[#E2E0D8] shadow-xs hover:shadow-xl transition-all flex flex-col group h-full">
+                      <div className="bg-white rounded-2xl overflow-hidden border border-[#E2E0D8] hover:border-[#2E269E]/45 transition-colors flex flex-col group h-full">
                         <Link
                           href={`/tickets/${ev.slug}`}
                           className="relative aspect-[4/5] w-full bg-[#11131C] overflow-hidden flex items-end p-5 block"
@@ -269,7 +260,7 @@ export default async function OrganiserProfilePage({ params }: PageProps) {
                               <img
                                 src={ev.ticketFlyerUrl}
                                 alt={ev.name}
-                                className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                className="absolute inset-0 w-full h-full object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
                               />
                               <div className="absolute inset-0 bg-gradient-to-t from-[#11131C] via-[#11131C]/45 to-transparent" />
                             </>
@@ -277,9 +268,11 @@ export default async function OrganiserProfilePage({ params }: PageProps) {
                           <span className="relative z-10 font-heading font-extrabold text-white text-2xl leading-tight line-clamp-2 drop-shadow-md">
                             {ev.name}
                           </span>
-                          <span className="relative z-10 absolute top-3.5 left-3.5 text-xs font-bold text-white px-3 py-1 rounded-full bg-[#2E269E] shadow-xs inline-flex items-center gap-1">
+                          <span className="absolute top-3.5 left-3.5 z-10 text-xs font-bold text-white px-2.5 py-1 rounded-md bg-[#2E269E] inline-flex items-center gap-1">
                             <Ticket className="w-3.5 h-3.5" />
-                            {ev.tiers.length > 0 ? `${ev.tiers.length} Tier(s)` : "Ticket Event"}
+                            {ev.tiers.length > 0
+                              ? `${ev.tiers.length} ${ev.tiers.length === 1 ? "Tier" : "Tiers"}`
+                              : "Ticket Event"}
                           </span>
                         </Link>
 
