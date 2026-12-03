@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { X, Upload, Loader2, Trash2, Images, Calendar } from "lucide-react";
+import { inspectImageFile, type ImageInspectionResult } from "@/lib/image-specs";
+import { ImageSpecHint } from "@/components/admin/ImageSpecHint";
 
 export interface EditableEventProfile {
   eventId: string;
@@ -43,6 +45,9 @@ export function EventProfileModal({ event, onClose, onSaved }: EventProfileModal
   const [publicCode, setPublicCode] = useState(event.code);
   const [eventType, setEventType] = useState(event.eventType || "beauty_pageant");
   const [venue, setVenue] = useState(event.venue || "");
+  const [bannerCheck, setBannerCheck] = useState<ImageInspectionResult | null>(null);
+  const [ticketFlyerCheck, setTicketFlyerCheck] = useState<ImageInspectionResult | null>(null);
+  const [galleryCheck, setGalleryCheck] = useState<ImageInspectionResult | null>(null);
   const [description, setDescription] = useState(event.description || "");
   const [bannerUrl, setBannerUrl] = useState(event.bannerUrl || "");
   const [ticketFlyerUrl, setTicketFlyerUrl] = useState(event.ticketFlyerUrl || "");
@@ -75,6 +80,12 @@ export function EventProfileModal({ event, onClose, onSaved }: EventProfileModal
     const file = e.target.files?.[0];
     if (!file) return;
     setErrorMsg("");
+    const check = await inspectImageFile(file, "eventFlyer");
+    setBannerCheck(check);
+    if (check.blockedReason) {
+      e.target.value = "";
+      return;
+    }
     setUploading(true);
     try {
       const form = new FormData();
@@ -101,6 +112,12 @@ export function EventProfileModal({ event, onClose, onSaved }: EventProfileModal
     const file = e.target.files?.[0];
     if (!file) return;
     setErrorMsg("");
+    const check = await inspectImageFile(file, "ticketFlyer");
+    setTicketFlyerCheck(check);
+    if (check.blockedReason) {
+      e.target.value = "";
+      return;
+    }
     setUploadingTicketFlyer(true);
     try {
       const form = new FormData();
@@ -127,6 +144,12 @@ export function EventProfileModal({ event, onClose, onSaved }: EventProfileModal
     const file = e.target.files?.[0];
     if (!file) return;
     setErrorMsg("");
+    const check = await inspectImageFile(file, "galleryPhoto");
+    setGalleryCheck(check);
+    if (check.blockedReason) {
+      e.target.value = "";
+      return;
+    }
     setUploadingGallery(true);
     try {
       const form = new FormData();
@@ -258,11 +281,14 @@ export function EventProfileModal({ event, onClose, onSaved }: EventProfileModal
                 </label>
                 <div className="space-y-2">
                   {bannerUrl ? (
-                    <div className="relative rounded-2xl overflow-hidden border border-[#E2E0D8] aspect-[4/3] bg-[#11131C]">
-                      <img src={bannerUrl} alt={name} className="w-full h-full object-cover" />
+                    <div className="relative rounded-2xl overflow-hidden border border-[#E2E0D8] aspect-[4/5] max-w-[180px] bg-[#11131C]">
+                      <img src={bannerUrl} alt={name} className="w-full h-full object-cover object-top" />
                       <button
                         type="button"
-                        onClick={() => setBannerUrl("")}
+                        onClick={() => {
+                          setBannerUrl("");
+                          setBannerCheck(null);
+                        }}
                         className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-black/70 text-white text-[10px] font-bold hover:bg-[#C43232] cursor-pointer"
                       >
                         <Trash2 className="w-3 h-3" /> Remove
@@ -280,6 +306,7 @@ export function EventProfileModal({ event, onClose, onSaved }: EventProfileModal
                       className="sr-only"
                     />
                   </label>
+                  <ImageSpecHint kind="eventFlyer" inspection={bannerCheck} />
                 </div>
               </div>
             ) : null}
@@ -290,11 +317,14 @@ export function EventProfileModal({ event, onClose, onSaved }: EventProfileModal
               </label>
               <div className="space-y-2">
                 {ticketFlyerUrl ? (
-                  <div className="relative rounded-2xl overflow-hidden border border-[#E2E0D8] aspect-[4/3] bg-[#11131C]">
-                    <img src={ticketFlyerUrl} alt={`${name} ticket flyer`} className="w-full h-full object-cover" />
+                  <div className="relative rounded-2xl overflow-hidden border border-[#E2E0D8] aspect-[4/5] max-w-[180px] bg-[#11131C]">
+                    <img src={ticketFlyerUrl} alt={`${name} ticket flyer`} className="w-full h-full object-cover object-top" />
                     <button
                       type="button"
-                      onClick={() => setTicketFlyerUrl("")}
+                      onClick={() => {
+                        setTicketFlyerUrl("");
+                        setTicketFlyerCheck(null);
+                      }}
                       className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-black/70 text-white text-[10px] font-bold hover:bg-[#C43232] cursor-pointer"
                     >
                       <Trash2 className="w-3 h-3" /> Remove
@@ -318,6 +348,7 @@ export function EventProfileModal({ event, onClose, onSaved }: EventProfileModal
                     className="sr-only"
                   />
                 </label>
+                <ImageSpecHint kind="ticketFlyer" inspection={ticketFlyerCheck} />
               </div>
             </div>
           </div>
@@ -351,6 +382,7 @@ export function EventProfileModal({ event, onClose, onSaved }: EventProfileModal
                 />
               </label>
             </div>
+            <ImageSpecHint kind="galleryPhoto" inspection={galleryCheck} compact />
 
             {galleryItems.length > 0 ? (
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5 pt-1">

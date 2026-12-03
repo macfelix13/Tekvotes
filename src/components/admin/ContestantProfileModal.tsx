@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { X, Upload, Loader2, Trash2, User, Images } from "lucide-react";
+import { inspectImageFile, type ImageInspectionResult } from "@/lib/image-specs";
+import { ImageSpecHint } from "@/components/admin/ImageSpecHint";
 
 export interface ModalEventOption {
   id: string;
@@ -63,6 +65,8 @@ export function ContestantProfileModal({
   const [eventId, setEventId] = useState(initialEventId);
   const [categoryId, setCategoryId] = useState(initialCatId);
   const [displayName, setDisplayName] = useState(editing?.displayName ?? "");
+  const [portraitCheck, setPortraitCheck] = useState<ImageInspectionResult | null>(null);
+  const [galleryCheck, setGalleryCheck] = useState<ImageInspectionResult | null>(null);
   const [publicCode, setPublicCode] = useState(editing?.code ?? "");
   const [gender, setGender] = useState(editing?.gender ?? "");
   const [bio, setBio] = useState(editing?.bio ?? "");
@@ -101,6 +105,12 @@ export function ContestantProfileModal({
     const file = e.target.files?.[0];
     if (!file || !organizationId || !editing?.contestantId) return;
     setErrorMsg("");
+    const check = await inspectImageFile(file, "galleryPhoto");
+    setGalleryCheck(check);
+    if (check.blockedReason) {
+      e.target.value = "";
+      return;
+    }
     setUploadingGallery(true);
     try {
       const form = new FormData();
@@ -156,6 +166,12 @@ export function ContestantProfileModal({
     const file = e.target.files?.[0];
     if (!file || !organizationId) return;
     setErrorMsg("");
+    const check = await inspectImageFile(file, "contestantPortrait");
+    setPortraitCheck(check);
+    if (check.blockedReason) {
+      e.target.value = "";
+      return;
+    }
     setUploading(true);
 
     try {
@@ -298,7 +314,7 @@ export function ContestantProfileModal({
             )}
 
             <div className="flex-1 space-y-1.5">
-              <span className="block font-bold text-[#11131C]">Profile Portrait (JPEG / PNG / WebP, max 4 MB)</span>
+              <span className="block font-bold text-[#11131C]">Profile Portrait</span>
               <div className="flex flex-wrap items-center gap-2">
                 <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#2E269E] text-white font-bold hover:bg-[#221B7A] cursor-pointer">
                   {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
@@ -314,13 +330,17 @@ export function ContestantProfileModal({
                 {photoUrl ? (
                   <button
                     type="button"
-                    onClick={() => setPhotoUrl("")}
+                    onClick={() => {
+                      setPhotoUrl("");
+                      setPortraitCheck(null);
+                    }}
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[#E2E0D8] bg-white text-[#C43232] font-semibold hover:bg-[#C43232]/10 cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> Remove
                   </button>
                 ) : null}
               </div>
+              <ImageSpecHint kind="contestantPortrait" inspection={portraitCheck} />
             </div>
           </div>
 
@@ -342,6 +362,7 @@ export function ContestantProfileModal({
                   />
                 </label>
               </div>
+              <ImageSpecHint kind="galleryPhoto" inspection={galleryCheck} compact />
               {galleryPhotos.length > 0 ? (
                 <div className="grid grid-cols-4 gap-2">
                   {galleryPhotos.map((g) => (

@@ -4,6 +4,12 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { PlatformCmsSettings, PlatformMarqueeItemRow } from "@/lib/cms";
 import {
+  inspectImageFile,
+  type ImageAssetKind,
+  type ImageInspectionResult,
+} from "@/lib/image-specs";
+import { ImageSpecHint } from "@/components/admin/ImageSpecHint";
+import {
   Save,
   Upload,
   Plus,
@@ -39,6 +45,8 @@ export function AdminCmsPanel({
   );
   const [savingSettings, setSavingSettings] = useState(false);
   const [uploadingHero, setUploadingHero] = useState(false);
+  const [heroCheck, setHeroCheck] = useState<ImageInspectionResult | null>(null);
+  const [logoCheck, setLogoCheck] = useState<ImageInspectionResult | null>(null);
 
   // Marquee new/edit state
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
@@ -60,9 +68,17 @@ export function AdminCmsPanel({
 
   const handleUploadImage = async (
     file: File,
+    kind: ImageAssetKind,
+    setCheck: (res: ImageInspectionResult) => void,
     onDone: (publicUrl: string) => void,
     setBusy: (b: boolean) => void
   ) => {
+    const check = await inspectImageFile(file, kind);
+    setCheck(check);
+    if (check.blockedReason) {
+      onNotice({ kind: "err", text: check.blockedReason });
+      return;
+    }
     setBusy(true);
     try {
       const fd = new FormData();
@@ -77,7 +93,13 @@ export function AdminCmsPanel({
         return;
       }
       onDone(data.publicUrl as string);
-      onNotice({ kind: "ok", text: "Image uploaded to Supabase Storage." });
+      onNotice({
+        kind: "ok",
+        text:
+          check.warnings.length > 0
+            ? "Image uploaded (check dimension/size warning below)."
+            : "Image uploaded cleanly.",
+      });
     } catch {
       onNotice({ kind: "err", text: "Network error uploading image." });
     } finally {
@@ -377,6 +399,8 @@ export function AdminCmsPanel({
                     if (f) {
                       void handleUploadImage(
                         f,
+                        "heroSlide",
+                        setHeroCheck,
                         (url) => {
                           setForm((prev) => ({
                             ...prev,
@@ -393,6 +417,7 @@ export function AdminCmsPanel({
                 />
               </label>
             </div>
+            <ImageSpecHint kind="heroSlide" inspection={heroCheck} />
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {form.heroSlideUrls.map((slideUrl, idx) => (
@@ -680,13 +705,22 @@ export function AdminCmsPanel({
                     disabled={uploadingLogo}
                     onChange={(e) => {
                       const f = e.target.files?.[0];
-                      if (f) void handleUploadImage(f, (url) => setItemLogoUrl(url), setUploadingLogo);
+                      if (f) {
+                        void handleUploadImage(
+                          f,
+                          "orgLogo",
+                          setLogoCheck,
+                          (url) => setItemLogoUrl(url),
+                          setUploadingLogo
+                        );
+                      }
                       e.target.value = "";
                     }}
                     className="sr-only"
                   />
                 </label>
               </div>
+              <ImageSpecHint kind="orgLogo" inspection={logoCheck} compact />
             </div>
             <div>
               <label className="block font-bold text-[#575B70] uppercase mb-1">Click Link URL (Optional)</label>

@@ -16,6 +16,8 @@ import {
 } from "@/components/admin/EventProfileModal";
 import { OrgJudgingPanel } from "@/components/admin/OrgJudgingPanel";
 import { OrgTeamPanel } from "@/components/admin/OrgTeamPanel";
+import { inspectImageFile, type ImageInspectionResult } from "@/lib/image-specs";
+import { ImageSpecHint } from "@/components/admin/ImageSpecHint";
 import {
   OrgTicketingPanel,
   type OrgTicketTierRow,
@@ -195,6 +197,8 @@ export function OrgPortalClient({
   const [orgProfileBio, setOrgProfileBio] = useState(orgBio);
   const [orgProfileLogo, setOrgProfileLogo] = useState(orgLogoUrl);
   const [orgLogoUploading, setOrgLogoUploading] = useState(false);
+  const [newBannerCheck, setNewBannerCheck] = useState<ImageInspectionResult | null>(null);
+  const [orgLogoCheck, setOrgLogoCheck] = useState<ImageInspectionResult | null>(null);
   const [newTicketTierName, setNewTicketTierName] = useState("Regular Ticket");
   const [newTicketPriceGhs, setNewTicketPriceGhs] = useState("50.00");
   const [newEventDateLocal, setNewEventDateLocal] = useState("");
@@ -252,8 +256,17 @@ export function OrgPortalClient({
   const handleBannerUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setUploadingBanner(true);
     setNotice(null);
+    const check = await inspectImageFile(
+      file,
+      newEventType === "ticketed_event" ? "ticketFlyer" : "eventFlyer"
+    );
+    setNewBannerCheck(check);
+    if (check.blockedReason) {
+      e.target.value = "";
+      return;
+    }
+    setUploadingBanner(true);
     try {
       const form = new FormData();
       form.append("file", file);
@@ -479,8 +492,11 @@ export function OrgPortalClient({
   };
 
   const handleUploadOrgLogo = async (file: File) => {
-    setOrgLogoUploading(true);
     setNotice(null);
+    const check = await inspectImageFile(file, "orgLogo");
+    setOrgLogoCheck(check);
+    if (check.blockedReason) return;
+    setOrgLogoUploading(true);
     try {
       const fd = new FormData();
       fd.append("file", file);
@@ -1493,31 +1509,37 @@ export function OrgPortalClient({
                 )}
               </div>
 
-              <div className="p-3 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  {newBannerUrl ? (
-                    <img src={newBannerUrl} alt="Event banner preview" className="w-16 h-10 rounded-lg object-cover border border-[#E2E0D8]" />
-                  ) : null}
-                  <div>
-                    <span className="block font-bold text-[#11131C]">
-                      {newEventType === "ticketed_event"
-                        ? "Ticket Event Flyer (For /tickets Page)"
-                        : "Voting Event Flyer (For Events Page)"}
-                    </span>
-                    <span className="text-[11px] text-[#575B70]">JPEG / PNG / WebP up to 4 MB</span>
+              <div className="p-3 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] space-y-2">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    {newBannerUrl ? (
+                      <img src={newBannerUrl} alt="Event flyer preview" className="w-12 h-15 rounded-lg object-cover object-top border border-[#E2E0D8]" />
+                    ) : null}
+                    <div>
+                      <span className="block font-bold text-[#11131C]">
+                        {newEventType === "ticketed_event"
+                          ? "Ticket Event Flyer (For /tickets Page)"
+                          : "Voting Event Flyer (For Events Page)"}
+                      </span>
+                      <span className="text-[11px] text-[#575B70]">JPEG / PNG / WebP</span>
+                    </div>
                   </div>
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#2E269E] text-white font-bold hover:bg-[#221B7A] cursor-pointer shrink-0">
+                    {uploadingBanner ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                    <span>{uploadingBanner ? "Uploading..." : newBannerUrl ? "Replace" : "Upload"}</span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      disabled={uploadingBanner}
+                      onChange={handleBannerUpload}
+                      className="sr-only"
+                    />
+                  </label>
                 </div>
-                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#2E269E] text-white font-bold hover:bg-[#221B7A] cursor-pointer shrink-0">
-                  {uploadingBanner ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
-                  <span>{uploadingBanner ? "Uploading..." : newBannerUrl ? "Replace" : "Upload"}</span>
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    disabled={uploadingBanner}
-                    onChange={handleBannerUpload}
-                    className="sr-only"
-                  />
-                </label>
+                <ImageSpecHint
+                  kind={newEventType === "ticketed_event" ? "ticketFlyer" : "eventFlyer"}
+                  inspection={newBannerCheck}
+                />
               </div>
 
               <button
@@ -1705,7 +1727,10 @@ export function OrgPortalClient({
                     {orgProfileLogo ? (
                       <button
                         type="button"
-                        onClick={() => setOrgProfileLogo("")}
+                        onClick={() => {
+                          setOrgProfileLogo("");
+                          setOrgLogoCheck(null);
+                        }}
                         className="ml-2 text-xs text-red-600 hover:underline cursor-pointer"
                       >
                         Remove
@@ -1713,6 +1738,7 @@ export function OrgPortalClient({
                     ) : null}
                   </div>
                 </div>
+                <ImageSpecHint kind="orgLogo" inspection={orgLogoCheck} />
               </div>
 
               <div>
