@@ -488,7 +488,7 @@ export function OrgPortalClient({
       fd.append("organizationId", org.id);
       const res = await fetch("/api/v1/media/upload", { method: "POST", body: fd });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Upload failed");
+      if (!res.ok) throw new Error(data.message ?? data.error ?? "Upload failed");
       setOrgProfileLogo(data.publicUrl as string);
     } catch (err) {
       setNotice({ kind: "err", text: err instanceof Error ? err.message : "Logo upload failed" });
@@ -509,11 +509,11 @@ export function OrgPortalClient({
           organizationId: org.id,
           name: orgProfileName.trim(),
           bio: orgProfileBio.trim() || null,
-          logoPublicId: orgProfileLogo.trim() || null,
+          logoUrl: orgProfileLogo.trim() || null,
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Failed to update organiser profile");
+      if (!res.ok) throw new Error(data.message ?? data.error ?? "Failed to update organiser profile");
       setShowOrgProfileModal(false);
       setNotice({ kind: "ok", text: "Public organiser profile updated." });
       router.refresh();
