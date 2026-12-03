@@ -114,3 +114,11 @@ TekVotes uses the **Civic Ledger & Official Event Dossier** visual system across
 - **Do** keep copy plain, factual, and direct (Humanizer standard) — never expose internal database table/view names or spec codes in public UI.
 - **Don't** invent placeholder customer counts or testimonials; link to real live events and verifiable receipts.
 - **Don't** combine heavy blurred shadows with `1px` borders on routine grid cards or reintroduce purple-on-navy decorative gradients.
+
+## Media & Asset Dimensions
+
+- **Homepage Hero Slides:** `1600 × 900 px` (`16:9` landscape, min `1280 × 720 px`, under 300 KB WebP/JPG), center 80% safe zone.
+- **Competition & Ticket Event Flyers:** `1080 × 1350 px` (`4:5` portrait, min `800 × 1000 px`, under 350 KB), keep top 12% corners clear for badges and bottom 20% clear for the title gradient.
+- **Contestant Portraits:** `900 × 1200 px` (`3:4` portrait, under 250 KB), framed for `object-top` with headroom.
+- **Organiser Logos:** `512 × 512 px` (`1:1` square, under 150 KB PNG/WebP).
+- Full designer & organiser reference: `docs/Media_Asset_Size_Guide.md`.
