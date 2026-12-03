@@ -9,12 +9,28 @@ export const metadata: Metadata = {
     "Look up all past TV-... voting receipts and TT-... event tickets tied to your phone number or email, and manage your saved favourite contestants.",
 };
 
-export default async function MePage() {
+interface MePageProps {
+  searchParams: Promise<{ tab?: string }>;
+}
+
+export default async function MePage({ searchParams }: MePageProps) {
   await connection();
-  const supabase = await createClient();
+  const [params, supabase] = await Promise.all([searchParams, createClient()]);
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  return <MeClient signedInEmail={user?.email ?? null} />;
+  const rawTab = params.tab;
+  const initialTab: "tickets" | "votes" | "favourites" =
+    rawTab === "favourites" || rawTab === "votes" || rawTab === "tickets"
+      ? rawTab
+      : "tickets";
+
+  return (
+    <MeClient
+      key={initialTab}
+      signedInEmail={user?.email ?? null}
+      initialTab={initialTab}
+    />
+  );
 }

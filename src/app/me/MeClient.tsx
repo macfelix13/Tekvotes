@@ -75,9 +75,15 @@ function StatusBadge({ status }: { status: string }) {
   );
 }
 
-export function MeClient({ signedInEmail }: { signedInEmail: string | null }) {
+export function MeClient({
+  signedInEmail,
+  initialTab = "tickets",
+}: {
+  signedInEmail: string | null;
+  initialTab?: "tickets" | "votes" | "favourites";
+}) {
   const [query, setQuery] = useState("");
-  const [activeTab, setActiveTab] = useState<"tickets" | "votes" | "favourites">("tickets");
+  const [activeTab, setActiveTab] = useState<"tickets" | "votes" | "favourites">(initialTab);
   const [loading, setLoading] = useState(Boolean(signedInEmail));
   const [error, setError] = useState<string | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
@@ -135,7 +141,11 @@ export function MeClient({ signedInEmail }: { signedInEmail: string | null }) {
         setTickets(data.tickets ?? []);
         setMatchedBy(data.matchedBy ?? null);
         setHasSearched(true);
-        if ((data.tickets?.length ?? 0) === 0 && (data.votes?.length ?? 0) > 0) {
+        if (
+          initialTab === "tickets" &&
+          (data.tickets?.length ?? 0) === 0 &&
+          (data.votes?.length ?? 0) > 0
+        ) {
           setActiveTab("votes");
         }
       })
@@ -150,7 +160,7 @@ export function MeClient({ signedInEmail }: { signedInEmail: string | null }) {
     return () => {
       cancelled = true;
     };
-  }, [signedInEmail]);
+  }, [signedInEmail, initialTab]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
