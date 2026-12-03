@@ -2,22 +2,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { ImageResponse } from "next/og";
 import * as QRCode from "qrcode";
 import { getContestantTracker } from "@/lib/public-events";
+import { getCanonicalAppOrigin, isAllowedMediaFetchUrl } from "@/lib/security";
 
 export const runtime = "nodejs";
 
-function resolveOrigin(req: NextRequest): string {
-  const configured = process.env.NEXT_PUBLIC_APP_URL;
-  if (configured) return configured.replace(/\/$/, "");
-  const fwdHost = req.headers.get("x-forwarded-host");
-  const fwdProto = req.headers.get("x-forwarded-proto");
-  if (fwdHost) return `${fwdProto || "https"}://${fwdHost}`.replace(/\/$/, "");
-  return (req.nextUrl.origin || "https://tekvotes-macfelix13.vercel.app").replace(/\/$/, "");
-}
-
 async function fetchImageDataUri(url: string | null): Promise<string | null> {
-  if (!url) return null;
+  if (!url || !isAllowedMediaFetchUrl(url)) return null;
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
+    const res = await fetch(url, {
+      signal: AbortSignal.timeout(6000),
+      redirect: "error",
+    });
     if (!res.ok) return null;
     const ct = (res.headers.get("content-type") ?? "").toLowerCase();
     // Satori ImageResponse supports PNG, JPEG, and GIF reliably
@@ -63,7 +58,7 @@ export async function GET(req: NextRequest) {
   }
 
   const { event, category, contestant } = tracker;
-  const origin = resolveOrigin(req);
+  const origin = getCanonicalAppOrigin(req);
   const voteUrl = `${origin}/competitions/${event.slug}?code=${encodeURIComponent(contestant.code)}`;
   const displayDomain = origin.replace(/^https?:\/\//, "");
   const unitPriceGhs = (category.unitPriceMinor / 100).toFixed(2);

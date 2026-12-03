@@ -1,17 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { fulfillTicketOrderByReference } from "@/lib/paystack";
+import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+
+const SAFE_TICKET_REF_RE = /^TT-[0-9A-Z]{4,12}-[0-9A-Z]{4,16}(?:-[0-9]{2,4})?$/;
 
 const ORDER_SELECT =
   "id, reference, status, buyer_name, buyer_phone_e164, buyer_email, quantity, unit_price_minor, base_amount_minor, surcharge_minor, total_amount_minor, currency, channel, paid_at, created_at, events(name, slug, venue, event_date), event_ticket_tiers(name)";
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   context: { params: Promise<{ reference: string }> }
 ) {
+  const ip = getClientIp(req);
+  const limit = await checkRateLimit(`ticket-lookup:ip:${ip}`, 30, 60);
+  if (!limit.allowed) {
+    return rateLimitResponse(limit.retryAfterSeconds);
+  }
+
   const { reference } = await context.params;
   const cleaned = reference.trim().toUpperCase();
-  if (!cleaned) {
+  if (!SAFE_TICKET_REF_RE.test(cleaned)) {
     return NextResponse.json(
       { error: "INVALID_REF", message: "Enter a valid ticket reference." },
       { status: 400 }
@@ -29,7 +38,7 @@ export async function GET(
   let { data: order, error: orderErr } = await admin
     .from("ticket_orders")
     .select(ORDER_SELECT)
-    .ilike("reference", orderRef)
+    .eq("reference", orderRef)
     .maybeSingle();
 
   if (orderErr) {
@@ -45,7 +54,7 @@ export async function GET(
     const { data: passMatch } = await admin
       .from("issued_tickets")
       .select("order_id")
-      .ilike("ticket_code", cleaned)
+      .eq("ticket_code", cleaned)
       .maybeSingle();
 
     if (passMatch?.order_id) {

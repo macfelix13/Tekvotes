@@ -1,36 +1,59 @@
-import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { getCurrentUser } from "@/lib/auth";
+import { checkBotProtection } from "@/lib/bot-protection";
+import { normalizeGhanaPhone } from "@/lib/phone";
+import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import {
+  getCanonicalAppOrigin,
+  isSafeHttpUrl,
+  validateStrongPassword,
+} from "@/lib/security";
 import { createAdminClient } from "@/lib/supabase/server";
 
-const applySchema = z.object({
-  applicantName: z.string().min(2, "Name is too short"),
-  applicantEmail: z.string().email("Invalid email address"),
-  applicantPhone: z.string().min(8, "Invalid phone number"),
-  password: z.string().min(8, "Password must be at least 8 characters"),
-  orgName: z.string().min(2).max(120),
-  orgType: z.string().optional(),
-  description: z.string().optional(),
-  website: z.string().url().optional().or(z.literal("")),
-});
-
-function normalizePhone(raw: string): string | null {
-  const cleaned = raw.replace(/[\s()-]/g, "");
-  if (/^\+[1-9][0-9]{7,14}$/.test(cleaned)) return cleaned;
-  if (/^0[0-9]{9}$/.test(cleaned)) return `+233${cleaned.slice(1)}`;
-  if (/^233[0-9]{9}$/.test(cleaned)) return `+${cleaned}`;
-  return null;
-}
+const applySchema = z
+  .object({
+    applicantName: z.string().trim().min(2, "Name is too short").max(120),
+    applicantEmail: z.string().trim().email("Invalid email address").max(160),
+    applicantPhone: z.string().trim().min(8, "Invalid phone number").max(24),
+    password: z.string().min(8, "Password must be at least 8 characters").max(128),
+    orgName: z.string().trim().min(2, "Organization name is too short").max(120),
+    orgType: z
+      .enum(["beauty_pageant", "award_show", "talent_show", "campus_contest", "other"])
+      .optional(),
+    description: z.string().trim().max(2000).optional(),
+    website: z
+      .string()
+      .trim()
+      .max(500)
+      .refine((v) => v === "" || isSafeHttpUrl(v), "Website must be a valid https:// URL")
+      .optional()
+      .or(z.literal("")),
+    _hp: z.string().max(200).optional(),
+  })
+  .strict();
 
 export async function POST(req: NextRequest) {
   try {
-    const json = await req.json();
+    const json = await req.json().catch(() => null);
     const parsed = applySchema.safeParse(json);
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: { code: "VALIDATION_FAILED", message: parsed.error.issues[0].message } },
+        { error: { code: "VALIDATION_FAILED", message: parsed.error.issues[0]?.message || "Invalid input." } },
         { status: 400 }
+      );
+    }
+
+    const bot = await checkBotProtection(req, parsed.data._hp);
+    if (bot.blocked && bot.response) return bot.response;
+
+    const ip = getClientIp(req);
+    const limit = await checkRateLimit(`apply:ip:${ip}`, 5, 3600);
+    if (!limit.allowed) {
+      return rateLimitResponse(
+        limit.retryAfterSeconds,
+        "Too many applications submitted from your network. Please try again later."
       );
     }
 
@@ -45,40 +68,78 @@ export async function POST(req: NextRequest) {
       website,
     } = parsed.data;
 
-    const phoneE164 = normalizePhone(applicantPhone);
-    const supabase = createAdminClient();
-    const normalizedEmail = applicantEmail.trim().toLowerCase();
+    const passwordErr = validateStrongPassword(password);
+    if (passwordErr) {
+      return NextResponse.json(
+        { error: { code: "WEAK_PASSWORD", message: passwordErr } },
+        { status: 400 }
+      );
+    }
 
-    // 1. Find existing profile or create confirmed Auth user (on_auth_user_created creates profiles row)
+    const phoneE164 = normalizeGhanaPhone(applicantPhone);
+    if (!phoneE164) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "INVALID_PHONE",
+            message: "Enter a valid Ghanaian mobile number (e.g. 0241234567 or +233241234567).",
+          },
+        },
+        { status: 400 }
+      );
+    }
+
+    const supabase = createAdminClient();
+    const normalizedEmail = applicantEmail.toLowerCase();
+    const currentUser = await getCurrentUser();
+
     const { data: existingProfile } = await supabase
       .from("profiles")
       .select("id")
       .eq("email", normalizedEmail)
       .maybeSingle();
 
-    let userId = existingProfile?.id as string | undefined;
-    let accountCreated = false;
+    let userId: string | undefined;
 
-    if (!userId) {
+    if (existingProfile) {
+      if (!currentUser || currentUser.id !== existingProfile.id) {
+        return NextResponse.json(
+          {
+            error: {
+              code: "ACCOUNT_EXISTS",
+              message:
+                "An account with this email already exists. Sign in first before submitting another application.",
+            },
+          },
+          { status: 409 }
+        );
+      }
+      userId = existingProfile.id as string;
+    } else {
       const { data: created, error: authErr } = await supabase.auth.admin.createUser({
         email: normalizedEmail,
-        password: password || randomBytes(24).toString("base64url"),
-        email_confirm: true,
+        password,
+        email_confirm: false,
         user_metadata: { full_name: applicantName },
       });
 
-      if (created?.user?.id) {
-        userId = created.user.id;
-        accountCreated = true;
-      } else {
-        // Handle case where user already exists in auth.users without profile email match
-        const { data: listData } = await supabase.auth.admin.listUsers({ perPage: 1000 });
-        const matched = listData?.users?.find((u) => u.email?.toLowerCase() === normalizedEmail);
-        if (!matched) {
-          throw authErr ?? new Error("Could not provision applicant account");
+      if (authErr || !created?.user?.id) {
+        if (authErr?.message?.toLowerCase().includes("already")) {
+          return NextResponse.json(
+            {
+              error: {
+                code: "ACCOUNT_EXISTS",
+                message:
+                  "An account with this email already exists. Sign in first before submitting an application.",
+              },
+            },
+            { status: 409 }
+          );
         }
-        userId = matched.id;
+        throw authErr ?? new Error("Could not provision applicant account");
       }
+
+      userId = created.user.id;
 
       const { error: profileUpsertErr } = await supabase.from("profiles").upsert(
         {
@@ -89,6 +150,7 @@ export async function POST(req: NextRequest) {
         },
         { onConflict: "id" }
       );
+
       if (profileUpsertErr?.code === "23505") {
         await supabase.from("profiles").upsert(
           {
@@ -99,27 +161,48 @@ export async function POST(req: NextRequest) {
           { onConflict: "id" }
         );
       }
-    } else if (phoneE164) {
-      const { error: profileUpdateErr } = await supabase
-        .from("profiles")
-        .update({ display_name: applicantName, phone_e164: phoneE164 })
-        .eq("id", userId);
-      if (profileUpdateErr?.code === "23505") {
-        await supabase
-          .from("profiles")
-          .update({ display_name: applicantName })
-          .eq("id", userId);
+
+      // Send email confirmation link via Resend if configured
+      const resendKey = process.env.RESEND_API_KEY;
+      if (resendKey) {
+        try {
+          const { data: linkData } = await supabase.auth.admin.generateLink({
+            type: "magiclink",
+            email: normalizedEmail,
+          });
+          if (linkData?.properties?.hashed_token) {
+            const origin = getCanonicalAppOrigin(req);
+            const confirmUrl = `${origin}/auth/callback?token_hash=${encodeURIComponent(
+              linkData.properties.hashed_token
+            )}&type=magiclink&next=${encodeURIComponent("/org")}`;
+            const fromEmail = process.env.NOTIFICATIONS_FROM_EMAIL || "onboarding@resend.dev";
+            await fetch("https://api.resend.com/emails", {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${resendKey}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                from: fromEmail,
+                to: [normalizedEmail],
+                subject: "Confirm your TekVotes Organiser Email",
+                html: `<p>Hello ${applicantName.replace(/[<>&"]/g, "")},</p><p>Your TekVotes organiser application for <strong>${orgName.replace(/[<>&"]/g, "")}</strong> has been received.</p><p><a href="${confirmUrl}">Click here to verify your email address</a></p>`,
+              }),
+            }).catch(() => null);
+          }
+        } catch {
+          // Non-fatal if confirmation email could not be queued
+        }
       }
     }
 
-    // 2. Insert organization application
     const { data: appData, error: appErr } = await supabase
       .from("organization_applications")
       .insert({
         applicant_user_id: userId,
         applicant_name: applicantName,
         applicant_email: normalizedEmail,
-        applicant_phone: phoneE164 ?? applicantPhone,
+        applicant_phone: phoneE164,
         org_name: orgName,
         org_type: orgType || "beauty_pageant",
         description: description || null,
@@ -144,20 +227,16 @@ export async function POST(req: NextRequest) {
       throw appErr;
     }
 
-    return NextResponse.json({ success: true, accountCreated, data: appData }, { status: 201 });
+    return NextResponse.json({ success: true, data: appData }, { status: 201 });
   } catch (err: unknown) {
-    const rawMessage =
-      err instanceof Error
-        ? err.message
-        : typeof err === "object" && err !== null && "message" in err
-        ? String((err as { message: unknown }).message)
-        : "Failed to process application";
-    console.error("org-application persist failed:", rawMessage);
-    const safeMessage = rawMessage.includes("SUPABASE_SERVICE_ROLE_KEY")
-      ? "Server configuration error: missing SUPABASE_SERVICE_ROLE_KEY in environment."
-      : rawMessage || "We could not save your application. Please try again shortly.";
+    console.error("org-application persist failed:", err instanceof Error ? err.message : err);
     return NextResponse.json(
-      { error: { code: "APPLICATION_FAILED", message: safeMessage } },
+      {
+        error: {
+          code: "APPLICATION_FAILED",
+          message: "We could not save your application. Please try again shortly.",
+        },
+      },
       { status: 500 }
     );
   }

@@ -2,6 +2,17 @@ import { type NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
 export async function updateSession(request: NextRequest) {
+  const fwdProto = request.headers.get("x-forwarded-proto");
+  const host = request.headers.get("host") ?? "";
+  const isLocalHost =
+    host.startsWith("localhost") || host.startsWith("127.0.0.1");
+
+  if (process.env.NODE_ENV === "production" && fwdProto === "http" && !isLocalHost) {
+    const httpsUrl = request.nextUrl.clone();
+    httpsUrl.protocol = "https:";
+    return NextResponse.redirect(httpsUrl, 308);
+  }
+
   let supabaseResponse = NextResponse.next({
     request,
   });
@@ -26,7 +37,11 @@ export async function updateSession(request: NextRequest) {
           request,
         });
         cookiesToSet.forEach(({ name, value, options }) =>
-          supabaseResponse.cookies.set(name, value, options)
+          supabaseResponse.cookies.set(name, value, {
+            ...options,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: options?.sameSite ?? "lax",
+          })
         );
       },
     },

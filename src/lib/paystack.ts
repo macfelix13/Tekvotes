@@ -8,6 +8,9 @@ export function getPaystackSecretKey(): string {
   if (!key) {
     throw new Error("PAYSTACK_SECRET_KEY is not configured");
   }
+  if (process.env.VERCEL_ENV === "preview" && key.startsWith("sk_live_")) {
+    throw new Error("Live Paystack secret key is not permitted in preview environments");
+  }
   return key;
 }
 
@@ -242,7 +245,7 @@ export async function fulfillTicketOrderByReference(reference: string): Promise<
   const { data: order, error: orderErr } = await supabase
     .from("ticket_orders")
     .select("id, reference, status, total_amount_minor, currency")
-    .ilike("reference", reference.trim())
+    .eq("reference", reference.trim().toUpperCase())
     .maybeSingle();
 
   if (orderErr) throw new Error(orderErr.message);
@@ -486,17 +489,17 @@ async function sendVoterReceiptEmail(
         <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 24px; border: 1px solid #D9DBEA; border-radius: 16px;">
           <h2 style="color: #0E1030; margin-bottom: 8px;">Vote Credited Successfully</h2>
           <p style="color: #5B5F85; font-size: 14px;">
-            Thank you for voting in <strong>${receipt.eventName}</strong>.
+            Thank you for voting in <strong>${escapeHtml(receipt.eventName)}</strong>.
           </p>
           <table style="width: 100%; font-size: 13px; border-collapse: collapse; margin: 16px 0;">
-            <tr><td style="padding: 6px 0; color: #5B5F85;">Reference</td><td style="font-weight: bold; text-align: right;">${receipt.reference}</td></tr>
-            <tr><td style="padding: 6px 0; color: #5B5F85;">Contestant</td><td style="font-weight: bold; text-align: right;">${receipt.contestantName} (${receipt.contestantCode})</td></tr>
-            <tr><td style="padding: 6px 0; color: #5B5F85;">Category</td><td style="text-align: right;">${receipt.categoryName}</td></tr>
+            <tr><td style="padding: 6px 0; color: #5B5F85;">Reference</td><td style="font-weight: bold; text-align: right;">${escapeHtml(receipt.reference)}</td></tr>
+            <tr><td style="padding: 6px 0; color: #5B5F85;">Contestant</td><td style="font-weight: bold; text-align: right;">${escapeHtml(receipt.contestantName)} (${escapeHtml(receipt.contestantCode)})</td></tr>
+            <tr><td style="padding: 6px 0; color: #5B5F85;">Category</td><td style="text-align: right;">${escapeHtml(receipt.categoryName)}</td></tr>
             <tr><td style="padding: 6px 0; color: #5B5F85;">Votes Credited</td><td style="font-weight: bold; color: #4B35E0; text-align: right;">${receipt.votes}</td></tr>
-            <tr><td style="padding: 6px 0; color: #5B5F85;">Total Paid</td><td style="font-weight: bold; text-align: right;">${totalFormatted}</td></tr>
+            <tr><td style="padding: 6px 0; color: #5B5F85;">Total Paid</td><td style="font-weight: bold; text-align: right;">${escapeHtml(totalFormatted)}</td></tr>
           </table>
           <p style="color: #8A8EAE; font-size: 11px; word-break: break-all;">
-            Audit Hash: ${auditHash}
+            Audit Hash: ${escapeHtml(auditHash)}
           </p>
           <div style="text-align: center; margin-top: 18px;">
             <a href="${appOrigin}/api/v1/receipts/pdf?ref=${encodeURIComponent(receipt.reference)}" style="display: inline-block; background: #0E1030; color: #F2A900; text-decoration: none; font-weight: bold; font-size: 13px; padding: 11px 18px; border-radius: 10px; margin: 4px;">

@@ -3,17 +3,32 @@ import { z } from "zod";
 import { requireApiSuperAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { mapCmsRow } from "@/lib/cms";
+import { isSafeHttpUrl } from "@/lib/security";
+
+const safeLinkSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((v) => v === "" || isSafeHttpUrl(v, { allowRelative: true }), "Invalid URL")
+  .optional();
+
+const safeMediaUrlSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(1000)
+  .refine((v) => isSafeHttpUrl(v, { allowRelative: true }), "Image URL must use https:// or a relative / path");
 
 const CmsPatchSchema = z.object({
   announcementEnabled: z.boolean().optional(),
   announcementText: z.string().trim().max(300).optional(),
-  announcementLink: z.string().trim().max(500).optional(),
+  announcementLink: safeLinkSchema,
   heroTitle: z.string().trim().min(2).max(200).optional(),
   heroHighlight: z.string().trim().min(1).max(80).optional(),
   heroHighlightWords: z.array(z.string().trim().min(1).max(60)).min(1).max(12).optional(),
   heroSubtitle: z.string().trim().min(10).max(600).optional(),
-  heroImageUrl: z.string().trim().min(1).max(1000).optional(),
-  heroSlideUrls: z.array(z.string().trim().min(1).max(1000)).min(1).max(10).optional(),
+  heroImageUrl: safeMediaUrlSchema.optional(),
+  heroSlideUrls: z.array(safeMediaUrlSchema).min(1).max(10).optional(),
   heroPrimaryCta: z.string().trim().min(2).max(60).optional(),
   heroSecondaryCta: z.string().trim().min(2).max(60).optional(),
   marqueeEnabled: z.boolean().optional(),
@@ -94,7 +109,8 @@ export async function PATCH(req: NextRequest) {
     .single();
 
   if (error) {
-    return NextResponse.json({ error: "CMS_UPDATE_FAILED", message: error.message }, { status: 500 });
+    console.error("CMS update failed:", error.message);
+    return NextResponse.json({ error: "CMS_UPDATE_FAILED", message: "Failed to save CMS settings." }, { status: 500 });
   }
 
   return NextResponse.json({ settings: mapCmsRow(saved as Record<string, unknown>) });

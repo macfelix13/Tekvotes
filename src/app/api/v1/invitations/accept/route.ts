@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
+import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import { validateStrongPassword } from "@/lib/security";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const AcceptBodySchema = z.object({
@@ -100,6 +102,12 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const ip = getClientIp(req);
+  const limit = await checkRateLimit(`invite-accept:ip:${ip}`, 10, 900);
+  if (!limit.allowed) {
+    return rateLimitResponse(limit.retryAfterSeconds);
+  }
+
   const body = await req.json().catch(() => null);
   const parsed = AcceptBodySchema.safeParse(body);
   if (!parsed.success) {
@@ -107,6 +115,16 @@ export async function POST(req: NextRequest) {
       { error: "VALIDATION_ERROR", message: parsed.error.issues[0]?.message || "Invalid input." },
       { status: 400 }
     );
+  }
+
+  if (parsed.data.password) {
+    const pwErr = validateStrongPassword(parsed.data.password);
+    if (pwErr) {
+      return NextResponse.json(
+        { error: "WEAK_PASSWORD", message: pwErr },
+        { status: 400 }
+      );
+    }
   }
 
   const tokenHash = createHash("sha256").update(parsed.data.token).digest("hex");

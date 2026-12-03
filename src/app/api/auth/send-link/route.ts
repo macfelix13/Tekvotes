@@ -1,19 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/server";
+import { checkBotProtection } from "@/lib/bot-protection";
+import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import { getCanonicalAppOrigin, sanitizeRelativeRedirect } from "@/lib/security";
 
-const SendLinkSchema = z.object({
-  email: z.string().email("Enter a valid email address."),
-  purpose: z.enum(["magic", "reset"]),
-  redirectTo: z.string().optional(),
-});
-
-function safeNext(raw?: string): string {
-  if (!raw) return "/org";
-  const trimmed = raw.trim();
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return "/org";
-  return trimmed;
-}
+const SendLinkSchema = z
+  .object({
+    email: z.string().trim().email("Enter a valid email address.").max(160),
+    purpose: z.enum(["magic", "reset"]),
+    redirectTo: z.string().max(300).optional(),
+    _hp: z.string().max(200).optional(),
+  })
+  .strict();
 
 export async function POST(req: NextRequest) {
   try {
@@ -26,10 +25,36 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const email = parsed.data.email.trim().toLowerCase();
+    const bot = await checkBotProtection(req, parsed.data._hp);
+    if (bot.blocked && bot.response) return bot.response;
+
+    const email = parsed.data.email.toLowerCase();
+    const ip = getClientIp(req);
+
+    const [ipLimit, emailLimit] = await Promise.all([
+      checkRateLimit(`send-link:ip:${ip}`, 5, 900),
+      checkRateLimit(`send-link:email:${email}`, 3, 900),
+    ]);
+
+    if (!ipLimit.allowed) {
+      return rateLimitResponse(
+        ipLimit.retryAfterSeconds,
+        "Too many link requests from your network. Please wait 15 minutes."
+      );
+    }
+    if (!emailLimit.allowed) {
+      return rateLimitResponse(
+        emailLimit.retryAfterSeconds,
+        "Please wait 15 minutes before requesting another email link."
+      );
+    }
+
     const purpose = parsed.data.purpose;
-    const nextPath = purpose === "reset" ? "/auth/reset-password" : safeNext(parsed.data.redirectTo);
-    const origin = req.nextUrl.origin;
+    const nextPath =
+      purpose === "reset"
+        ? "/auth/reset-password"
+        : sanitizeRelativeRedirect(parsed.data.redirectTo, "/org");
+    const origin = getCanonicalAppOrigin(req);
 
     const admin = createAdminClient();
     const { data, error } = await admin.auth.admin.generateLink({
@@ -37,11 +62,9 @@ export async function POST(req: NextRequest) {
       email,
     });
 
+    // Never reveal whether an email account exists
     if (error || !data?.properties?.hashed_token) {
-      return NextResponse.json(
-        { error: error?.message || "Could not generate sign-in link for this email." },
-        { status: 400 }
-      );
+      return NextResponse.json({ ok: true, provider: "resend" });
     }
 
     const otpType = purpose === "reset" ? "recovery" : "magiclink";
@@ -62,7 +85,7 @@ export async function POST(req: NextRequest) {
             Click the button below to ${purpose === "reset" ? "set a new password for" : "sign in to"} your TekVotes workspace:
           </p>
           <p style="margin: 24px 0;">
-            <a href="${callbackUrl}" style="background: #4B35E0; color: #ffffff; text-decoration: none; padding: 12px 20px; border-radius: 10px; font-weight: bold; font-size: 14px; display: inline-block;">
+            <a href="${callbackUrl}" style="background: #2E269E; color: #ffffff; text-decoration: none; padding: 12px 20px; border-radius: 10px; font-weight: bold; font-size: 14px; display: inline-block;">
               ${purpose === "reset" ? "Set Password" : "Sign In to TekVotes"}
             </a>
           </p>
@@ -94,7 +117,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ ok: false, fallbackRequired: true }, { status: 200 });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Failed to send sign-in link.";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("send-link error:", err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: "Failed to process sign-in link request." }, { status: 500 });
   }
 }

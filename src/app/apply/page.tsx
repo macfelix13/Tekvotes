@@ -16,10 +16,10 @@ export default function ApplyPage() {
     orgType: "beauty_pageant",
     description: "",
     website: "",
+    _hp: "",
   });
 
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
-  const [accountCreated, setAccountCreated] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -53,16 +53,16 @@ export default function ApplyPage() {
           orgType: formData.orgType,
           description: formData.description,
           website: formData.website,
+          _hp: formData._hp,
         }),
       });
 
       const data = await res.json().catch(() => null);
 
       if (!res.ok) {
-        throw new Error(data?.error?.message || "Failed to submit application");
+        throw new Error(data?.error?.message || data?.message || "Failed to submit application");
       }
 
-      setAccountCreated(Boolean(data?.accountCreated));
       setStatus("success");
     } catch (err: unknown) {
       setStatus("error");
@@ -93,20 +93,10 @@ export default function ApplyPage() {
                 </div>
                 <h3 className="font-heading font-bold text-xl text-[#11131C]">Application Submitted!</h3>
                 <p className="text-sm text-[#575B70] max-w-md mx-auto">
-                  {accountCreated ? (
-                    <>
-                      Your organizer account has been created for{" "}
-                      <strong className="text-[#11131C]">{formData.applicantEmail}</strong>. Sign in at{" "}
-                      <code className="font-mono text-[#2E269E]">/auth/login</code> using your email and the password
-                      you just set. Your Organiser Portal unlocks as soon as Super Admin approves your application.
-                    </>
-                  ) : (
-                    <>
-                      Your application has been saved for Super Admin review. Sign in at{" "}
-                      <code className="font-mono text-[#2E269E]">/auth/login</code> using your existing password (or
-                      Email Magic Link) to check your approval status.
-                    </>
-                  )}
+                  Your application for <strong className="text-[#11131C]">{formData.orgName}</strong> has been
+                  received for Super Admin review. Check your inbox at{" "}
+                  <strong className="text-[#11131C]">{formData.applicantEmail}</strong> to verify your email, then sign
+                  in at <code className="font-mono text-[#2E269E]">/auth/login</code> once approved.
                 </p>
                 <div className="pt-3 flex flex-wrap items-center justify-center gap-3">
                   <Link
@@ -125,6 +115,17 @@ export default function ApplyPage() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="hidden" aria-hidden="true">
+                  <label htmlFor="apply_company_fax">Fax</label>
+                  <input
+                    id="apply_company_fax"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={formData._hp}
+                    onChange={(e) => setFormData({ ...formData, _hp: e.target.value })}
+                  />
+                </div>
                 {status === "error" && (
                   <div className="p-4 rounded-xl bg-[#C43232]/10 border border-[#C43232]/20 flex items-start gap-3 text-sm text-[#C43232]">
                     <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />

@@ -27,6 +27,7 @@ import {
   Calendar,
   MapPin,
   Trash2,
+  Lock,
 } from "lucide-react";
 
 const fmtMoney = (minor: number, currency = "GHS") =>
@@ -330,13 +331,23 @@ export function MeClient({
                       <div className="text-[11px] text-[#575B70]">
                         Ordered {fmtDate(t.createdAt)}
                       </div>
-                      <Link
-                        href={`/verify?ref=${encodeURIComponent(t.reference)}`}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2E269E] hover:underline"
-                      >
-                        <span>View Pass &amp; Receipt</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </Link>
+                      {t.passesLocked ? (
+                        <Link
+                          href="/auth/login?redirectTo=/me"
+                          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2E269E] hover:underline"
+                        >
+                          <Lock className="w-3.5 h-3.5" />
+                          <span>Sign in to reveal QR pass</span>
+                        </Link>
+                      ) : (
+                        <Link
+                          href={`/verify?ref=${encodeURIComponent(t.reference)}`}
+                          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2E269E] hover:underline"
+                        >
+                          <span>View Pass &amp; Receipt</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </Link>
+                      )}
                     </div>
                   </div>
 
@@ -355,15 +366,24 @@ export function MeClient({
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
                             <StatusBadge status={p.status} />
-                            <a
-                              href={`/api/v1/tickets/qr?code=${encodeURIComponent(p.ticketCode)}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              title="Open QR Code"
-                              className="p-1.5 rounded-lg bg-white border border-[#E2E0D8] text-[#2E269E] hover:bg-[#ECEBFF]"
-                            >
-                              <QrCode className="w-4 h-4" />
-                            </a>
+                            {t.passesLocked ? (
+                              <span
+                                title="Sign in to unlock QR code"
+                                className="p-1.5 rounded-lg bg-white border border-[#E2E0D8] text-[#575B70]"
+                              >
+                                <Lock className="w-4 h-4" />
+                              </span>
+                            ) : (
+                              <a
+                                href={`/api/v1/tickets/qr?code=${encodeURIComponent(p.ticketCode)}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                title="Open QR Code"
+                                className="p-1.5 rounded-lg bg-white border border-[#E2E0D8] text-[#2E269E] hover:bg-[#ECEBFF]"
+                              >
+                                <QrCode className="w-4 h-4" />
+                              </a>
+                            )}
                           </div>
                         </div>
                       ))}

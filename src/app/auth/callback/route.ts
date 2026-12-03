@@ -1,20 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
-
-function safeNextPath(raw: string | null): string {
-  if (!raw) return "/org";
-  const trimmed = raw.trim();
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return "/org";
-  return trimmed;
-}
+import { sanitizeRelativeRedirect } from "@/lib/security";
 
 export async function GET(request: NextRequest) {
   const url = request.nextUrl;
   const code = url.searchParams.get("code");
   const tokenHash = url.searchParams.get("token_hash");
   const type = url.searchParams.get("type") as EmailOtpType | null;
-  const nextPath = safeNextPath(url.searchParams.get("next"));
+  const nextPath = sanitizeRelativeRedirect(url.searchParams.get("next"), "/org");
 
   const supabase = await createClient();
 

@@ -2,6 +2,7 @@ import { randomBytes, randomInt } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireApiOrgPerm } from "@/lib/auth";
+import { decryptSensitive, encryptSensitive, hashSecretScrypt } from "@/lib/security";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const CreateScannerSchema = z.object({
@@ -33,7 +34,7 @@ export async function GET(req: NextRequest) {
   const admin = createAdminClient();
   const { data: rows, error } = await admin
     .from("event_gate_scanners")
-    .select("id, event_id, label, pin_code, access_token, active, scans_count, last_used_at, created_at, events(name, public_code)")
+    .select("id, event_id, label, pin_code, pin_encrypted, access_token, active, scans_count, last_used_at, created_at, events(name, public_code)")
     .eq("organization_id", organizationId)
     .order("created_at", { ascending: false });
 
@@ -53,13 +54,16 @@ export async function GET(req: NextRequest) {
   const scanners = visibleRows.map((r) => {
     const evRaw = r.events as EvEmbed;
     const ev = Array.isArray(evRaw) ? evRaw[0] : evRaw;
+    const decryptedPin = r.pin_encrypted
+      ? decryptSensitive(String(r.pin_encrypted))
+      : null;
     return {
       id: r.id as string,
       eventId: r.event_id as string,
       eventName: ev?.name ?? "Event",
       eventCode: ev?.public_code ?? "",
       label: String(r.label),
-      pinCode: String(r.pin_code),
+      pinCode: decryptedPin ?? String(r.pin_code ?? "••••••"),
       accessToken: String(r.access_token),
       active: Boolean(r.active),
       scansCount: Number(r.scans_count ?? 0),
@@ -102,6 +106,9 @@ export async function POST(req: NextRequest) {
   }
 
   const pinCode = String(randomInt(100000, 1000000));
+  const pinHash = hashSecretScrypt(pinCode);
+  const pinEncrypted = encryptSensitive(pinCode);
+  const maskedPin = `••••${pinCode.slice(-2)}`;
   const accessToken = randomBytes(18).toString("hex");
 
   const { data: created, error } = await admin
@@ -110,12 +117,14 @@ export async function POST(req: NextRequest) {
       organization_id: organizationId,
       event_id: eventId,
       label,
-      pin_code: pinCode,
+      pin_code: maskedPin,
+      pin_hash: pinHash,
+      pin_encrypted: pinEncrypted,
       access_token: accessToken,
       active: true,
       created_by: auth.user.id,
     })
-    .select("id, event_id, label, pin_code, access_token, active, scans_count, last_used_at, created_at")
+    .select("id, event_id, label, access_token, active, scans_count, last_used_at, created_at")
     .single();
 
   if (error) {
@@ -130,7 +139,7 @@ export async function POST(req: NextRequest) {
         eventName: String(ev.name),
         eventCode: String(ev.public_code),
         label: String(created.label),
-        pinCode: String(created.pin_code),
+        pinCode,
         accessToken: String(created.access_token),
         active: Boolean(created.active),
         scansCount: Number(created.scans_count ?? 0),

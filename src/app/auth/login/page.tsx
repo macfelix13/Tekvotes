@@ -10,7 +10,14 @@ import { ShieldCheck, Lock, Mail, Sparkles, Loader2, CheckCircle2, AlertCircle }
 function sanitizeRedirect(raw: string | null): string {
   if (!raw) return "/org";
   const trimmed = raw.trim();
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return "/org";
+  if (
+    !trimmed.startsWith("/") ||
+    trimmed.startsWith("//") ||
+    trimmed.includes("\\") ||
+    /[\r\n\0]/.test(trimmed)
+  ) {
+    return "/org";
+  }
   return trimmed;
 }
 
@@ -24,6 +31,7 @@ function LoginFormContent() {
   const [mode, setMode] = useState<"password" | "magic" | "reset">("password");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [websiteTrap, setWebsiteTrap] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState(
     urlError === "auth_callback_failed"
@@ -55,6 +63,7 @@ function LoginFormContent() {
             email: trimmedEmail,
             purpose: mode,
             redirectTo,
+            _hp: websiteTrap,
           }),
         });
         const data = await res.json().catch(() => null);
@@ -107,24 +116,23 @@ function LoginFormContent() {
         return;
       }
 
-      const { error } = await supabase.auth.signInWithPassword({
-        email: trimmedEmail,
-        password,
+      const loginRes = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: trimmedEmail,
+          password,
+          redirectTo: rawRedirect ? redirectTo : undefined,
+          _hp: websiteTrap,
+        }),
       });
-      if (error) {
-        setErrorMsg(error.message);
+      const loginData = await loginRes.json().catch(() => null);
+      if (!loginRes.ok) {
+        setErrorMsg(loginData?.message || "Invalid email or password.");
         return;
       }
 
-      let target = redirectTo;
-      if (!rawRedirect) {
-        const landingRes = await fetch("/api/auth/landing").catch(() => null);
-        const landingData = landingRes ? await landingRes.json().catch(() => null) : null;
-        if (landingData?.redirectTo) {
-          target = landingData.redirectTo;
-        }
-      }
-
+      const target = sanitizeRedirect(loginData?.redirectTo || redirectTo);
       router.push(target);
       router.refresh();
     } catch {
@@ -193,6 +201,17 @@ function LoginFormContent() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="hidden" aria-hidden="true">
+              <label htmlFor="login_company_site">Website</label>
+              <input
+                id="login_company_site"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={websiteTrap}
+                onChange={(e) => setWebsiteTrap(e.target.value)}
+              />
+            </div>
             {errorMsg ? (
               <div className="p-3.5 rounded-xl bg-[#C43232]/10 border border-[#C43232]/20 flex items-start gap-2.5 text-xs font-medium text-[#C43232]">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />

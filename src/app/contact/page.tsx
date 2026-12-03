@@ -11,6 +11,7 @@ export default function ContactPage() {
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
+  const [websiteTrap, setWebsiteTrap] = useState("");
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
   const [supportEmail, setSupportEmail] = useState("frametek93@gmail.com");
@@ -34,7 +35,7 @@ export default function ContactPage() {
       const res = await fetch("/api/v1/public/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, subject, message }),
+        body: JSON.stringify({ name, email, subject, message, _hp: websiteTrap }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) {
@@ -141,6 +142,17 @@ export default function ContactPage() {
                 ) : null}
 
                 <form onSubmit={handleSubmit} className="space-y-4">
+                  <div className="hidden" aria-hidden="true">
+                    <label htmlFor="contact_company_url">Company URL</label>
+                    <input
+                      id="contact_company_url"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={websiteTrap}
+                      onChange={(e) => setWebsiteTrap(e.target.value)}
+                    />
+                  </div>
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-semibold text-[#11131C] mb-1.5">

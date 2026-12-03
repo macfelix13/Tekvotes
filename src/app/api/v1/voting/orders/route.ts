@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { createAdminClient } from "@/lib/supabase/server";
+import { checkBotProtection } from "@/lib/bot-protection";
 import { initializePaystackTransaction } from "@/lib/paystack";
 import { normalizeGhanaPhone } from "@/lib/phone";
+import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import { getCanonicalAppOrigin } from "@/lib/security";
+import { createAdminClient } from "@/lib/supabase/server";
 
 const CreateOrderSchema = z
   .object({
@@ -15,19 +18,6 @@ const CreateOrderSchema = z
   .refine((d) => Boolean(d.packageId || d.voteQuantity), {
     message: "Either packageId or voteQuantity is required",
   });
-
-function resolveOrigin(req: NextRequest): string {
-  const fwdHost = req.headers.get("x-forwarded-host");
-  const fwdProto = req.headers.get("x-forwarded-proto");
-  if (fwdHost) {
-    return `${fwdProto || "https"}://${fwdHost}`;
-  }
-  const host = req.headers.get("host");
-  if (host) {
-    return `${req.nextUrl.protocol.replace(":", "") || "https"}://${host}`;
-  }
-  return req.nextUrl.origin;
-}
 
 function mapDomainError(message: string): { status: number; code: string; userMessage: string } {
   if (message.includes("CATEGORY_ENTRY_NOT_FOUND") || message.includes("PACKAGE_NOT_FOUND")) {
@@ -50,6 +40,15 @@ function mapDomainError(message: string): { status: number; code: string; userMe
 
 export async function POST(req: NextRequest) {
   try {
+    const bot = await checkBotProtection(req);
+    if (bot.blocked && bot.response) return bot.response;
+
+    const ip = getClientIp(req);
+    const limit = await checkRateLimit(`checkout:ip:${ip}`, 30, 60);
+    if (!limit.allowed) {
+      return rateLimitResponse(limit.retryAfterSeconds);
+    }
+
     const body = await req.json().catch(() => null);
     if (!body) {
       return NextResponse.json({ error: "INVALID_JSON", message: "Invalid JSON payload." }, { status: 400 });
@@ -212,7 +211,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 4. Initialize Paystack transaction
-    const origin = resolveOrigin(req);
+    const origin = getCanonicalAppOrigin(req);
     const callbackUrl = `${origin}/verify?ref=${encodeURIComponent(order.reference)}`;
     const paystackEmail = cleanEmail || `voter-${phoneE164.replace(/\D/g, "")}@voters.tekvotes.app`;
 

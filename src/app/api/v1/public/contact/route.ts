@@ -1,12 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { checkBotProtection } from "@/lib/bot-protection";
+import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 
-const ContactSchema = z.object({
-  name: z.string().trim().min(2, "Please enter your name").max(120),
-  email: z.string().email("Please enter a valid email address"),
-  subject: z.string().trim().min(3, "Please enter a subject").max(150),
-  message: z.string().trim().min(10, "Message must be at least 10 characters").max(2000),
-});
+const ContactSchema = z
+  .object({
+    name: z.string().trim().min(2, "Please enter your name").max(120),
+    email: z.string().trim().email("Please enter a valid email address").max(160),
+    subject: z.string().trim().min(3, "Please enter a subject").max(150),
+    message: z.string().trim().min(10, "Message must be at least 10 characters").max(2000),
+    _hp: z.string().max(200).optional(),
+  })
+  .strict();
 
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
@@ -15,6 +20,18 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       { error: "VALIDATION_ERROR", message: parsed.error.issues[0]?.message || "Invalid inquiry details." },
       { status: 400 }
+    );
+  }
+
+  const bot = await checkBotProtection(req, parsed.data._hp);
+  if (bot.blocked && bot.response) return bot.response;
+
+  const ip = getClientIp(req);
+  const limit = await checkRateLimit(`contact:ip:${ip}`, 5, 900);
+  if (!limit.allowed) {
+    return rateLimitResponse(
+      limit.retryAfterSeconds,
+      "Too many messages sent. Please wait 15 minutes before sending another inquiry."
     );
   }
 
@@ -47,6 +64,5 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({
     ok: true,
     delivered: false,
-    fallbackEmail: adminEmail,
   });
 }

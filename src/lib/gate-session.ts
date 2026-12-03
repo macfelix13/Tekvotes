@@ -10,15 +10,29 @@ export interface GateSessionPayload {
   exp: number;
 }
 
-function getSigningSecret(): string {
-  const secret =
-    process.env.GATE_SESSION_SECRET ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.PAYSTACK_SECRET_KEY;
-  if (!secret) {
+let warnedFallbackGateSecret = false;
+
+function getSigningSecret(): Buffer {
+  const dedicated = process.env.GATE_SESSION_SECRET?.trim();
+  if (dedicated) {
+    return createHmac("sha256", dedicated).update("tekvotes:gate-session:v1").digest();
+  }
+
+  const serviceRole = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!serviceRole) {
     throw new Error("Server signing secret is not configured");
   }
-  return secret;
+
+  if (!warnedFallbackGateSecret) {
+    warnedFallbackGateSecret = true;
+    console.warn(
+      "GATE_SESSION_SECRET is not set; using HMAC-derived fallback from SUPABASE_SERVICE_ROLE_KEY."
+    );
+  }
+
+  return createHmac("sha256", serviceRole)
+    .update("tekvotes:gate-session:v1")
+    .digest();
 }
 
 export function signGateSession(params: {

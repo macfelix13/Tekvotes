@@ -1,7 +1,8 @@
-import { timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { chargePaystackMobileMoney } from "@/lib/paystack";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { safeCompareStrings } from "@/lib/security";
 import {
   detectGhanaMomoProvider,
   normalizeGhanaPhone,
@@ -17,15 +18,15 @@ interface UssdPayload {
 }
 
 function verifyUssdSecret(req: NextRequest): boolean {
-  const configured = process.env.USSD_WEBHOOK_SECRET;
-  if (!configured) return true;
+  const configured = process.env.USSD_WEBHOOK_SECRET?.trim();
+  if (!configured) {
+    return process.env.NODE_ENV !== "production";
+  }
   const provided =
     req.headers.get("x-ussd-secret") ??
     req.nextUrl.searchParams.get("secret") ??
     "";
-  const a = Buffer.from(provided, "utf8");
-  const b = Buffer.from(configured, "utf8");
-  return a.length === b.length && timingSafeEqual(a, b);
+  return safeCompareStrings(provided, configured);
 }
 
 async function parseUssdRequest(req: NextRequest): Promise<UssdPayload | null> {
@@ -99,7 +100,7 @@ async function findActiveEntryByCode(code: string): Promise<{
     .select(
       "id, public_code, contestants(display_name), category_entries(id, event_id, category_id, status, event_categories(id, name, unit_price_minor, currency, voting_enabled, min_votes, max_votes))"
     )
-    .ilike("public_code", code)
+    .eq("public_code", code.toUpperCase())
     .limit(1)
     .maybeSingle();
 
@@ -201,6 +202,15 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const phoneLimit = await checkRateLimit(`ussd:phone:${phoneE164}`, 12, 60);
+  if (!phoneLimit.allowed) {
+    return ussdResponse(
+      req,
+      "END",
+      "Too many USSD requests. Please wait a minute and dial again."
+    );
+  }
+
   const trimmedText = payload.text.trim();
   const parts = trimmedText === "" ? [] : trimmedText.split("*").map((p) => p.trim());
 
@@ -269,6 +279,21 @@ export async function POST(req: NextRequest) {
   }
   if (choice !== "1") {
     return ussdResponse(req, "END", "Invalid option selected. Please dial again.");
+  }
+
+  if (payload.sessionId.trim()) {
+    const sessDedupe = await checkRateLimit(
+      `ussd:session:${payload.sessionId.trim()}`,
+      1,
+      300
+    );
+    if (!sessDedupe.allowed) {
+      return ussdResponse(
+        req,
+        "END",
+        "Your MoMo prompt for this session has already been sent. Check your phone to approve."
+      );
+    }
   }
 
   // Create voter + voting_orders row + trigger Paystack MoMo PIN prompt

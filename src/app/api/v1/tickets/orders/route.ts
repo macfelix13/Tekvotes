@@ -1,9 +1,12 @@
 import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { createAdminClient } from "@/lib/supabase/server";
+import { checkBotProtection } from "@/lib/bot-protection";
 import { initializePaystackTransaction } from "@/lib/paystack";
 import { normalizeGhanaPhone } from "@/lib/phone";
+import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import { getCanonicalAppOrigin } from "@/lib/security";
+import { createAdminClient } from "@/lib/supabase/server";
 
 const CreateTicketOrderSchema = z.object({
   tierId: z.string().uuid("Invalid ticket tier ID"),
@@ -12,15 +15,6 @@ const CreateTicketOrderSchema = z.object({
   buyerPhone: z.string().min(9, "Enter a valid mobile number").max(20),
   buyerEmail: z.string().email("Enter a valid email address").optional().or(z.literal("")),
 });
-
-function resolveOrigin(req: NextRequest): string {
-  const fwdHost = req.headers.get("x-forwarded-host");
-  const fwdProto = req.headers.get("x-forwarded-proto");
-  if (fwdHost) return `${fwdProto || "https"}://${fwdHost}`;
-  const host = req.headers.get("host");
-  if (host) return `${req.nextUrl.protocol.replace(":", "") || "https"}://${host}`;
-  return req.nextUrl.origin;
-}
 
 function generateTicketOrderRef(): string {
   const now = new Date();
@@ -33,6 +27,15 @@ function generateTicketOrderRef(): string {
 
 export async function POST(req: NextRequest) {
   try {
+    const bot = await checkBotProtection(req);
+    if (bot.blocked && bot.response) return bot.response;
+
+    const ip = getClientIp(req);
+    const limit = await checkRateLimit(`checkout:ip:${ip}`, 30, 60);
+    if (!limit.allowed) {
+      return rateLimitResponse(limit.retryAfterSeconds);
+    }
+
     const body = await req.json().catch(() => null);
     const parsed = CreateTicketOrderSchema.safeParse(body);
     if (!parsed.success) {
@@ -120,7 +123,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "ORDER_FAILED", message: insErr?.message || "Could not create ticket order." }, { status: 500 });
     }
 
-    const origin = resolveOrigin(req);
+    const origin = getCanonicalAppOrigin(req);
     const callbackUrl = `${origin}/verify?ref=${encodeURIComponent(order.reference)}`;
     const paystackEmail = cleanEmail || `ticket-${phoneE164.replace(/\D/g, "")}@voters.tekvotes.app`;
 

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import * as QRCode from "qrcode";
+import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import { getCanonicalAppOrigin } from "@/lib/security";
 import { createAdminClient } from "@/lib/supabase/server";
 import {
   computeAuditHash,
@@ -9,7 +11,7 @@ import {
   type ReceiptRecord,
 } from "@/lib/paystack";
 
-const SAFE_REF_RE = /^[A-Za-z0-9_-]{4,64}$/;
+const SAFE_REF_RE = /^[A-Z0-9-]{4,64}$/;
 
 function pdfSafe(input: string | null | undefined, fallback = "-"): string {
   if (!input) return fallback;
@@ -35,6 +37,12 @@ function fmtUtc(iso: string | null | undefined): string {
 }
 
 export async function GET(req: NextRequest) {
+  const ip = getClientIp(req);
+  const limit = await checkRateLimit(`receipt-pdf:ip:${ip}`, 20, 60);
+  if (!limit.allowed) {
+    return rateLimitResponse(limit.retryAfterSeconds);
+  }
+
   const rawRef = (req.nextUrl.searchParams.get("ref") ?? "").trim().toUpperCase();
   const inline = req.nextUrl.searchParams.get("inline") === "1";
 
@@ -45,11 +53,7 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const appOrigin = (
-    process.env.NEXT_PUBLIC_APP_URL ||
-    req.nextUrl.origin ||
-    "https://tekvotes-macfelix13.vercel.app"
-  ).replace(/\/$/, "");
+  const appOrigin = getCanonicalAppOrigin(req);
 
   if (rawRef.startsWith("TT-")) {
     return buildTicketPdf(rawRef, appOrigin, inline);
@@ -68,14 +72,14 @@ async function buildTicketPdf(rawRef: string, appOrigin: string, inline: boolean
     .select(
       "id, reference, status, buyer_name, buyer_phone_e164, buyer_email, quantity, unit_price_minor, base_amount_minor, surcharge_minor, total_amount_minor, currency, channel, paid_at, created_at, events(name, venue, event_date), event_ticket_tiers(name)"
     )
-    .ilike("reference", orderRef)
+    .eq("reference", orderRef)
     .maybeSingle();
 
   if (!order) {
     const { data: passMatch } = await admin
       .from("issued_tickets")
       .select("order_id")
-      .ilike("ticket_code", rawRef)
+      .eq("ticket_code", rawRef)
       .maybeSingle();
     if (passMatch?.order_id) {
       const byId = await admin

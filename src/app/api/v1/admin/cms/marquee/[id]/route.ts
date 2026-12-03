@@ -1,14 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireApiSuperAdmin } from "@/lib/auth";
+import { isSafeHttpUrl } from "@/lib/security";
 import { createAdminClient } from "@/lib/supabase/server";
+
+const MARQUEE_SELECT = "id, name, subtitle, badge, logo_url, website_url, sort_order, active, created_at, updated_at";
 
 const PatchMarqueeItemSchema = z.object({
   name: z.string().trim().min(1).max(120).optional(),
   subtitle: z.string().trim().max(120).optional(),
   badge: z.enum(["Event", "Sponsor", "Partner"]).optional(),
-  logoUrl: z.string().trim().max(1000).optional().or(z.literal("")),
-  websiteUrl: z.string().trim().max(1000).optional().or(z.literal("")),
+  logoUrl: z
+    .string()
+    .trim()
+    .max(1000)
+    .refine((v) => v === "" || isSafeHttpUrl(v, { allowRelative: true }), "Logo URL must use https://")
+    .optional()
+    .or(z.literal("")),
+  websiteUrl: z
+    .string()
+    .trim()
+    .max(1000)
+    .refine((v) => v === "" || isSafeHttpUrl(v), "Website URL must use https://")
+    .optional()
+    .or(z.literal("")),
   sortOrder: z.number().int().min(0).max(9999).optional(),
   active: z.boolean().optional(),
 });
@@ -49,11 +64,12 @@ export async function PATCH(
     .from("platform_marquee_items")
     .update(updates)
     .eq("id", id)
-    .select("*")
+    .select(MARQUEE_SELECT)
     .single();
 
   if (error) {
-    return NextResponse.json({ error: "UPDATE_FAILED", message: error.message }, { status: 500 });
+    console.error("Marquee update failed:", error.message);
+    return NextResponse.json({ error: "UPDATE_FAILED", message: "Could not update marquee item." }, { status: 500 });
   }
 
   return NextResponse.json({ item: data });
@@ -75,7 +91,8 @@ export async function DELETE(
   const { error } = await admin.from("platform_marquee_items").delete().eq("id", id);
 
   if (error) {
-    return NextResponse.json({ error: "DELETE_FAILED", message: error.message }, { status: 500 });
+    console.error("Marquee delete failed:", error.message);
+    return NextResponse.json({ error: "DELETE_FAILED", message: "Could not delete marquee item." }, { status: 500 });
   }
 
   return NextResponse.json({ deleted: true });

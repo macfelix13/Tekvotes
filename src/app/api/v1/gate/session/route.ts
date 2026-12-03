@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { checkBotProtection } from "@/lib/bot-protection";
+import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import { safeCompareStrings, verifySecretScrypt } from "@/lib/security";
 import { createAdminClient } from "@/lib/supabase/server";
 import {
   GATE_COOKIE_NAME,
@@ -9,10 +12,15 @@ import {
 
 const LoginSchema = z.union([
   z.object({
-    token: z.string().trim().min(16, "Invalid usher link token"),
+    token: z.string().trim().min(16, "Invalid usher link token").max(128),
   }),
   z.object({
-    eventCode: z.string().trim().min(2, "Enter the Event Short Code"),
+    eventCode: z
+      .string()
+      .trim()
+      .min(2, "Enter the Event Short Code")
+      .max(20)
+      .regex(/^[A-Za-z0-9-]+$/, "Invalid Event Short Code"),
     pin: z.string().trim().regex(/^[0-9]{6}$/, "Enter the 6-digit Gate PIN"),
   }),
 ]);
@@ -97,6 +105,18 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const bot = await checkBotProtection(req);
+  if (bot.blocked && bot.response) return bot.response;
+
+  const ip = getClientIp(req);
+  const ipLimit = await checkRateLimit(`gate-login:ip:${ip}`, 8, 900);
+  if (!ipLimit.allowed) {
+    return rateLimitResponse(
+      ipLimit.retryAfterSeconds,
+      "Too many gate sign-in attempts. Please wait 15 minutes and try again."
+    );
+  }
+
   const body = await req.json().catch(() => null);
   const parsed = LoginSchema.safeParse(body);
   if (!parsed.success) {
@@ -125,30 +145,47 @@ export async function POST(req: NextRequest) {
     scannerId = row.id as string;
   } else {
     const cleanCode = parsed.data.eventCode.toUpperCase();
+    const evLimit = await checkRateLimit(`gate-login:event:${cleanCode}:${ip}`, 5, 900);
+    if (!evLimit.allowed) {
+      return rateLimitResponse(
+        evLimit.retryAfterSeconds,
+        "Too many failed Gate PIN attempts for this event. Please wait 15 minutes."
+      );
+    }
+
     const { data: ev } = await admin
       .from("events")
       .select("id")
-      .ilike("public_code", cleanCode)
+      .eq("public_code", cleanCode)
       .maybeSingle();
 
     if (!ev) {
       return NextResponse.json({ error: "INVALID_CREDENTIALS", message: "Invalid Event Code or Gate PIN." }, { status: 401 });
     }
 
-    const { data: row } = await admin
+    const pin = parsed.data.pin;
+    const { data: candidates } = await admin
       .from("event_gate_scanners")
-      .select("id, active")
-      .eq("event_id", ev.id)
-      .eq("pin_code", parsed.data.pin)
-      .maybeSingle();
+      .select("id, active, pin_code, pin_hash")
+      .eq("event_id", ev.id);
 
-    if (!row) {
+    const matched = (candidates ?? []).find((c) => {
+      if (c.pin_hash) {
+        return verifySecretScrypt(pin, String(c.pin_hash));
+      }
+      if (c.pin_code) {
+        return safeCompareStrings(pin, String(c.pin_code));
+      }
+      return false;
+    });
+
+    if (!matched) {
       return NextResponse.json({ error: "INVALID_CREDENTIALS", message: "Invalid Event Code or Gate PIN." }, { status: 401 });
     }
-    if (!row.active) {
+    if (!matched.active) {
       return NextResponse.json({ error: "REVOKED", message: "This Gate PIN has been revoked by the organiser." }, { status: 403 });
     }
-    scannerId = row.id as string;
+    scannerId = matched.id as string;
   }
 
   const state = await buildGateState(admin, scannerId);
@@ -177,7 +214,7 @@ export async function POST(req: NextRequest) {
 
   res.cookies.set(GATE_COOKIE_NAME, cookieValue, {
     httpOnly: true,
-    sameSite: "lax",
+    sameSite: "strict",
     secure: process.env.NODE_ENV === "production",
     path: "/",
     maxAge,

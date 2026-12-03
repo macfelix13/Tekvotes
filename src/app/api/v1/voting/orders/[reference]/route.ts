@@ -1,19 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
+import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 import {
   computeAuditHash,
   fulfillPaystackOrderByReference,
   type ReceiptRecord,
 } from "@/lib/paystack";
 
-const REF_PATTERN = /^[A-Za-z0-9_-]{4,64}$/;
+const REF_PATTERN = /^[A-Z0-9-]{4,64}$/;
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   context: { params: Promise<{ reference: string }> }
 ) {
+  const ip = getClientIp(req);
+  const limit = await checkRateLimit(`vote-lookup:ip:${ip}`, 30, 60);
+  if (!limit.allowed) {
+    return rateLimitResponse(limit.retryAfterSeconds);
+  }
+
   const { reference } = await context.params;
-  const cleaned = reference.trim();
+  const cleaned = reference.trim().toUpperCase();
 
   if (!REF_PATTERN.test(cleaned)) {
     return NextResponse.json(

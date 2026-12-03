@@ -1,27 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { createAdminClient, createClient } from "@/lib/supabase/server";
+import { checkBotProtection } from "@/lib/bot-protection";
 import { normalizeGhanaPhone } from "@/lib/phone";
+import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import { escapeIlikePattern } from "@/lib/security";
+import { createAdminClient, createClient } from "@/lib/supabase/server";
 
 const HistoryLookupSchema = z.object({
   query: z.string().trim().max(160).optional(),
 });
-
-const RATE_WINDOW_MS = 60_000;
-const RATE_MAX_REQUESTS = 30;
-const ipHits = new Map<string, number[]>();
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const recent = (ipHits.get(ip) ?? []).filter((ts) => now - ts < RATE_WINDOW_MS);
-  if (recent.length >= RATE_MAX_REQUESTS) {
-    ipHits.set(ip, recent);
-    return true;
-  }
-  recent.push(now);
-  ipHits.set(ip, recent);
-  return false;
-}
 
 export interface VoterHistoryVoteItem {
   id: string;
@@ -61,17 +48,33 @@ export interface VoterHistoryTicketItem {
   venue: string | null;
   eventDate: string | null;
   tierName: string;
+  passesLocked: boolean;
   passes: VoterHistoryTicketPass[];
+}
+
+function maskTicketCode(code: string): string {
+  const trimmed = code.trim();
+  if (trimmed.length <= 4) return "TT-••••";
+  return `TT-••••••-${trimmed.slice(-2)}`;
+}
+
+function maskOrderRef(ref: string): string {
+  const trimmed = ref.trim();
+  if (trimmed.length <= 4) return "TT-••••";
+  return `TT-••••-${trimmed.slice(-4)}`;
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const fwdFor = req.headers.get("x-forwarded-for");
-    const ip = (fwdFor ? fwdFor.split(",")[0]?.trim() : req.headers.get("x-real-ip")) || "unknown";
-    if (isRateLimited(ip)) {
-      return NextResponse.json(
-        { error: "RATE_LIMITED", message: "Too many lookup requests. Please wait a minute and try again." },
-        { status: 429 }
+    const bot = await checkBotProtection(req);
+    if (bot.blocked && bot.response) return bot.response;
+
+    const ip = getClientIp(req);
+    const limit = await checkRateLimit(`history:ip:${ip}`, 15, 60);
+    if (!limit.allowed) {
+      return rateLimitResponse(
+        limit.retryAfterSeconds,
+        "Too many lookup requests. Please wait a minute and try again."
       );
     }
 
@@ -144,15 +147,24 @@ export async function POST(req: NextRequest) {
       const { data: voters } = await admin
         .from("voters")
         .select("id")
-        .ilike("email", emailLower)
+        .ilike("email", escapeIlikePattern(emailLower))
         .limit(20);
       voterIds = (voters ?? []).map((v) => String(v.id));
     } else if (matchedBy === "account" && user) {
-      const orClause = emailLower
-        ? `user_id.eq.${user.id},email.ilike.${emailLower}`
-        : `user_id.eq.${user.id}`;
-      const { data: voters } = await admin.from("voters").select("id").or(orClause).limit(20);
-      voterIds = (voters ?? []).map((v) => String(v.id));
+      const [{ data: byUser }, { data: byEmail }] = await Promise.all([
+        admin.from("voters").select("id").eq("user_id", user.id).limit(20),
+        emailLower
+          ? admin
+              .from("voters")
+              .select("id")
+              .ilike("email", escapeIlikePattern(emailLower))
+              .limit(20)
+          : Promise.resolve({ data: [] as { id: string }[] }),
+      ]);
+      const idSet = new Set<string>();
+      for (const v of byUser ?? []) idSet.add(String(v.id));
+      for (const v of byEmail ?? []) idSet.add(String(v.id));
+      voterIds = Array.from(idSet);
     }
 
     // 2. Fetch voting_orders + ticket_orders in parallel
@@ -184,7 +196,7 @@ export async function POST(req: NextRequest) {
               .select(
                 "id, reference, status, quantity, total_amount_minor, currency, created_at, paid_at, events(name, slug, venue, event_date), event_ticket_tiers(name)"
               )
-              .ilike("buyer_email", emailLower)
+              .ilike("buyer_email", escapeIlikePattern(emailLower))
               .order("created_at", { ascending: false })
               .limit(50)
           : Promise.resolve({ data: [] as never[], error: null });
@@ -299,14 +311,18 @@ export async function POST(req: NextRequest) {
       | null;
     type TierEmbed = { name?: string } | { name?: string }[] | null;
 
+    const lockPasses = matchedBy !== "account";
+
     const tickets: VoterHistoryTicketItem[] = (ticketRows ?? []).map((t) => {
       const evRaw = (t as { events?: TicketEventEmbed }).events ?? null;
       const ev = Array.isArray(evRaw) ? evRaw[0] : evRaw;
       const tierRaw = (t as { event_ticket_tiers?: TierEmbed }).event_ticket_tiers ?? null;
       const tier = Array.isArray(tierRaw) ? tierRaw[0] : tierRaw;
+      const rawPasses = passesByOrder.get(String(t.id)) ?? [];
+
       return {
         id: String(t.id),
-        reference: String(t.reference),
+        reference: lockPasses ? maskOrderRef(String(t.reference)) : String(t.reference),
         status: String(t.status),
         quantity: Number(t.quantity ?? 1),
         totalAmountMinor: Number(t.total_amount_minor ?? 0),
@@ -318,7 +334,14 @@ export async function POST(req: NextRequest) {
         venue: ev?.venue ? String(ev.venue) : null,
         eventDate: ev?.event_date ? String(ev.event_date) : null,
         tierName: String(tier?.name ?? "Ticket"),
-        passes: passesByOrder.get(String(t.id)) ?? [],
+        passesLocked: lockPasses,
+        passes: lockPasses
+          ? rawPasses.map((p) => ({
+              ...p,
+              ticketCode: maskTicketCode(p.ticketCode),
+              holderName: "Protected — sign in to reveal",
+            }))
+          : rawPasses,
       };
     });
 

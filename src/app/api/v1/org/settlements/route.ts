@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireApiOrgPerm } from "@/lib/auth";
+import { encryptSensitive } from "@/lib/security";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const RequestSettlementSchema = z.object({
@@ -31,6 +32,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "INVALID_AMOUNT", message: "Amount must be at least 0.01." }, { status: 400 });
   }
 
+  const cleanAccount = accountNumber.replace(/\s+/g, "");
+  const encryptedAccount = encryptSensitive(`${provider}:${cleanAccount}`);
+
   const admin = createAdminClient();
   const { data: requestId, error } = await admin.rpc("app_request_settlement", {
     p_org_id: organizationId,
@@ -38,8 +42,9 @@ export async function POST(req: NextRequest) {
     p_amount_minor: amountMinor,
     p_dest_type: destinationType,
     p_provider: provider,
-    p_account_number: accountNumber,
+    p_account_number: cleanAccount,
     p_account_name: accountName,
+    p_encrypted_account: encryptedAccount,
   });
 
   if (error) {

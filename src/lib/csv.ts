@@ -4,7 +4,8 @@ export function downloadCsv(
   rows: Array<Array<string | number | null | undefined>>
 ): void {
   const escapeCell = (val: string | number | null | undefined): string => {
-    const str = val == null ? "" : String(val);
+    const raw = val == null ? "" : String(val);
+    const str = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
     if (/[",\r\n]/.test(str)) {
       return `"${str.replace(/"/g, '""')}"`;
     }

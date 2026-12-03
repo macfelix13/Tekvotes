@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as QRCode from "qrcode";
+import { getCanonicalAppOrigin } from "@/lib/security";
 
-const SAFE_PASS_CODE_RE = /^[A-Za-z0-9_-]{4,64}$/;
+const SAFE_PASS_CODE_RE = /^[A-Z0-9-]{4,64}$/;
 
 export async function GET(req: NextRequest) {
   const rawCode = (req.nextUrl.searchParams.get("code") ?? "").trim().toUpperCase();
@@ -12,11 +13,7 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const appOrigin = (
-    process.env.NEXT_PUBLIC_APP_URL ||
-    req.nextUrl.origin ||
-    "https://tekvotes-macfelix13.vercel.app"
-  ).replace(/\/$/, "");
+  const appOrigin = getCanonicalAppOrigin(req);
 
   const verifyPayload = `${appOrigin}/verify?ref=${encodeURIComponent(rawCode)}`;
 
