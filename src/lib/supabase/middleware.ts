@@ -56,15 +56,15 @@ export async function updateSession(request: NextRequest) {
   }
 
   // Protect /admin routes (must be logged in)
-  if (pathname.startsWith("/admin") && !user) {
+  if ((pathname === "/admin" || pathname.startsWith("/admin/")) && !user) {
     const url = request.nextUrl.clone();
     url.pathname = "/auth/login";
     url.searchParams.set("redirectTo", pathname);
     return NextResponse.redirect(url);
   }
 
-  // Protect /org console routes
-  if (pathname.startsWith("/org") && !user) {
+  // Protect /org console routes (do NOT match public /organisers/[slug] routes)
+  if ((pathname === "/org" || pathname.startsWith("/org/")) && !user) {
     const url = request.nextUrl.clone();
     url.pathname = "/auth/login";
     url.searchParams.set("redirectTo", pathname);
@@ -72,7 +72,7 @@ export async function updateSession(request: NextRequest) {
   }
 
   // Protect /judge ballot routes
-  if (pathname.startsWith("/judge") && !user) {
+  if ((pathname === "/judge" || pathname.startsWith("/judge/")) && !user) {
     const url = request.nextUrl.clone();
     url.pathname = "/auth/login";
     url.searchParams.set("redirectTo", pathname);

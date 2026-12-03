@@ -176,7 +176,7 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
             type="text"
             value={refInput}
             onChange={(e) => setRefInput(e.target.value)}
-            placeholder="Enter TV-... or TT-... reference..."
+            placeholder="TV-... or TT-... reference"
             aria-label="Order or ticket reference"
             className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] font-mono text-sm text-[#11131C] focus:outline-none focus:ring-2 focus:ring-[#2E269E]"
           />
@@ -209,8 +209,16 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
       )}
 
       {!loading && !errorMsg && !receipt && !ticketReceipt && (
-        <div className="bg-white rounded-2xl border border-[#E2E0D8] p-8 text-center text-sm text-[#575B70]">
-          Paste your vote (<code className="font-mono">TV-...</code>) or ticket (<code className="font-mono">TT-...</code>) reference above to inspect your verified receipt or digital ticket passes.
+        <div className="bg-white rounded-2xl border border-[#E2E0D8] p-8 text-center space-y-2 text-sm text-[#575B70]">
+          <p>
+            Paste your vote (<code className="font-mono text-[#11131C]">TV-...</code>) or ticket (<code className="font-mono text-[#11131C]">TT-...</code>) reference above to inspect your verified receipt or digital ticket passes.
+          </p>
+          <p className="text-xs">
+            Lost your reference?{" "}
+            <Link href="/me" className="font-semibold text-[#2E269E] hover:underline">
+              Look up all past orders by phone number →
+            </Link>
+          </p>
         </div>
       )}
 

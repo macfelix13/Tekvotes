@@ -53,9 +53,9 @@ export function CompetitionsClient({ events }: { events: PublicEventSummary[] })
         </p>
       </div>
 
-      <div className="bg-white rounded-2xl p-4 border border-[#E2E0D8] shadow-xs mb-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto pb-2 sm:pb-0">
-          <span className="text-xs font-bold uppercase text-[#575B70] flex items-center gap-1 mr-2">
+      <div className="bg-white rounded-2xl p-4 border border-[#E2E0D8] mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <span className="text-xs font-bold uppercase text-[#575B70] inline-flex items-center gap-1 mr-1 whitespace-nowrap shrink-0">
             <Filter className="w-3.5 h-3.5" /> Category:
           </span>
           {(
@@ -70,9 +70,9 @@ export function CompetitionsClient({ events }: { events: PublicEventSummary[] })
               key={cat.id}
               type="button"
               onClick={() => setActiveCategory(cat.id)}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 activeCategory === cat.id
-                  ? "bg-[#2E269E] text-white shadow-xs"
+                  ? "bg-[#2E269E] text-white"
                   : "bg-[#F7F6F2] text-[#575B70] hover:text-[#11131C]"
               }`}
             >
@@ -119,11 +119,11 @@ export function CompetitionsClient({ events }: { events: PublicEventSummary[] })
                   <span className="relative z-10 font-heading font-extrabold text-white text-2xl leading-tight line-clamp-2 drop-shadow-md">
                     {event.name}
                   </span>
-                  <span className="relative z-10 absolute top-3.5 left-3.5 text-xs font-bold text-white px-3 py-1 rounded-full bg-[#2E269E] shadow-xs">
+                  <span className="absolute top-3.5 left-3.5 z-10 text-xs font-bold text-white px-2.5 py-1 rounded-md bg-[#2E269E]">
                     {bucket}
                   </span>
                   <span
-                    className={`relative z-10 absolute top-3.5 right-3.5 text-xs font-bold px-3 py-1 rounded-full ${
+                    className={`absolute top-3.5 right-3.5 z-10 text-xs font-bold px-2.5 py-1 rounded-md ${
                       event.votingOpen ? "bg-[#E6F6EF] text-[#0D8A5B]" : "bg-[#FDF5E2] text-[#A36E0A]"
                     }`}
                   >
@@ -151,7 +151,9 @@ export function CompetitionsClient({ events }: { events: PublicEventSummary[] })
                           {event.organizerName}
                         </span>
                       )}
-                      <span>{event.contestantsCount} contestants</span>
+                      <span className="tabular">
+                        {event.contestantsCount} {event.contestantsCount === 1 ? "contestant" : "contestants"}
+                      </span>
                     </div>
                     <div className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-[#2E269E]">
                       <Calendar className="w-3.5 h-3.5" />

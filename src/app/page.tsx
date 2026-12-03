@@ -387,14 +387,14 @@ export default async function HomePage() {
                     >
                       <Link
                         href={`/tickets/${ev.slug}`}
-                        className="relative aspect-[16/10] w-full bg-[#11131C] overflow-hidden block"
+                        className="relative aspect-[4/5] w-full bg-[#11131C] overflow-hidden block"
                       >
                         {ev.ticketFlyerUrl ? (
                           /* eslint-disable-next-line @next/next/no-img-element */
                           <img
                             src={ev.ticketFlyerUrl}
                             alt={ev.name}
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-cover object-top"
                           />
                         ) : null}
                         <span className="absolute top-3 left-3 text-[11px] font-bold px-2.5 py-1 rounded-md bg-[#EAB338] text-[#11131C]">

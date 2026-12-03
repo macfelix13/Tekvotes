@@ -47,7 +47,7 @@ export function TicketsClient({ events }: { events: PublicTicketedEvent[] }) {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           <Link
             href="/verify"
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold border border-white/15"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold border border-white/15 whitespace-nowrap shrink-0"
           >
             <ShieldCheck className="w-4 h-4 text-[#EAB338]" />
             <span>Verify Ticket Pass</span>
@@ -96,9 +96,11 @@ export function TicketsClient({ events }: { events: PublicTicketedEvent[] }) {
                     <span className="relative z-10 font-heading font-extrabold text-white text-2xl leading-tight line-clamp-2 drop-shadow-md">
                       {ev.name}
                     </span>
-                    <span className="relative z-10 absolute top-3.5 left-3.5 text-xs font-bold text-white px-3 py-1 rounded-full bg-[#2E269E] shadow-xs inline-flex items-center gap-1">
+                    <span className="absolute top-3.5 left-3.5 z-10 text-xs font-bold text-white px-2.5 py-1 rounded-md bg-[#2E269E] inline-flex items-center gap-1">
                       <Ticket className="w-3.5 h-3.5" />
-                      {ev.tiers.length > 0 ? `${ev.tiers.length} Ticket Tier(s)` : "Ticket Event"}
+                      {ev.tiers.length > 0
+                        ? `${ev.tiers.length} ${ev.tiers.length === 1 ? "Ticket Tier" : "Ticket Tiers"}`
+                        : "Ticket Event"}
                     </span>
                   </Link>
 

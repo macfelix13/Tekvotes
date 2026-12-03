@@ -121,7 +121,7 @@ export function HeroImageSlider({ slides }: { slides: string[] }) {
                   target.src = "/images/hero-voter.jpg";
                 }
               }}
-              className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 ease-out ${
+              className={`absolute inset-0 w-full h-full object-cover object-[center_20%] transition-opacity duration-700 ease-out ${
                 isActive ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
               }`}
             />

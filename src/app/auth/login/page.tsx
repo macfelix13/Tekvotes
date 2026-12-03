@@ -279,7 +279,7 @@ function LoginFormContent() {
 
         <div className="pt-5 border-t border-[#E2E0D8] flex items-center justify-between text-xs text-[#575B70]">
           <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-[#0D8A5B]" /> Supabase Auth
+            <ShieldCheck className="w-4 h-4 text-[#0D8A5B]" /> Encrypted Session
           </span>
           <Link href="/apply" className="font-semibold text-[#2E269E] hover:underline">
             Apply as Organiser →

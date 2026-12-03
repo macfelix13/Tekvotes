@@ -184,7 +184,7 @@ export function MeClient({ signedInEmail }: { signedInEmail: string | null }) {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Enter mobile (e.g. 0241234567) or email address..."
+                placeholder="Mobile (024...) or email address"
                 className="w-full pl-10 pr-4 py-3 rounded-xl text-sm text-[#11131C] placeholder:text-[#575B70] focus:outline-none"
               />
             </div>
