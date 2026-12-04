@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { X, ShieldCheck, Smartphone, Loader2, ExternalLink, Mail } from "lucide-react";
+import { X, ShieldCheck, Smartphone, CreditCard, Loader2, ExternalLink, Mail } from "lucide-react";
 
 export interface Contestant {
   id: string;
@@ -32,6 +32,7 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
   const [selectedPackageId, setSelectedPackageId] = useState<string>(packages[0]?.id ?? "");
   const [selectedVotes, setSelectedVotes] = useState<number>(packages[0]?.votes ?? 10);
   const [customVotes, setCustomVotes] = useState<string>("");
+  const [paymentMode, setPaymentMode] = useState<"mobile_money" | "card">("mobile_money");
   const [phone, setPhone] = useState<string>("");
   const [email, setEmail] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -62,8 +63,12 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
 
   const handlePay = async () => {
     setErrorMsg("");
-    if (!phone || cleanPhone.length < 10) {
+    if (paymentMode === "mobile_money" && (!phone || cleanPhone.length < 10)) {
       setErrorMsg("Please enter a valid 10-digit Ghanaian mobile money number (e.g. 0241234567).");
+      return;
+    }
+    if (paymentMode === "card" && !email.trim() && cleanPhone.length < 10) {
+      setErrorMsg("Please enter your email address (or mobile number) for your Paystack card receipt.");
       return;
     }
 
@@ -76,6 +81,7 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
         body: JSON.stringify({
           categoryEntryId: contestant.id,
           ...(activePackage ? { packageId: activePackage.id } : { voteQuantity: currentVotes }),
+          paymentMode,
           voterPhone: cleanPhone,
           voterEmail: email.trim(),
         }),
@@ -266,13 +272,59 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
               </div>
 
               <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#575B70] mb-2">
+                  Payment Mode (Paystack)
+                </label>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPaymentMode("mobile_money");
+                      setErrorMsg("");
+                    }}
+                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2.5 ${
+                      paymentMode === "mobile_money"
+                        ? "bg-[#ECEBFF] border-[#2E269E] text-[#11131C] ring-2 ring-[#2E269E]/20"
+                        : "bg-[#F7F6F2] border-[#E2E0D8] text-[#575B70] hover:border-[#2E269E]/40"
+                    }`}
+                  >
+                    <Smartphone className={`w-4 h-4 shrink-0 ${paymentMode === "mobile_money" ? "text-[#2E269E]" : "text-[#575B70]"}`} />
+                    <div>
+                      <div className="text-xs font-bold text-[#11131C]">Mobile Money</div>
+                      <div className="text-[10px] text-[#575B70]">MTN · Telecel · AT</div>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPaymentMode("card");
+                      setErrorMsg("");
+                    }}
+                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2.5 ${
+                      paymentMode === "card"
+                        ? "bg-[#ECEBFF] border-[#2E269E] text-[#11131C] ring-2 ring-[#2E269E]/20"
+                        : "bg-[#F7F6F2] border-[#E2E0D8] text-[#575B70] hover:border-[#2E269E]/40"
+                    }`}
+                  >
+                    <CreditCard className={`w-4 h-4 shrink-0 ${paymentMode === "card" ? "text-[#2E269E]" : "text-[#575B70]"}`} />
+                    <div>
+                      <div className="text-xs font-bold text-[#11131C]">Card</div>
+                      <div className="text-[10px] text-[#575B70]">Visa · Mastercard</div>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="block text-xs font-bold uppercase tracking-wider text-[#575B70]">
-                    Mobile Money Number
+                    {paymentMode === "mobile_money" ? "Mobile Money Number *" : "Mobile Number (Optional)"}
                   </label>
-                  <span className="text-[11px] font-semibold text-[#2E269E] bg-[#ECEBFF] px-2 py-0.5 rounded-md">
-                    {network}
-                  </span>
+                  {paymentMode === "mobile_money" ? (
+                    <span className="text-[11px] font-semibold text-[#2E269E] bg-[#ECEBFF] px-2 py-0.5 rounded-md">
+                      {network}
+                    </span>
+                  ) : null}
                 </div>
                 <div className="relative">
                   <input
@@ -288,7 +340,7 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#575B70] mb-1.5">
-                  Email (Optional for Paystack receipt)
+                  {paymentMode === "card" ? "Email (for Paystack receipt) *" : "Email (Optional for Paystack receipt)"}
                 </label>
                 <div className="relative">
                   <input
@@ -327,7 +379,9 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
 
               <div className="flex items-center gap-2 text-[11px] text-[#575B70]">
                 <ShieldCheck className="w-4 h-4 text-[#0D8A5B] shrink-0" />
-                <span>Secured by Paystack. Votes credit only after verified payment confirmation.</span>
+                <span>
+                  Secured by Paystack ({paymentMode === "mobile_money" ? "Mobile Money" : "Visa / Mastercard"}). Votes credit only after verified payment confirmation.
+                </span>
               </div>
             </>
           )}

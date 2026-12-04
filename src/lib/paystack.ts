@@ -29,15 +29,22 @@ export interface PaystackInitializeResult {
   reference: string;
 }
 
+export type PaystackPaymentChannel = "mobile_money" | "card";
+
 export async function initializePaystackTransaction(params: {
   email: string;
   amountMinor: number;
   currency: string;
   reference: string;
   callbackUrl: string;
+  channels?: PaystackPaymentChannel[];
   metadata?: Record<string, unknown>;
 }): Promise<PaystackInitializeResult> {
   const secret = getPaystackSecretKey();
+  const channels =
+    params.channels && params.channels.length > 0
+      ? params.channels
+      : (["mobile_money", "card"] as PaystackPaymentChannel[]);
   const res = await fetch(`${PAYSTACK_API_BASE}/transaction/initialize`, {
     method: "POST",
     headers: {
@@ -50,7 +57,7 @@ export async function initializePaystackTransaction(params: {
       currency: params.currency,
       reference: params.reference,
       callback_url: params.callbackUrl,
-      channels: ["mobile_money", "card"],
+      channels,
       metadata: params.metadata ?? {},
     }),
     signal: AbortSignal.timeout(15000),

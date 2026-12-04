@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { checkBotProtection } from "@/lib/bot-protection";
-import { initializePaystackTransaction } from "@/lib/paystack";
+import { initializePaystackTransaction, type PaystackPaymentChannel } from "@/lib/paystack";
 import { normalizeGhanaPhone } from "@/lib/phone";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 import { getCanonicalAppOrigin } from "@/lib/security";
@@ -11,6 +11,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 const CreateTicketOrderSchema = z.object({
   tierId: z.string().uuid("Invalid ticket tier ID"),
   quantity: z.number().int().min(1).max(20),
+  paymentMode: z.enum(["mobile_money", "card", "all"]).default("all"),
   buyerName: z.string().trim().min(2, "Enter your full name").max(120),
   buyerPhone: z.string().min(9, "Enter a valid mobile number").max(20),
   buyerEmail: z.string().email("Enter a valid email address").optional().or(z.literal("")),
@@ -45,7 +46,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { tierId, quantity, buyerName, buyerPhone, buyerEmail } = parsed.data;
+    const { tierId, quantity, paymentMode, buyerName, buyerPhone, buyerEmail } = parsed.data;
     const phoneE164 = normalizeGhanaPhone(buyerPhone);
     if (!phoneE164) {
       return NextResponse.json(
@@ -127,6 +128,13 @@ export async function POST(req: NextRequest) {
     const callbackUrl = `${origin}/verify?ref=${encodeURIComponent(order.reference)}`;
     const paystackEmail = cleanEmail || `ticket-${phoneE164.replace(/\D/g, "")}@voters.tekvotes.app`;
 
+    const paystackChannels: PaystackPaymentChannel[] =
+      paymentMode === "mobile_money"
+        ? ["mobile_money"]
+        : paymentMode === "card"
+        ? ["card"]
+        : ["mobile_money", "card"];
+
     let paystackInit;
     try {
       paystackInit = await initializePaystackTransaction({
@@ -135,10 +143,12 @@ export async function POST(req: NextRequest) {
         currency: String(order.currency),
         reference: order.reference,
         callbackUrl,
+        channels: paystackChannels,
         metadata: {
           ticketOrderId: order.id,
           tierId: tier.id,
           quantity,
+          paymentMode,
         },
       });
     } catch (err) {

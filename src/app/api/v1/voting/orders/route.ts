@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { checkBotProtection } from "@/lib/bot-protection";
-import { initializePaystackTransaction } from "@/lib/paystack";
+import { initializePaystackTransaction, type PaystackPaymentChannel } from "@/lib/paystack";
 import { normalizeGhanaPhone } from "@/lib/phone";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
-import { getCanonicalAppOrigin } from "@/lib/security";
+import { escapeIlikePattern, getCanonicalAppOrigin } from "@/lib/security";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const CreateOrderSchema = z
@@ -12,7 +12,8 @@ const CreateOrderSchema = z
     categoryEntryId: z.string().uuid("Invalid contestant entry ID"),
     voteQuantity: z.number().int().min(1).max(100000).optional(),
     packageId: z.string().uuid().optional(),
-    voterPhone: z.string().min(9, "Enter a valid mobile number").max(20),
+    paymentMode: z.enum(["mobile_money", "card", "all"]).default("all"),
+    voterPhone: z.string().max(20).optional().or(z.literal("")),
     voterEmail: z.string().email("Enter a valid email address").optional().or(z.literal("")),
   })
   .refine((d) => Boolean(d.packageId || d.voteQuantity), {
@@ -66,13 +67,39 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { categoryEntryId, voteQuantity, packageId, voterPhone, voterEmail } = parsed.data;
-    const phoneE164 = normalizeGhanaPhone(voterPhone);
-    if (!phoneE164) {
+    const { categoryEntryId, voteQuantity, packageId, paymentMode, voterPhone, voterEmail } = parsed.data;
+    const rawPhone = (voterPhone ?? "").trim();
+    const cleanEmail = voterEmail?.trim().toLowerCase() || null;
+    const phoneE164 = rawPhone ? normalizeGhanaPhone(rawPhone) : null;
+
+    if (paymentMode === "mobile_money" && !phoneE164) {
+      return NextResponse.json(
+        {
+          error: "INVALID_PHONE",
+          message: "Please enter a valid 10-digit Ghanaian mobile money number (e.g. 0241234567).",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (rawPhone && !phoneE164) {
       return NextResponse.json(
         {
           error: "INVALID_PHONE",
           message: "Please enter a valid 10-digit Ghanaian mobile number (e.g. 0241234567).",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (!phoneE164 && !cleanEmail) {
+      return NextResponse.json(
+        {
+          error: "CONTACT_REQUIRED",
+          message:
+            paymentMode === "card"
+              ? "Please enter your email address (or mobile number) for your Paystack receipt."
+              : "Please enter a valid 10-digit Ghanaian mobile number.",
         },
         { status: 400 }
       );
@@ -157,14 +184,20 @@ export async function POST(req: NextRequest) {
     // Paystack Ghana surcharge (~1.95% Half-Up integer rounding, OD-01 / OD-02)
     const surchargeMinor = Math.floor((baseAmountMinor * 195 + 5000) / 10000);
 
-    // 2. Find or create guest voter row by phone_e164
-    const cleanEmail = voterEmail?.trim() || null;
-    const { data: existingVoter, error: voterLookupErr } = await supabase
-      .from("voters")
-      .select("id, email")
-      .eq("phone_e164", phoneE164)
-      .limit(1)
-      .maybeSingle();
+    // 2. Find or create guest voter row by phone_e164 or email
+    const { data: existingVoter, error: voterLookupErr } = phoneE164
+      ? await supabase
+          .from("voters")
+          .select("id, email")
+          .eq("phone_e164", phoneE164)
+          .limit(1)
+          .maybeSingle()
+      : await supabase
+          .from("voters")
+          .select("id, email")
+          .ilike("email", escapeIlikePattern(cleanEmail!))
+          .limit(1)
+          .maybeSingle();
 
     if (voterLookupErr) {
       console.error("Voter lookup error", voterLookupErr.message);
@@ -213,7 +246,17 @@ export async function POST(req: NextRequest) {
     // 4. Initialize Paystack transaction
     const origin = getCanonicalAppOrigin(req);
     const callbackUrl = `${origin}/verify?ref=${encodeURIComponent(order.reference)}`;
-    const paystackEmail = cleanEmail || `voter-${phoneE164.replace(/\D/g, "")}@voters.tekvotes.app`;
+    const paystackEmail =
+      cleanEmail ||
+      existingVoter?.email ||
+      `voter-${(phoneE164 || order.reference).replace(/\W/g, "")}@voters.tekvotes.app`;
+
+    const paystackChannels: PaystackPaymentChannel[] =
+      paymentMode === "mobile_money"
+        ? ["mobile_money"]
+        : paymentMode === "card"
+        ? ["card"]
+        : ["mobile_money", "card"];
 
     let paystackInit;
     try {
@@ -223,10 +266,12 @@ export async function POST(req: NextRequest) {
         currency: String(order.snapshot_currency),
         reference: order.reference,
         callbackUrl,
+        channels: paystackChannels,
         metadata: {
           orderId: order.id,
           categoryEntryId,
           votes: order.snapshot_votes,
+          paymentMode,
         },
       });
     } catch (err) {

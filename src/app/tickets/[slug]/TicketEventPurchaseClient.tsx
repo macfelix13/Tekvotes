@@ -38,6 +38,7 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
   const [buyerName, setBuyerName] = useState("");
   const [buyerPhone, setBuyerPhone] = useState("");
   const [buyerEmail, setBuyerEmail] = useState("");
+  const [paymentMode, setPaymentMode] = useState<"mobile_money" | "card">("mobile_money");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -70,6 +71,7 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
         body: JSON.stringify({
           tierId: activeTier.id,
           quantity,
+          paymentMode,
           buyerName: buyerName.trim(),
           buyerPhone: buyerPhone.trim(),
           buyerEmail: buyerEmail.trim(),
@@ -262,8 +264,44 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                     </div>
                   </div>
 
+                  <div className="space-y-2.5">
+                    <label className="block font-bold text-[#575B70] uppercase">3 · Payment Mode (Paystack)</label>
+                    <div className="grid grid-cols-2 gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setPaymentMode("mobile_money")}
+                        className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-3 ${
+                          paymentMode === "mobile_money"
+                            ? "bg-[#ECEBFF] border-[#2E269E] ring-2 ring-[#2E269E]/20"
+                            : "bg-[#F7F6F2] border-[#E2E0D8] hover:border-[#2E269E]/40"
+                        }`}
+                      >
+                        <Smartphone className={`w-4 h-4 shrink-0 ${paymentMode === "mobile_money" ? "text-[#2E269E]" : "text-[#575B70]"}`} />
+                        <div>
+                          <div className="font-bold text-xs text-[#11131C]">Mobile Money</div>
+                          <div className="text-[11px] text-[#575B70]">MTN · Telecel · AT Money</div>
+                        </div>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPaymentMode("card")}
+                        className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-3 ${
+                          paymentMode === "card"
+                            ? "bg-[#ECEBFF] border-[#2E269E] ring-2 ring-[#2E269E]/20"
+                            : "bg-[#F7F6F2] border-[#E2E0D8] hover:border-[#2E269E]/40"
+                        }`}
+                      >
+                        <CreditCard className={`w-4 h-4 shrink-0 ${paymentMode === "card" ? "text-[#2E269E]" : "text-[#575B70]"}`} />
+                        <div>
+                          <div className="font-bold text-xs text-[#11131C]">Card</div>
+                          <div className="text-[11px] text-[#575B70]">Visa / Mastercard</div>
+                        </div>
+                      </button>
+                    </div>
+                  </div>
+
                   <div className="space-y-3">
-                    <label className="block font-bold text-[#575B70] uppercase">3 · Attendee Information</label>
+                    <label className="block font-bold text-[#575B70] uppercase">4 · Attendee Information</label>
                     <div>
                       <label className="block font-semibold text-[#11131C] mb-1">Full Name *</label>
                       <input
