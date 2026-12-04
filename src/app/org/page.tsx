@@ -15,6 +15,7 @@ import type {
   OrgTicketOrderRow,
   OrgIssuedTicketRow,
 } from "@/components/admin/OrgTicketingPanel";
+import type { AnalyticsPayload } from "@/lib/analytics";
 import { Building2 } from "lucide-react";
 
 export default async function OrganiserPortalPage({
@@ -24,7 +25,9 @@ export default async function OrganiserPortalPage({
 }) {
   await connection();
   const params = await searchParams;
-  const { user, access, activeOrg, availableOrgs } = await requireOrgPage(params.orgId);
+  const { user, access, activeOrg, availableOrgs } = await requireOrgPage(
+    params.orgId,
+  );
 
   const admin = createAdminClient();
 
@@ -47,21 +50,25 @@ export default async function OrganiserPortalPage({
               {latestApp?.status === "pending"
                 ? "Application Under Review"
                 : latestApp?.status === "rejected"
-                ? "Application Not Approved"
-                : "No Active Organization Workspace"}
+                  ? "Application Not Approved"
+                  : "No Active Organization Workspace"}
             </h1>
             <p className="text-sm text-[#575B70]">
               Signed in as <strong>{user.email}</strong>.{" "}
               {latestApp?.status === "pending" ? (
                 <>
-                  Your application for <strong>{latestApp.org_name}</strong> is pending Super Admin approval. Once
-                  approved in <code className="font-mono text-[#2E269E]">/admin</code>, refresh this page to open your
-                  workspace.
+                  Your application for <strong>{latestApp.org_name}</strong> is
+                  pending Super Admin approval. Once approved in{" "}
+                  <code className="font-mono text-[#2E269E]">/admin</code>,
+                  refresh this page to open your workspace.
                 </>
               ) : latestApp?.status === "rejected" ? (
                 <>
-                  Your application for <strong>{latestApp.org_name}</strong> was not approved
-                  {latestApp.rejection_reason ? `: ${latestApp.rejection_reason}` : "."}
+                  Your application for <strong>{latestApp.org_name}</strong> was
+                  not approved
+                  {latestApp.rejection_reason
+                    ? `: ${latestApp.rejection_reason}`
+                    : "."}
                 </>
               ) : (
                 "Apply to host an event or wait for Super Admin approval to unlock your organizer workspace."
@@ -96,67 +103,114 @@ export default async function OrganiserPortalPage({
       </div>
     );
   }
-  const [{ data: evRows }, { data: catRows }, { data: fundRows }, { data: ceRows }, { data: socialRows }, { data: settleReqRows }, { data: brandingRows }, { data: tierRows }, { data: ticketOrderRows }, { data: issuedTicketRows }, { data: orgProfileRow }, roleCtx] =
-    await Promise.all([
-      admin
-        .from("events")
-        .select("id, slug, public_code, name, description, venue, event_date, event_type, approval_status, voting_status, voting_opens_at, voting_closes_at, currency")
-        .eq("organization_id", activeOrg.id)
-        .order("created_at", { ascending: false }),
-      admin
-        .from("event_categories")
-        .select("id, event_id, name, unit_price_minor, results_state, live_visibility, contestant_results_visible, sort_order")
-        .eq("organization_id", activeOrg.id)
-        .order("sort_order"),
-      admin.from("v_event_funds").select("*").eq("organization_id", activeOrg.id),
-      admin
-        .from("category_entries")
-        .select(
-          "id, entry_id, event_id, category_id, status, contestant_entries(public_code, event_bio, contestants(id, display_name, bio, gender, profile_public_id)), category_entry_tallies(total_votes)"
-        )
-        .eq("organization_id", activeOrg.id),
-      admin
-        .from("contestant_social_links")
-        .select("contestant_id, platform, url")
-        .eq("organization_id", activeOrg.id)
-        .order("sort_order"),
-      admin.rpc("app_list_settlement_requests", { p_org_id: activeOrg.id }),
-      admin
-        .from("branding_settings")
-        .select("event_id, banner_public_id, ticket_flyer_public_id")
-        .eq("organization_id", activeOrg.id),
-      admin
-        .from("event_ticket_tiers")
-        .select("id, event_id, name, description, price_minor, currency, capacity, sold_count, active")
-        .eq("organization_id", activeOrg.id)
-        .eq("active", true)
-        .order("created_at", { ascending: false }),
-      admin
-        .from("ticket_orders")
-        .select("id, reference, event_id, tier_id, buyer_name, buyer_phone_e164, buyer_email, quantity, base_amount_minor, surcharge_minor, total_amount_minor, currency, status, channel, paid_at, created_at")
-        .eq("organization_id", activeOrg.id)
-        .order("created_at", { ascending: false })
-        .limit(200),
-      admin
-        .from("issued_tickets")
-        .select("id, ticket_code, holder_name, holder_phone_e164, event_id, tier_id, status, checked_in_at, checked_in_gate_label, created_at")
-        .eq("organization_id", activeOrg.id)
-        .order("created_at", { ascending: false })
-        .limit(100),
-      admin
-        .from("organizations")
-        .select("bio, logo_public_id")
-        .eq("id", activeOrg.id)
-        .maybeSingle(),
-      getOrgRoleContext(user.id, activeOrg.id, access),
-    ]);
+  const [
+    { data: evRows },
+    { data: catRows },
+    { data: fundRows },
+    { data: ceRows },
+    { data: socialRows },
+    { data: settleReqRows },
+    { data: brandingRows },
+    { data: tierRows },
+    { data: ticketOrderRows },
+    { data: issuedTicketRows },
+    { data: voteOrderRows },
+    { data: orgProfileRow },
+    roleCtx,
+  ] = await Promise.all([
+    admin
+      .from("events")
+      .select(
+        "id, slug, public_code, name, description, venue, event_date, event_type, approval_status, voting_status, voting_opens_at, voting_closes_at, currency",
+      )
+      .eq("organization_id", activeOrg.id)
+      .order("created_at", { ascending: false }),
+    admin
+      .from("event_categories")
+      .select(
+        "id, event_id, name, unit_price_minor, results_state, live_visibility, contestant_results_visible, sort_order",
+      )
+      .eq("organization_id", activeOrg.id)
+      .order("sort_order"),
+    admin.from("v_event_funds").select("*").eq("organization_id", activeOrg.id),
+    admin
+      .from("category_entries")
+      .select(
+        "id, entry_id, event_id, category_id, status, contestant_entries(public_code, event_bio, contestants(id, display_name, bio, gender, profile_public_id)), category_entry_tallies(total_votes)",
+      )
+      .eq("organization_id", activeOrg.id),
+    admin
+      .from("contestant_social_links")
+      .select("contestant_id, platform, url")
+      .eq("organization_id", activeOrg.id)
+      .order("sort_order"),
+    admin.rpc("app_list_settlement_requests", { p_org_id: activeOrg.id }),
+    admin
+      .from("branding_settings")
+      .select("event_id, banner_public_id, ticket_flyer_public_id")
+      .eq("organization_id", activeOrg.id),
+    admin
+      .from("event_ticket_tiers")
+      .select(
+        "id, event_id, name, description, price_minor, currency, capacity, sold_count, active",
+      )
+      .eq("organization_id", activeOrg.id)
+      .eq("active", true)
+      .order("created_at", { ascending: false }),
+    admin
+      .from("ticket_orders")
+      .select(
+        "id, reference, event_id, tier_id, buyer_name, buyer_phone_e164, buyer_email, quantity, base_amount_minor, surcharge_minor, total_amount_minor, currency, commission_bps, status, channel, paid_at, created_at",
+      )
+      .eq("organization_id", activeOrg.id)
+      .order("created_at", { ascending: false })
+      .limit(200),
+    admin
+      .from("issued_tickets")
+      .select(
+        "id, ticket_code, holder_name, holder_phone_e164, event_id, tier_id, status, checked_in_at, checked_in_gate_label, created_at",
+      )
+      .eq("organization_id", activeOrg.id)
+      .order("created_at", { ascending: false })
+      .limit(500),
+    admin
+      .from("voting_orders")
+      .select(
+        "event_id, status, snapshot_votes, snapshot_base_amount_minor, snapshot_amount_minor, commission_bps, channel, created_at, credited_at",
+      )
+      .eq("organization_id", activeOrg.id)
+      .order("created_at", { ascending: false })
+      .limit(1000),
+    admin
+      .from("organizations")
+      .select("bio, logo_public_id")
+      .eq("id", activeOrg.id)
+      .maybeSingle(),
+    getOrgRoleContext(user.id, activeOrg.id, access),
+  ]);
 
-  const bannerByEvent = new Map((brandingRows ?? []).map((b) => [b.event_id as string, (b.banner_public_id as string | null) ?? ""]));
-  const ticketFlyerByEvent = new Map((brandingRows ?? []).map((b) => [b.event_id as string, (b.ticket_flyer_public_id as string | null) ?? ""]));
+  const bannerByEvent = new Map(
+    (brandingRows ?? []).map((b) => [
+      b.event_id as string,
+      (b.banner_public_id as string | null) ?? "",
+    ]),
+  );
+  const ticketFlyerByEvent = new Map(
+    (brandingRows ?? []).map((b) => [
+      b.event_id as string,
+      (b.ticket_flyer_public_id as string | null) ?? "",
+    ]),
+  );
 
-  const fundByEvent = new Map((fundRows ?? []).map((f) => [f.event_id as string, f]));
-  const eventNameById = new Map((evRows ?? []).map((e) => [e.id as string, e.name as string]));
-  const catNameById = new Map((catRows ?? []).map((c) => [c.id as string, c.name as string]));
+  const fundByEvent = new Map(
+    (fundRows ?? []).map((f) => [f.event_id as string, f]),
+  );
+  const eventNameById = new Map(
+    (evRows ?? []).map((e) => [e.id as string, e.name as string]),
+  );
+  const catNameById = new Map(
+    (catRows ?? []).map((c) => [c.id as string, c.name as string]),
+  );
 
   const socialsByContestant = new Map<string, Record<string, string>>();
   for (const s of socialRows ?? []) {
@@ -170,12 +224,32 @@ export default async function OrganiserPortalPage({
 
   type TallyEmbed = { total_votes: number } | { total_votes: number }[] | null;
   type ContestantEmbed =
-    | { id: string; display_name: string; bio: string | null; gender: string | null; profile_public_id: string | null }
-    | { id: string; display_name: string; bio: string | null; gender: string | null; profile_public_id: string | null }[]
+    | {
+        id: string;
+        display_name: string;
+        bio: string | null;
+        gender: string | null;
+        profile_public_id: string | null;
+      }
+    | {
+        id: string;
+        display_name: string;
+        bio: string | null;
+        gender: string | null;
+        profile_public_id: string | null;
+      }[]
     | null;
   type EntryEmbed =
-    | { public_code: string; event_bio: string | null; contestants: ContestantEmbed }
-    | { public_code: string; event_bio: string | null; contestants: ContestantEmbed }[]
+    | {
+        public_code: string;
+        event_bio: string | null;
+        contestants: ContestantEmbed;
+      }
+    | {
+        public_code: string;
+        event_bio: string | null;
+        contestants: ContestantEmbed;
+      }[]
     | null;
 
   const isContestantManagerOnly =
@@ -192,16 +266,29 @@ export default async function OrganiserPortalPage({
   const canViewFinance = roleCtx.hasPerm("organization.finance.view");
   const canRequestSettlement = roleCtx.hasPerm("settlement.request");
   const canCreateEvents = roleCtx.hasPerm("organization.events.create");
-  const canManageTeam = roleCtx.hasPermInAnyScope(["organization.roles.delegate"]);
+  const canManageTeam = roleCtx.hasPermInAnyScope([
+    "organization.roles.delegate",
+  ]);
   const canInviteOrgAdmin = roleCtx.hasPerm("organization.roles.delegate");
-  const canManageVisibility = roleCtx.hasPermInAnyScope(["event.leaderboard.set_state"]);
-  const canManageJudging = roleCtx.hasPermInAnyScope(["event.judges.manage", "event.results.publish"]);
-  const canManageTickets = roleCtx.hasPermInAnyScope(["event.settings.manage", "event.pricing.manage"]);
-  const canSubmitForApproval = roleCtx.hasPermInAnyScope(["event.submit_for_approval"]);
+  const canManageVisibility = roleCtx.hasPermInAnyScope([
+    "event.leaderboard.set_state",
+  ]);
+  const canManageJudging = roleCtx.hasPermInAnyScope([
+    "event.judges.manage",
+    "event.results.publish",
+  ]);
+  const canManageTickets = roleCtx.hasPermInAnyScope([
+    "event.settings.manage",
+    "event.pricing.manage",
+  ]);
+  const canSubmitForApproval = roleCtx.hasPermInAnyScope([
+    "event.submit_for_approval",
+  ]);
   const canManageOrgProfile = roleCtx.hasPerm("organization.profile.manage");
 
   const filteredCeRows = (ceRows ?? []).filter((ce) => {
-    if (isContestantManagerOnly) return assignedEntryIds.has(String(ce.entry_id));
+    if (isContestantManagerOnly)
+      return assignedEntryIds.has(String(ce.entry_id));
     if (isEventManagerOnly) return assignedEventIds.has(String(ce.event_id));
     return true;
   });
@@ -266,8 +353,12 @@ export default async function OrganiserPortalPage({
       votingOpensAt: (ev.voting_opens_at as string | null) ?? null,
       votingClosesAt: (ev.voting_closes_at as string | null) ?? null,
       totalVotes: votesByEvent.get(ev.id) ?? 0,
-      pendingEscrowMinor: canViewFinance ? Number(vf?.total_earned_pending_minor ?? 0) : 0,
-      availableMinor: canViewFinance ? Number(vf?.available_to_settle_minor ?? 0) : 0,
+      pendingEscrowMinor: canViewFinance
+        ? Number(vf?.total_earned_pending_minor ?? 0)
+        : 0,
+      availableMinor: canViewFinance
+        ? Number(vf?.available_to_settle_minor ?? 0)
+        : 0,
       currency: ev.currency,
     };
   });
@@ -292,9 +383,18 @@ export default async function OrganiserPortalPage({
 
   const totals = {
     totalVotes: events.reduce((acc, e) => acc + e.totalVotes, 0),
-    pendingEscrowMinor: (fundRows ?? []).reduce((acc, f) => acc + Number(f.total_earned_pending_minor ?? 0), 0),
-    availableMinor: (fundRows ?? []).reduce((acc, f) => acc + Number(f.available_to_settle_minor ?? 0), 0),
-    inFlightMinor: (fundRows ?? []).reduce((acc, f) => acc + Number(f.in_flight_settlement_minor ?? 0), 0),
+    pendingEscrowMinor: (fundRows ?? []).reduce(
+      (acc, f) => acc + Number(f.total_earned_pending_minor ?? 0),
+      0,
+    ),
+    availableMinor: (fundRows ?? []).reduce(
+      (acc, f) => acc + Number(f.available_to_settle_minor ?? 0),
+      0,
+    ),
+    inFlightMinor: (fundRows ?? []).reduce(
+      (acc, f) => acc + Number(f.in_flight_settlement_minor ?? 0),
+      0,
+    ),
   };
 
   type SettlementRpcRow = {
@@ -308,7 +408,9 @@ export default async function OrganiserPortalPage({
     created_at: string;
   };
 
-  const settlements: OrgSettlementRow[] = ((settleReqRows as SettlementRpcRow[] | null) ?? []).map((sr) => ({
+  const settlements: OrgSettlementRow[] = (
+    (settleReqRows as SettlementRpcRow[] | null) ?? []
+  ).map((sr) => ({
     id: sr.id,
     amountMinor: Number(sr.amount_minor),
     currency: sr.currency,
@@ -322,7 +424,7 @@ export default async function OrganiserPortalPage({
   const filteredTierRows = isContestantManagerOnly
     ? []
     : (tierRows ?? []).filter((t) =>
-        isEventManagerOnly ? assignedEventIds.has(String(t.event_id)) : true
+        isEventManagerOnly ? assignedEventIds.has(String(t.event_id)) : true,
       );
 
   const ticketTiers: OrgTicketTierRow[] = filteredTierRows.map((t) => ({
@@ -343,46 +445,112 @@ export default async function OrganiserPortalPage({
     !canViewFinance || isContestantManagerOnly
       ? []
       : (ticketOrderRows ?? []).filter((o) =>
-          isEventManagerOnly ? assignedEventIds.has(String(o.event_id)) : true
+          isEventManagerOnly ? assignedEventIds.has(String(o.event_id)) : true,
         );
 
-  const ticketOrders: OrgTicketOrderRow[] = filteredTicketOrderRows.map((o) => ({
-    id: o.id as string,
-    reference: String(o.reference),
-    eventName: eventNameById.get(o.event_id as string) ?? "Event",
-    tierName: tierNameById.get(o.tier_id as string) ?? "Ticket",
-    buyerName: String(o.buyer_name),
-    buyerPhone: String(o.buyer_phone_e164),
-    buyerEmail: String(o.buyer_email ?? ""),
-    quantity: Number(o.quantity ?? 1),
-    baseAmountMinor: Number(o.base_amount_minor ?? 0),
-    surchargeMinor: Number(o.surcharge_minor ?? 0),
-    totalAmountMinor: Number(o.total_amount_minor ?? 0),
-    currency: String(o.currency ?? "GHS"),
-    status: String(o.status),
-    channel: String(o.channel ?? "paystack"),
-    paidAt: (o.paid_at as string | null) ?? null,
-    createdAt: String(o.created_at),
-  }));
+  const ticketOrders: OrgTicketOrderRow[] = filteredTicketOrderRows.map(
+    (o) => ({
+      id: o.id as string,
+      reference: String(o.reference),
+      eventName: eventNameById.get(o.event_id as string) ?? "Event",
+      tierName: tierNameById.get(o.tier_id as string) ?? "Ticket",
+      buyerName: String(o.buyer_name),
+      buyerPhone: String(o.buyer_phone_e164),
+      buyerEmail: String(o.buyer_email ?? ""),
+      quantity: Number(o.quantity ?? 1),
+      baseAmountMinor: Number(o.base_amount_minor ?? 0),
+      surchargeMinor: Number(o.surcharge_minor ?? 0),
+      totalAmountMinor: Number(o.total_amount_minor ?? 0),
+      currency: String(o.currency ?? "GHS"),
+      status: String(o.status),
+      channel: String(o.channel ?? "paystack"),
+      paidAt: (o.paid_at as string | null) ?? null,
+      createdAt: String(o.created_at),
+    }),
+  );
 
   const filteredIssuedTicketRows = isContestantManagerOnly
     ? []
     : (issuedTicketRows ?? []).filter((p) =>
-        isEventManagerOnly ? assignedEventIds.has(String(p.event_id)) : true
+        isEventManagerOnly ? assignedEventIds.has(String(p.event_id)) : true,
       );
 
-  const issuedTickets: OrgIssuedTicketRow[] = filteredIssuedTicketRows.map((p) => ({
-    id: p.id as string,
-    ticketCode: String(p.ticket_code),
-    holderName: String(p.holder_name),
-    holderPhone: String(p.holder_phone_e164),
-    eventName: eventNameById.get(p.event_id as string) ?? "Event",
-    tierName: tierNameById.get(p.tier_id as string) ?? "Ticket",
-    status: String(p.status),
-    checkedInAt: (p.checked_in_at as string | null) ?? null,
-    checkedInGateLabel: (p.checked_in_gate_label as string | null) ?? null,
-    createdAt: String(p.created_at),
-  }));
+  const issuedTickets: OrgIssuedTicketRow[] = filteredIssuedTicketRows.map(
+    (p) => ({
+      id: p.id as string,
+      ticketCode: String(p.ticket_code),
+      holderName: String(p.holder_name),
+      holderPhone: String(p.holder_phone_e164),
+      eventName: eventNameById.get(p.event_id as string) ?? "Event",
+      tierName: tierNameById.get(p.tier_id as string) ?? "Ticket",
+      status: String(p.status),
+      checkedInAt: (p.checked_in_at as string | null) ?? null,
+      checkedInGateLabel: (p.checked_in_gate_label as string | null) ?? null,
+      createdAt: String(p.created_at),
+    }),
+  );
+
+  const filteredVoteOrderRows = isContestantManagerOnly
+    ? []
+    : (voteOrderRows ?? []).filter((v) =>
+        isEventManagerOnly ? assignedEventIds.has(String(v.event_id)) : true,
+      );
+
+  const filteredTicketOrderRowsForAnalytics = isContestantManagerOnly
+    ? []
+    : (ticketOrderRows ?? []).filter((o) =>
+        isEventManagerOnly ? assignedEventIds.has(String(o.event_id)) : true,
+      );
+
+  const analyticsData: AnalyticsPayload = {
+    voteOrders: filteredVoteOrderRows.map((v) => ({
+      eventId: String(v.event_id),
+      organizationId: activeOrg.id,
+      status: String(v.status),
+      votes: Number(v.snapshot_votes ?? 0),
+      baseAmountMinor: canViewFinance
+        ? Number(v.snapshot_base_amount_minor ?? 0)
+        : 0,
+      grossAmountMinor: canViewFinance
+        ? Number(v.snapshot_amount_minor ?? 0)
+        : 0,
+      commissionBps: Number(v.commission_bps ?? 1000),
+      channel: String(v.channel ?? "mobile_money"),
+      createdAt: String(v.created_at),
+      creditedAt: (v.credited_at as string | null) ?? null,
+    })),
+    ticketOrders: filteredTicketOrderRowsForAnalytics.map((o) => ({
+      eventId: String(o.event_id),
+      organizationId: activeOrg.id,
+      status: String(o.status),
+      quantity: Number(o.quantity ?? 1),
+      baseAmountMinor: canViewFinance ? Number(o.base_amount_minor ?? 0) : 0,
+      totalAmountMinor: canViewFinance ? Number(o.total_amount_minor ?? 0) : 0,
+      commissionBps: Number(o.commission_bps ?? 1000),
+      channel: String(o.channel ?? "paystack"),
+      createdAt: String(o.created_at),
+      paidAt: (o.paid_at as string | null) ?? null,
+    })),
+    issuedTickets: filteredIssuedTicketRows.map((p) => ({
+      eventId: String(p.event_id),
+      status: String(p.status),
+    })),
+    events: events.map((e) => ({
+      id: e.id,
+      name: e.name,
+      organizationId: activeOrg.id,
+      orgName: activeOrg.name,
+    })),
+    contestants: contestants.map((c) => ({
+      id: c.categoryEntryId,
+      name: c.name,
+      code: c.code,
+      eventId: c.eventId,
+      eventName: c.eventName,
+      categoryName: c.categoryName,
+      votes: c.votes,
+    })),
+  };
 
   return (
     <OrgPortalClient
@@ -409,6 +577,7 @@ export default async function OrganiserPortalPage({
       ticketTiers={ticketTiers}
       ticketOrders={ticketOrders}
       issuedTickets={issuedTickets}
+      analyticsData={analyticsData}
       totals={
         canViewFinance
           ? totals

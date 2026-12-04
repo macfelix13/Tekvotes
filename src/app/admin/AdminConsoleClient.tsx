@@ -15,9 +15,12 @@ import {
 } from "@/components/admin/EventProfileModal";
 import { AdminCmsPanel } from "@/components/admin/AdminCmsPanel";
 import { AdminAuditLogPanel, type AdminAuditLogRow } from "@/components/admin/AdminAuditLogPanel";
+import { AnalyticsDashboard } from "@/components/analytics/AnalyticsDashboard";
+import type { AnalyticsPayload } from "@/lib/analytics";
 import type { PlatformCmsSettings, PlatformMarqueeItemRow } from "@/lib/cms";
 import {
   Building2,
+  BarChart3,
   Landmark,
   CheckCircle2,
   Lock,
@@ -178,6 +181,7 @@ interface AdminConsoleProps {
   settlements: AdminSettlementRow[];
   ticketOrders?: AdminTicketOrderRow[];
   auditLogs?: AdminAuditLogRow[];
+  analyticsData?: AnalyticsPayload;
   cmsSettings: PlatformCmsSettings;
   marqueeItems: PlatformMarqueeItemRow[];
   totals: {
@@ -202,13 +206,14 @@ export function AdminConsoleClient({
   settlements,
   ticketOrders = [],
   auditLogs = [],
+  analyticsData,
   cmsSettings,
   marqueeItems,
   totals,
 }: AdminConsoleProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<
-    "treasury" | "tickets" | "contestants" | "approvals" | "refunds" | "audit" | "cms"
+    "treasury" | "analytics" | "tickets" | "contestants" | "approvals" | "refunds" | "audit" | "cms"
   >("treasury");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
@@ -639,6 +644,7 @@ export function AdminConsoleClient({
             {(
               [
                 { id: "treasury", label: "Event & Org Fund Ledgers (v_event_funds / v_org_funds)", Icon: Landmark },
+                { id: "analytics", label: "Platform Analytics", Icon: BarChart3 },
                 { id: "tickets", label: `Ticket Sales Ledger (${ticketOrders.length})`, Icon: Ticket },
                 { id: "contestants", label: `Contestants & Profiles (${contestants.length})`, Icon: Users },
                 {
@@ -1598,6 +1604,10 @@ export function AdminConsoleClient({
                 </div>
               )}
             </div>
+          )}
+
+          {activeTab === "analytics" && analyticsData && (
+            <AnalyticsDashboard scope="admin" data={analyticsData} />
           )}
 
           {activeTab === "audit" && <AdminAuditLogPanel logs={auditLogs} />}

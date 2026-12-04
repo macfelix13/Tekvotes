@@ -16,6 +16,7 @@ import {
 } from "./AdminConsoleClient";
 import { mapCmsRow, type PlatformMarqueeItemRow } from "@/lib/cms";
 import type { AdminAuditLogRow } from "@/components/admin/AdminAuditLogPanel";
+import type { AnalyticsPayload } from "@/lib/analytics";
 import { ShieldAlert } from "lucide-react";
 
 function maskPhone(raw: string | null | undefined): string {
@@ -64,7 +65,7 @@ export default async function SuperAdminPage() {
     { data: eventFundRows },
     { data: eventRows },
     { data: orgFundRows },
-    { data: creditedOrders },
+    { data: allVoteOrders },
     { data: appRows },
     { data: uncreditedRows },
     { data: catRows },
@@ -75,6 +76,7 @@ export default async function SuperAdminPage() {
     { data: cmsRow },
     { data: marqueeRows },
     { data: ticketOrderRows },
+    { data: issuedTicketRows },
     { data: auditLogRows },
     { data: profileRows },
   ] = await Promise.all([
@@ -86,8 +88,11 @@ export default async function SuperAdminPage() {
     admin.from("v_org_funds").select("*"),
     admin
       .from("voting_orders")
-      .select("event_id, organization_id, snapshot_base_amount_minor, snapshot_amount_minor, commission_bps")
-      .eq("status", "credited"),
+      .select(
+        "event_id, organization_id, status, snapshot_votes, snapshot_base_amount_minor, snapshot_amount_minor, commission_bps, channel, created_at, credited_at"
+      )
+      .order("created_at", { ascending: false })
+      .limit(1000),
     admin
       .from("organization_applications")
       .select("id, org_name, applicant_name, applicant_email, org_type, description, status, rejection_reason, created_at")
@@ -116,6 +121,7 @@ export default async function SuperAdminPage() {
       )
       .order("created_at", { ascending: false })
       .limit(250),
+    admin.from("issued_tickets").select("event_id, status").limit(2000),
     admin
       .from("audit_logs")
       .select("id, at, actor_id, actor_kind, action, resource_type, resource_id, organization_id, event_id, before, after, reason")
@@ -123,6 +129,8 @@ export default async function SuperAdminPage() {
       .limit(250),
     admin.from("profiles").select("id, email, display_name").limit(500),
   ]);
+
+  const creditedOrders = (allVoteOrders ?? []).filter((o) => o.status === "credited");
 
   const bannerByEventId = new Map((brandingRows ?? []).map((b) => [b.event_id as string, (b.banner_public_id as string | null) ?? ""]));
   const ticketFlyerByEventId = new Map((brandingRows ?? []).map((b) => [b.event_id as string, (b.ticket_flyer_public_id as string | null) ?? ""]));
@@ -405,6 +413,52 @@ export default async function SuperAdminPage() {
     };
   });
 
+  const analyticsData: AnalyticsPayload = {
+    voteOrders: (allVoteOrders ?? []).map((o) => ({
+      eventId: String(o.event_id),
+      organizationId: String(o.organization_id),
+      status: String(o.status),
+      votes: Number(o.snapshot_votes ?? 0),
+      baseAmountMinor: Number(o.snapshot_base_amount_minor ?? 0),
+      grossAmountMinor: Number(o.snapshot_amount_minor ?? 0),
+      commissionBps: Number(o.commission_bps ?? 1000),
+      channel: String(o.channel ?? "mobile_money"),
+      createdAt: String(o.created_at),
+      creditedAt: (o.credited_at as string | null) ?? null,
+    })),
+    ticketOrders: (ticketOrderRows ?? []).map((t) => ({
+      eventId: String(t.event_id),
+      organizationId: String(t.organization_id),
+      status: String(t.status),
+      quantity: Number(t.quantity ?? 1),
+      baseAmountMinor: Number(t.base_amount_minor ?? 0),
+      totalAmountMinor: Number(t.total_amount_minor ?? 0),
+      commissionBps: Number(t.commission_bps ?? 1000),
+      channel: String(t.channel ?? "paystack"),
+      createdAt: String(t.created_at),
+      paidAt: (t.paid_at as string | null) ?? null,
+    })),
+    issuedTickets: (issuedTicketRows ?? []).map((p) => ({
+      eventId: String(p.event_id),
+      status: String(p.status),
+    })),
+    events: eventFunds.map((e) => ({
+      id: e.id,
+      name: e.eventName,
+      organizationId: e.organizationId,
+      orgName: e.orgName,
+    })),
+    contestants: contestants.map((c) => ({
+      id: c.categoryEntryId,
+      name: c.displayName,
+      code: c.code,
+      eventId: c.eventId,
+      eventName: c.eventName,
+      categoryName: c.categoryName,
+      votes: c.votes,
+    })),
+  };
+
   return (
     <AdminConsoleClient
       adminEmail={user.email ?? "super_admin"}
@@ -417,6 +471,7 @@ export default async function SuperAdminPage() {
       settlements={settlements}
       ticketOrders={ticketOrders}
       auditLogs={auditLogs}
+      analyticsData={analyticsData}
       cmsSettings={cmsSettings}
       marqueeItems={marqueeItems}
       totals={totals}

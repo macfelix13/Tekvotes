@@ -16,6 +16,8 @@ import {
 } from "@/components/admin/EventProfileModal";
 import { OrgJudgingPanel } from "@/components/admin/OrgJudgingPanel";
 import { OrgTeamPanel } from "@/components/admin/OrgTeamPanel";
+import { AnalyticsDashboard } from "@/components/analytics/AnalyticsDashboard";
+import type { AnalyticsPayload } from "@/lib/analytics";
 import { inspectImageFile, type ImageInspectionResult } from "@/lib/image-specs";
 import { ImageSpecHint } from "@/components/admin/ImageSpecHint";
 import {
@@ -26,6 +28,7 @@ import {
 } from "@/components/admin/OrgTicketingPanel";
 import {
   Trophy,
+  BarChart3,
   Users,
   Wallet,
   Scale,
@@ -136,6 +139,7 @@ interface OrgPortalProps {
   ticketTiers?: OrgTicketTierRow[];
   ticketOrders?: OrgTicketOrderRow[];
   issuedTickets?: OrgIssuedTicketRow[];
+  analyticsData?: AnalyticsPayload;
   totals: {
     totalVotes: number;
     pendingEscrowMinor: number;
@@ -171,12 +175,13 @@ export function OrgPortalClient({
   ticketTiers = [],
   ticketOrders = [],
   issuedTickets = [],
+  analyticsData,
   totals,
 }: OrgPortalProps) {
   const router = useRouter();
   const isContestantManager = viewerMode === "contestant_manager";
   const [activeTab, setActiveTab] = useState<
-    "events" | "contestants" | "ticketing" | "judging" | "team" | "funds"
+    "events" | "analytics" | "contestants" | "ticketing" | "judging" | "team" | "funds"
   >(isContestantManager ? "contestants" : "events");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
@@ -693,6 +698,7 @@ export function OrgPortalClient({
                 ]
               : [
                   { id: "events" as const, label: `Events & Visibility (${events.length})`, Icon: Trophy },
+                  { id: "analytics" as const, label: "Analytics", Icon: BarChart3 },
                   { id: "contestants" as const, label: `Contestants & Profiles (${contestants.length})`, Icon: Users },
                   ...(canManageTickets
                     ? [{ id: "ticketing" as const, label: `Ticketing & Check-In (${ticketTiers.length})`, Icon: Ticket }]
@@ -1116,6 +1122,14 @@ export function OrgPortalClient({
                 </table>
               </div>
             </div>
+          )}
+
+          {activeTab === "analytics" && !isContestantManager && analyticsData && (
+            <AnalyticsDashboard
+              scope="org"
+              data={analyticsData}
+              hideFinancials={!canViewFinance}
+            />
           )}
 
           {activeTab === "ticketing" && canManageTickets && (
