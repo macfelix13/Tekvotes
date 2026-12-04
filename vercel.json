@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "src/app/api/schedules/supabase-keepalive/route.ts": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
+  },
+  "schedules": {
+    "supabase-keepalive": {
+      "schedule": "0 3 * * *",
+      "timezone": "Africa/Accra",
+      "function": "api/schedules/supabase-keepalive"
+    }
+  }
+}
