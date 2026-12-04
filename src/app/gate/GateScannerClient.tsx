@@ -17,7 +17,28 @@ import {
   Lock,
   Calendar,
   MapPin,
+  Wifi,
+  WifiOff,
+  RefreshCw,
 } from "lucide-react";
+
+interface CachedPass {
+  ticketCode: string;
+  holderName: string;
+  tierName: string;
+  status: "valid" | "checked_in" | "cancelled";
+  checkedInAt: string | null;
+  gateLabel: string | null;
+}
+
+interface OfflineQueueItem {
+  ticketCode: string;
+  scannedAt: string;
+}
+
+const MANIFEST_KEY = (eventCode: string) => `tv_gate_manifest:${eventCode}`;
+const QUEUE_KEY = (eventCode: string) => `tv_gate_queue:${eventCode}`;
+const GATE_INFO_KEY = (eventCode: string) => `tv_gate_info:${eventCode}`;
 
 interface GateInfo {
   scannerLabel: string;
@@ -76,6 +97,13 @@ export function GateScannerClient() {
   const [cameraError, setCameraError] = useState("");
   const [latestScan, setLatestScan] = useState<ScanOutcome | null>(null);
   const [recentScans, setRecentScans] = useState<ScanOutcome[]>([]);
+  const [isOnline, setIsOnline] = useState<boolean>(
+    typeof navigator === "undefined" ? true : navigator.onLine
+  );
+  const [cachedPasses, setCachedPasses] = useState<Record<string, CachedPass>>({});
+  const [manifestSyncedAt, setManifestSyncedAt] = useState<string | null>(null);
+  const [offlineQueue, setOfflineQueue] = useState<OfflineQueueItem[]>([]);
+  const [syncingCache, setSyncingCache] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -103,6 +131,131 @@ export function GateScannerClient() {
       stopCameraResources();
     };
   }, [stopCameraResources]);
+
+  const refreshManifest = useCallback(async (evCode: string) => {
+    try {
+      const res = await fetch("/api/v1/gate/manifest", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json().catch(() => null);
+      if (!data?.passes) return;
+      const passMap: Record<string, CachedPass> = {};
+      for (const p of data.passes as CachedPass[]) {
+        passMap[p.ticketCode.toUpperCase()] = p;
+      }
+      setCachedPasses(passMap);
+      setManifestSyncedAt(String(data.syncedAt ?? new Date().toISOString()));
+      if (data.stats) {
+        setGate((prev) => (prev ? { ...prev, stats: data.stats } : prev));
+      }
+      try {
+        localStorage.setItem(
+          MANIFEST_KEY(evCode),
+          JSON.stringify({ syncedAt: data.syncedAt, passes: passMap })
+        );
+      } catch {
+        // Ignore storage quota errors
+      }
+    } catch {
+      // Offline — keep existing cache
+    }
+  }, [setGate]);
+
+  const flushOfflineQueue = useCallback(
+    async (evCode: string, queueOverride?: OfflineQueueItem[]) => {
+      const targetQueue = queueOverride ?? offlineQueue;
+      if (targetQueue.length === 0) {
+        await refreshManifest(evCode);
+        return;
+      }
+      setSyncingCache(true);
+      try {
+        const res = await fetch("/api/v1/gate/sync", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ scans: targetQueue }),
+        });
+        if (!res.ok) return;
+        setOfflineQueue([]);
+        try {
+          localStorage.removeItem(QUEUE_KEY(evCode));
+        } catch {
+          // ignore
+        }
+        await refreshManifest(evCode);
+      } catch {
+        // Still offline; keep queue safely in localStorage
+      } finally {
+        setSyncingCache(false);
+      }
+    },
+    [offlineQueue, refreshManifest]
+  );
+
+  useEffect(() => {
+    const onOnline = () => {
+      setIsOnline(true);
+      if (gate?.eventCode) {
+        void flushOfflineQueue(gate.eventCode);
+      }
+    };
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+    };
+  }, [gate?.eventCode, flushOfflineQueue]);
+
+  useEffect(() => {
+    if (!gate?.eventCode) return;
+    try {
+      localStorage.setItem(GATE_INFO_KEY(gate.eventCode), JSON.stringify(gate));
+    } catch {
+      // ignore storage errors
+    }
+  }, [gate]);
+
+  const gateEventCode = gate?.eventCode ?? "";
+  useEffect(() => {
+    if (!gateEventCode) return;
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (cancelled) return;
+      let restoredQueue: OfflineQueueItem[] = [];
+      try {
+        const rawManifest = localStorage.getItem(MANIFEST_KEY(gateEventCode));
+        if (rawManifest) {
+          const parsed = JSON.parse(rawManifest) as {
+            syncedAt?: string;
+            passes?: Record<string, CachedPass>;
+          };
+          if (parsed.passes) setCachedPasses(parsed.passes);
+          if (parsed.syncedAt) setManifestSyncedAt(parsed.syncedAt);
+        }
+        const rawQueue = localStorage.getItem(QUEUE_KEY(gateEventCode));
+        if (rawQueue) {
+          const parsedQueue = JSON.parse(rawQueue) as OfflineQueueItem[];
+          if (Array.isArray(parsedQueue)) {
+            restoredQueue = parsedQueue;
+            setOfflineQueue(parsedQueue);
+          }
+        }
+      } catch {
+        // ignore storage errors
+      }
+      if (navigator.onLine) {
+        if (restoredQueue.length > 0) {
+          void flushOfflineQueue(gateEventCode, restoredQueue);
+        } else {
+          void refreshManifest(gateEventCode);
+        }
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [gateEventCode, flushOfflineQueue, refreshManifest]);
 
   useEffect(() => {
     let active = true;
@@ -133,7 +286,17 @@ export function GateScannerClient() {
           setGate(data.gate as GateInfo);
         }
       } catch {
-        // Ignore network bootstrap error; user can sign in manually
+        // Offline fallback: restore last unlocked gate state if event code is in URL
+        if (urlEvent) {
+          try {
+            const rawGate = localStorage.getItem(GATE_INFO_KEY(urlEvent.toUpperCase()));
+            if (rawGate && active) {
+              setGate(JSON.parse(rawGate) as GateInfo);
+            }
+          } catch {
+            // ignore
+          }
+        }
       } finally {
         if (active) setInitializing(false);
       }
@@ -142,7 +305,7 @@ export function GateScannerClient() {
     return () => {
       active = false;
     };
-  }, [urlToken]);
+  }, [urlToken, urlEvent]);
 
   const handlePinLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -181,6 +344,106 @@ export function GateScannerClient() {
     setRecentScans([]);
   };
 
+  const checkInLocallyOffline = (code: string, timeLabel: string) => {
+    const pass = cachedPasses[code];
+    if (!pass) {
+      const outcome: ScanOutcome = {
+        status: "invalid",
+        headline: "INVALID PASS — DO NOT ADMIT (OFFLINE)",
+        detail: `No cached pass found for "${code}".`,
+        ticketCode: code,
+        timestamp: timeLabel,
+      };
+      setLatestScan(outcome);
+      setRecentScans((prev) => [outcome, ...prev].slice(0, 15));
+      return;
+    }
+
+    if (pass.status === "cancelled") {
+      const outcome: ScanOutcome = {
+        status: "invalid",
+        headline: "CANCELLED PASS — DO NOT ADMIT (OFFLINE)",
+        detail: `${pass.holderName} (${pass.tierName}) is cancelled.`,
+        holderName: pass.holderName,
+        tierName: pass.tierName,
+        ticketCode: code,
+        timestamp: timeLabel,
+      };
+      setLatestScan(outcome);
+      setRecentScans((prev) => [outcome, ...prev].slice(0, 15));
+      return;
+    }
+
+    if (pass.status === "checked_in") {
+      const outcome: ScanOutcome = {
+        status: "already_used",
+        headline: "DO NOT ADMIT — ALREADY CHECKED IN (OFFLINE)",
+        detail: `${pass.holderName} (${pass.tierName}) was already scanned.`,
+        holderName: pass.holderName,
+        tierName: pass.tierName,
+        ticketCode: code,
+        timestamp: timeLabel,
+      };
+      setLatestScan(outcome);
+      setRecentScans((prev) => [outcome, ...prev].slice(0, 15));
+      return;
+    }
+
+    const scannedAt = new Date().toISOString();
+    const updatedMap: Record<string, CachedPass> = {
+      ...cachedPasses,
+      [code]: {
+        ...pass,
+        status: "checked_in",
+        checkedInAt: scannedAt,
+        gateLabel: gate?.scannerLabel ?? "Offline Gate",
+      },
+    };
+    setCachedPasses(updatedMap);
+
+    const nextQueue = [...offlineQueue, { ticketCode: code, scannedAt }];
+    setOfflineQueue(nextQueue);
+
+    if (gate?.eventCode) {
+      try {
+        localStorage.setItem(
+          MANIFEST_KEY(gate.eventCode),
+          JSON.stringify({ syncedAt: manifestSyncedAt, passes: updatedMap })
+        );
+        localStorage.setItem(QUEUE_KEY(gate.eventCode), JSON.stringify(nextQueue));
+      } catch {
+        // ignore storage quota errors
+      }
+    }
+
+    setGate((prev) =>
+      prev
+        ? {
+            ...prev,
+            scannerScansCount: prev.scannerScansCount + 1,
+            stats: {
+              ...prev.stats,
+              checkedIn: prev.stats.checkedIn + 1,
+              remaining: Math.max(0, prev.stats.remaining - 1),
+            },
+          }
+        : prev
+    );
+
+    const outcome: ScanOutcome = {
+      status: "admitted",
+      headline: "VALID PASS — ADMIT GUEST (QUEUED OFFLINE)",
+      detail: `${pass.holderName} · ${pass.tierName}`,
+      holderName: pass.holderName,
+      tierName: pass.tierName,
+      ticketCode: code,
+      timestamp: timeLabel,
+    };
+    setLatestScan(outcome);
+    setRecentScans((prev) => [outcome, ...prev].slice(0, 15));
+    setManualCode("");
+  };
+
   const verifyAndCheckIn = async (rawInput: string) => {
     const code = extractPassCode(rawInput);
     if (!code || checkingRef.current) return;
@@ -191,6 +454,13 @@ export function GateScannerClient() {
       minute: "2-digit",
       second: "2-digit",
     });
+
+    if (!isOnline && Object.keys(cachedPasses).length > 0) {
+      checkInLocallyOffline(code, timeLabel);
+      checkingRef.current = false;
+      setCheckingIn(false);
+      return;
+    }
 
     try {
       const res = await fetch("/api/v1/gate/checkin", {
@@ -260,13 +530,18 @@ export function GateScannerClient() {
       setLatestScan(invalidOutcome);
       setRecentScans((prev) => [invalidOutcome, ...prev].slice(0, 15));
     } catch {
-      setLatestScan({
-        status: "invalid",
-        headline: "NETWORK ERROR",
-        detail: "Could not reach server. Check mobile data/Wi-Fi and scan again.",
-        ticketCode: code,
-        timestamp: timeLabel,
-      });
+      setIsOnline(false);
+      if (Object.keys(cachedPasses).length > 0) {
+        checkInLocallyOffline(code, timeLabel);
+      } else {
+        setLatestScan({
+          status: "invalid",
+          headline: "NETWORK ERROR (NO CACHE)",
+          detail: "Could not reach server and no cached passes are loaded yet.",
+          ticketCode: code,
+          timestamp: timeLabel,
+        });
+      }
     } finally {
       checkingRef.current = false;
       setCheckingIn(false);
@@ -491,6 +766,30 @@ export function GateScannerClient() {
               {gate.stats.totalIssued}
             </span>
           </div>
+        </div>
+
+        {/* Offline Resilience & Sync Status Bar */}
+        <div className="rounded-2xl bg-[#161926] border border-white/10 px-3.5 py-2.5 flex items-center justify-between gap-2 text-[11px]">
+          <div className="flex items-center gap-2 min-w-0">
+            {isOnline ? (
+              <Wifi className="w-3.5 h-3.5 text-[#3AD99A] shrink-0" />
+            ) : (
+              <WifiOff className="w-3.5 h-3.5 text-[#EAB338] shrink-0" />
+            )}
+            <span className="font-semibold text-white/90 truncate">
+              {isOnline ? "Online" : "Offline Mode"} · {Object.keys(cachedPasses).length} passes cached
+              {offlineQueue.length > 0 ? ` · ${offlineQueue.length} queued` : ""}
+            </span>
+          </div>
+          <button
+            type="button"
+            disabled={!isOnline || syncingCache}
+            onClick={() => void flushOfflineQueue(gate.eventCode)}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 disabled:opacity-40 text-white font-bold shrink-0 cursor-pointer"
+          >
+            <RefreshCw className={`w-3 h-3 ${syncingCache ? "animate-spin" : ""}`} />
+            <span>{offlineQueue.length > 0 ? `Sync (${offlineQueue.length})` : "Refresh Cache"}</span>
+          </button>
         </div>
 
         {/* Instant Result Banner */}
