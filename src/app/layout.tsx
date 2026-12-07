@@ -9,10 +9,6 @@ export const metadata: Metadata = {
   title: "TekVotes — Voting, Tickets & Awards for Ghana",
   description:
     "Cast verified votes, buy event tickets via MoMo or card, and track audited results across Ghanaian pageants, awards, and live shows.",
-  icons: {
-    icon: "/images/brand/05_TekVotes_App_Icon_and_Social_Avatar.jpg",
-    apple: "/images/brand/05_TekVotes_App_Icon_and_Social_Avatar.jpg",
-  },
   openGraph: {
     title: "TekVotes — Voting, Tickets & Awards for Ghana",
     description:
