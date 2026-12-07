@@ -6,14 +6,44 @@ const appBaseUrl =
 
 export const metadata: Metadata = {
   metadataBase: new URL(appBaseUrl),
-  title: "TekVotes — Voting, Tickets & Awards for Ghana",
+  title: {
+    default: "TekVotes — Voting, Tickets & Awards for Ghana",
+    template: "%s | TekVotes Ghana",
+  },
   description:
-    "Cast verified votes, buy event tickets via MoMo or card, and track audited results across Ghanaian pageants, awards, and live shows.",
+    "Cast verified votes, buy event tickets via MTN MoMo, Telecel Cash, AT Money, card, or USSD, and track audited results across Ghanaian pageants, awards, and live shows.",
+  keywords: [
+    "TekVotes",
+    "Ghana voting platform",
+    "pageant voting Ghana",
+    "awards voting Ghana",
+    "MTN MoMo voting",
+    "Telecel Cash voting",
+    "USSD voting Ghana",
+    "event tickets Ghana",
+    "QR tickets Accra",
+  ],
+  authors: [{ name: "TekVotes Ghana" }],
+  creator: "TekVotes Ghana",
+  publisher: "TekVotes Ghana",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   openGraph: {
+    siteName: "TekVotes",
+    locale: "en_GH",
     title: "TekVotes — Voting, Tickets & Awards for Ghana",
     description:
       "Cast verified votes, buy event tickets via MoMo or card, and track audited results across Ghanaian pageants, awards, and live shows.",
     type: "website",
+    url: "/",
     images: [
       {
         url: "/images/brand/06_TekVotes_OpenGraph_Link_Preview_1200x630.jpg",

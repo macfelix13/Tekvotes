@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Super Admin Console",
+  robots: { index: false, follow: false },
+};
 import { connection } from "next/server";
 import { requireSuperAdminPage } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";

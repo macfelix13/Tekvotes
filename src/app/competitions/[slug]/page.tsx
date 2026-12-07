@@ -25,10 +25,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title,
     description,
+    alternates: {
+      canonical: `/competitions/${slug}`,
+    },
     openGraph: {
       title,
       description,
       type: "website",
+      url: `/competitions/${slug}`,
       images: [{ url: previewImage, alt: event.name }],
     },
     twitter: {
@@ -47,5 +51,43 @@ export default async function CompetitionDetailPage({ params, searchParams }: Pa
   if (event.eventType === "ticketed_event") {
     redirect(`/tickets/${event.slug}`);
   }
-  return <EventClient event={event} initialCode={query.code} />;
+  const siteOrigin = (
+    process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://tekvotes-macfelix13.vercel.app"
+  ).replace(/\/+$/, "");
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: event.name,
+    description:
+      event.description ||
+      `Vote live in ${event.name} organized by ${event.organizerName} on TekVotes Ghana.`,
+    url: `${siteOrigin}/competitions/${event.slug}`,
+    image: event.bannerUrl || `${siteOrigin}/images/brand/06_TekVotes_OpenGraph_Link_Preview_1200x630.jpg`,
+    ...(event.eventDate ? { startDate: event.eventDate } : {}),
+    ...(event.venue
+      ? {
+          location: {
+            "@type": "Place",
+            name: event.venue,
+            address: { "@type": "PostalAddress", addressCountry: "GH" },
+          },
+        }
+      : {}),
+    organizer: {
+      "@type": "Organization",
+      name: event.organizerName,
+      ...(event.organizerSlug
+        ? { url: `${siteOrigin}/organisers/${event.organizerSlug}` }
+        : {}),
+    },
+  };
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <EventClient event={event} initialCode={query.code} />
+    </>
+  );
 }

@@ -4,8 +4,9 @@ import { Navbar } from "@/components/navigation/Navbar";
 import { InviteAcceptClient } from "./InviteAcceptClient";
 
 export const metadata: Metadata = {
-  title: "Accept Team Invitation | TekVotes",
+  title: "Accept Team Invitation",
   description: "Accept an organisation or contestant management invitation on TekVotes.",
+  robots: { index: false, follow: false },
 };
 
 export default function InvitePage() {

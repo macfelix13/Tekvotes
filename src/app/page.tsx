@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Navbar } from "@/components/navigation/Navbar";
 import { Logo } from "@/components/brand/Logo";
@@ -47,6 +48,15 @@ const fmtEventDate = (iso: string | null) => {
   });
 };
 
+export const metadata: Metadata = {
+  title: "TekVotes — Voting, Tickets & Awards for Ghana",
+  description:
+    "Cast verified votes and buy QR event tickets for Ghanaian pageants, awards, and live shows via MTN MoMo, Telecel Cash, AT Money, card, or USSD.",
+  alternates: {
+    canonical: "/",
+  },
+};
+
 export default async function HomePage() {
   const [liveEvents, liveTicketedEvents] = await Promise.all([
     listPublicEvents(),
@@ -61,9 +71,45 @@ export default async function HomePage() {
   ]);
 
   const featuredTop = (featuredDetail?.entries ?? []).slice(0, 3);
+  const siteOrigin = (
+    process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://tekvotes-macfelix13.vercel.app"
+  ).replace(/\/+$/, "");
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        name: "TekVotes",
+        url: siteOrigin,
+        logo: `${siteOrigin}/icon.png`,
+        email: cms.supportEmail,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: cms.supportAddress,
+          addressLocality: "Accra",
+          addressCountry: "GH",
+        },
+      },
+      {
+        "@type": "WebSite",
+        name: "TekVotes Ghana",
+        url: siteOrigin,
+        potentialAction: {
+          "@type": "SearchAction",
+          target: `${siteOrigin}/competitions?q={search_term_string}`,
+          "query-input": "required name=search_term_string",
+        },
+      },
+    ],
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F6F2] text-[#11131C]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {cms.announcementEnabled && cms.announcementText ? (
         <div className="bg-[#EAB338] text-[#11131C] px-4 py-2 text-center text-xs font-bold">
           {cms.announcementLink ? (

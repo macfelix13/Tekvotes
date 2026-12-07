@@ -25,9 +25,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title,
     description,
+    alternates: {
+      canonical: `/competitions/${slug}/contestants/${tracker.contestant.code}`,
+    },
     openGraph: {
       title,
       description,
+      url: `/competitions/${slug}/contestants/${tracker.contestant.code}`,
       images: [
         {
           url: posterPath,
@@ -50,5 +54,26 @@ export default async function ContestantTrackerPage({ params }: PageProps) {
   const { slug, code } = await params;
   const tracker = await getContestantTracker(slug, code);
   if (!tracker) notFound();
-  return <ContestantTrackerClient tracker={tracker} />;
+  const siteOrigin = (
+    process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://tekvotes-macfelix13.vercel.app"
+  ).replace(/\/+$/, "");
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: tracker.contestant.name,
+    description:
+      tracker.contestant.bio ||
+      `Contestant ${tracker.contestant.code} in ${tracker.event.name} (${tracker.category.name}) on TekVotes Ghana.`,
+    url: `${siteOrigin}/competitions/${slug}/contestants/${encodeURIComponent(tracker.contestant.code)}`,
+    ...(tracker.contestant.photoUrl ? { image: tracker.contestant.photoUrl } : {}),
+  };
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <ContestantTrackerClient tracker={tracker} />
+    </>
+  );
 }

@@ -46,14 +46,27 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     profile.bio ||
     `Explore official voting competitions and ticketed events hosted by ${profile.name} on TekVotes Ghana.`;
 
+  const previewImg =
+    profile.logoUrl || "/images/brand/06_TekVotes_OpenGraph_Link_Preview_1200x630.jpg";
+
   return {
     title,
     description,
+    alternates: {
+      canonical: `/organisers/${slug}`,
+    },
     openGraph: {
       title,
       description,
       type: "website",
-      ...(profile.logoUrl ? { images: [{ url: profile.logoUrl, alt: profile.name }] } : {}),
+      url: `/organisers/${slug}`,
+      images: [{ url: previewImg, alt: profile.name }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [previewImg],
     },
   };
 }
@@ -64,9 +77,26 @@ export default async function OrganiserProfilePage({ params }: PageProps) {
   if (!profile) notFound();
 
   const totalEvents = profile.votingEvents.length + profile.ticketedEvents.length;
+  const siteOrigin = (
+    process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://tekvotes-macfelix13.vercel.app"
+  ).replace(/\/+$/, "");
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: profile.name,
+    description:
+      profile.bio ||
+      `Official event organiser profile for ${profile.name} on TekVotes Ghana.`,
+    url: `${siteOrigin}/organisers/${slug}`,
+    ...(profile.logoUrl ? { logo: profile.logoUrl } : {}),
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F6F2]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <Navbar />
 
       <main className="flex-1 pb-20">

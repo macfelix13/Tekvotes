@@ -1,7 +1,23 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { Navbar } from "@/components/navigation/Navbar";
 import { listPublicEvents } from "@/lib/public-events";
 import { CompetitionsClient } from "./CompetitionsClient";
+
+export const metadata: Metadata = {
+  title: "Live Competitions & Voting",
+  description:
+    "Browse active Ghanaian pageants, awards shows, talent contests, and campus elections. Vote securely with Mobile Money, Visa/Mastercard, or USSD.",
+  alternates: {
+    canonical: "/competitions",
+  },
+  openGraph: {
+    title: "Live Competitions & Voting | TekVotes Ghana",
+    description:
+      "Browse active Ghanaian pageants, awards shows, talent contests, and campus elections. Vote securely with MoMo, card, or USSD.",
+    url: "/competitions",
+  },
+};
 
 export default async function CompetitionsPage() {
   const events = await listPublicEvents();

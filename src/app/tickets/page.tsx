@@ -4,9 +4,18 @@ import { listPublicTicketedEvents } from "@/lib/public-events";
 import { TicketsClient } from "./TicketsClient";
 
 export const metadata: Metadata = {
-  title: "Event Tickets & Digital Passes | TekVotes Ghana",
+  title: "Event Tickets & Digital Passes",
   description:
     "Purchase official event tickets and VIP passes for pageants, awards shows, and live concerts across Ghana with instant MoMo & Card checkout.",
+  alternates: {
+    canonical: "/tickets",
+  },
+  openGraph: {
+    title: "Event Tickets & Digital Passes | TekVotes Ghana",
+    description:
+      "Purchase official event tickets and VIP passes for pageants, awards shows, and live concerts across Ghana with instant MoMo & Card checkout.",
+    url: "/tickets",
+  },
 };
 
 export default async function TicketsPage() {

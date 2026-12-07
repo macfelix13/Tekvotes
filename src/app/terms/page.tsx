@@ -1,4 +1,14 @@
+import type { Metadata } from "next";
 import { Navbar } from "@/components/navigation/Navbar";
+
+export const metadata: Metadata = {
+  title: "Terms of Service & Voting Governance",
+  description:
+    "TekVotes Ghana terms of service, whole-vote arithmetic policy, grace window rules, and audited central treasury settlement governance.",
+  alternates: {
+    canonical: "/terms",
+  },
+};
 
 export default function TermsPage() {
   return (

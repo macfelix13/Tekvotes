@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import { GateScannerClient } from "./GateScannerClient";
 
 export const metadata: Metadata = {
-  title: "Gate Check-In Scanner | TekVotes",
+  title: "Gate Check-In Scanner",
   description: "Restricted venue usher and security gate QR ticket check-in portal.",
+  robots: { index: false, follow: false },
 };
 
 export default function GatePage() {

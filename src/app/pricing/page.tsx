@@ -1,8 +1,18 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Navbar } from "@/components/navigation/Navbar";
 import { Reveal } from "@/components/ui/Reveal";
 import { getPlatformCmsSettings } from "@/lib/cms";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Organiser Pricing & Commission",
+  description:
+    "Zero upfront setup fees for Ghanaian event organisers. Create competitions, contestant profiles, QR ticket tiers, and judging panels for free.",
+  alternates: {
+    canonical: "/pricing",
+  },
+};
 
 export default async function PricingPage() {
   const cms = await getPlatformCmsSettings();
