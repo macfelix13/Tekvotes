@@ -1,5 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/server";
+import { sendTicketPassSms, sendVoteReceiptSms } from "@/lib/sms";
 
 const PAYSTACK_API_BASE = "https://api.paystack.co";
 
@@ -359,13 +360,14 @@ async function sendTicketPassesEmail(
   reference: string
 ): Promise<void> {
   const resendKey = process.env.RESEND_API_KEY;
-  if (!resendKey) return;
+  const arkeselKey = process.env.ARKESEL_API_KEY;
+  if (!resendKey && !arkeselKey) return;
 
   const [{ data: orderRow }, { data: passRows }] = await Promise.all([
     supabase
       .from("ticket_orders")
       .select(
-        "buyer_name, buyer_email, quantity, total_amount_minor, currency, paid_at, events(name, venue, event_date), event_ticket_tiers(name)"
+        "buyer_name, buyer_email, buyer_phone_e164, quantity, total_amount_minor, currency, paid_at, events(name, venue, event_date), event_ticket_tiers(name)"
       )
       .eq("id", orderId)
       .maybeSingle(),
@@ -376,8 +378,10 @@ async function sendTicketPassesEmail(
       .order("ticket_code", { ascending: true }),
   ]);
 
-  const buyerEmail = typeof orderRow?.buyer_email === "string" ? orderRow.buyer_email.trim() : "";
-  if (!orderRow || !buyerEmail) return;
+  if (!orderRow) return;
+  const buyerEmail = typeof orderRow.buyer_email === "string" ? orderRow.buyer_email.trim() : "";
+  const buyerPhone = typeof orderRow.buyer_phone_e164 === "string" ? orderRow.buyer_phone_e164.trim() : "";
+  if (!buyerEmail && !buyerPhone) return;
 
   type EvJoin =
     | { name: string; venue: string | null; event_date: string | null }
@@ -443,16 +447,38 @@ async function sendTicketPassesEmail(
     })
     .join("");
 
-  await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${resendKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: fromEmail,
-      to: [buyerEmail],
-      subject: `Your E-Ticket Pass (${reference}) — ${eventName}`,
+  const tasks: Promise<unknown>[] = [];
+
+  if (arkeselKey && buyerPhone) {
+    tasks.push(
+      sendTicketPassSms({
+        phone: buyerPhone,
+        reference,
+        eventName,
+        tierName,
+        quantity,
+        passCodes: (passRows ?? []).map((p) => String(p.ticket_code)),
+        verifyUrl,
+      }).then((res) => {
+        if (!res.sent && !res.skipped) {
+          console.warn("Ticket pass SMS failed:", res.error);
+        }
+      })
+    );
+  }
+
+  if (resendKey && buyerEmail) {
+    tasks.push(
+      fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: fromEmail,
+          to: [buyerEmail],
+          subject: `Your E-Ticket Pass (${reference}) — ${eventName}`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 540px; margin: 0 auto; padding: 24px; border: 1px solid #D9DBEA; border-radius: 16px; background: #FFFFFF;">
           <img src="${appOrigin}/images/brand/09_TekVotes_Receipt_and_QR_Pass_Header.jpg" alt="TekVotes Official Receipt &amp; Gate Pass" style="width: 100%; height: auto; border-radius: 10px; margin-bottom: 16px; display: block;" />
@@ -487,7 +513,11 @@ async function sendTicketPassesEmail(
         </div>
       `,
     }),
-  });
+      })
+    );
+  }
+
+  await Promise.all(tasks);
 }
 
 async function sendVoterReceiptEmail(
@@ -496,25 +526,55 @@ async function sendVoterReceiptEmail(
   reference: string
 ): Promise<void> {
   const resendKey = process.env.RESEND_API_KEY;
-  if (!resendKey) return;
+  const arkeselKey = process.env.ARKESEL_API_KEY;
+  if (!resendKey && !arkeselKey) return;
 
   const [{ data: orderRow }, { data: receiptData }] = await Promise.all([
-    supabase.from("voting_orders").select("voters(email)").eq("id", orderId).maybeSingle(),
+    supabase.from("voting_orders").select("voters(email, phone_e164)").eq("id", orderId).maybeSingle(),
     supabase.rpc("app_get_receipt_by_reference", { p_reference: reference }),
   ]);
 
-  type VoterJoin = { email: string | null } | { email: string | null }[] | null;
+  type VoterJoin =
+    | { email: string | null; phone_e164: string | null }
+    | { email: string | null; phone_e164: string | null }[]
+    | null;
   const vRaw = (orderRow?.voters ?? null) as VoterJoin;
-  const voterEmail = Array.isArray(vRaw) ? vRaw[0]?.email : vRaw?.email;
-  if (!voterEmail || !receiptData) return;
+  const voterObj = Array.isArray(vRaw) ? vRaw[0] : vRaw;
+  const voterEmail = typeof voterObj?.email === "string" ? voterObj.email.trim() : "";
+  const voterPhone = typeof voterObj?.phone_e164 === "string" ? voterObj.phone_e164.trim() : "";
+  if ((!voterEmail && !voterPhone) || !receiptData) return;
 
   const receipt = receiptData as ReceiptRecord;
   const auditHash = computeAuditHash(receipt) ?? "Pending";
   const appOrigin = (process.env.NEXT_PUBLIC_APP_URL || "https://tekvotes-macfelix13.vercel.app").replace(/\/$/, "");
   const fromEmail = process.env.NOTIFICATIONS_FROM_EMAIL || "onboarding@resend.dev";
   const totalFormatted = `${receipt.currency} ${(receipt.totalAmountMinor / 100).toFixed(2)}`;
+  const verifyUrl = `${appOrigin}/verify?ref=${encodeURIComponent(receipt.reference)}`;
 
-  await fetch("https://api.resend.com/emails", {
+  const tasks: Promise<unknown>[] = [];
+
+  if (arkeselKey && voterPhone) {
+    tasks.push(
+      sendVoteReceiptSms({
+        phone: voterPhone,
+        reference: receipt.reference,
+        contestantName: receipt.contestantName,
+        contestantCode: receipt.contestantCode,
+        votes: receipt.votes,
+        eventName: receipt.eventName,
+        totalFormatted,
+        verifyUrl,
+      }).then((res) => {
+        if (!res.sent && !res.skipped) {
+          console.warn("Voter receipt SMS failed:", res.error);
+        }
+      })
+    );
+  }
+
+  if (resendKey && voterEmail) {
+    tasks.push(
+      fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${resendKey}`,
@@ -552,7 +612,11 @@ async function sendVoterReceiptEmail(
         </div>
       `,
     }),
-  });
+      })
+    );
+  }
+
+  await Promise.all(tasks);
 }
 
 export interface ReceiptRecord {
