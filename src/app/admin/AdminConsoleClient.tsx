@@ -543,7 +543,7 @@ export function AdminConsoleClient({
       <Navbar />
 
       <main className="flex-1 py-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="bg-[#11131C] text-white rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-1.5">
               <h1 className="font-heading font-extrabold text-2xl sm:text-3xl text-white">
@@ -640,50 +640,58 @@ export function AdminConsoleClient({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 border-b border-[#E2E0D8] pb-3">
-            {(
-              [
-                { id: "treasury", label: "Event & Org Fund Ledgers (v_event_funds / v_org_funds)", Icon: Landmark },
-                { id: "analytics", label: "Platform Analytics", Icon: BarChart3 },
-                { id: "tickets", label: `Ticket Sales Ledger (${ticketOrders.length})`, Icon: Ticket },
-                { id: "contestants", label: `Contestants & Profiles (${contestants.length})`, Icon: Users },
-                {
-                  id: "approvals",
-                  label: `Organiser & Event Approvals (${pendingApps.length + eventsNeedingAttention.length})`,
-                  Icon: ClipboardCheck,
-                },
-                {
-                  id: "refunds",
-                  label: `Post-Event Uncredited Orders (${uncreditedOrders.length})`,
-                  Icon: RotateCcw,
-                },
-                {
-                  id: "audit",
-                  label: `Audit Trail (${auditLogs.length})`,
-                  Icon: ScrollText,
-                },
-                {
-                  id: "cms",
-                  label: "Site CMS & Marquee Logos",
-                  Icon: Sliders,
-                },
-              ] as const
-            ).map(({ id, label, Icon }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setActiveTab(id)}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  activeTab === id
-                    ? "bg-[#2E269E] text-white shadow-sm"
-                    : "bg-white text-[#575B70] hover:text-[#11131C] border border-[#E2E0D8]"
-                }`}
+          <div className="lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-6 space-y-6 lg:space-y-0">
+            <aside className="lg:sticky lg:top-24">
+              <nav
+                aria-label="Super Admin navigation"
+                className="bg-white rounded-2xl border border-[#E2E0D8] p-2.5 shadow-xs flex flex-row flex-wrap lg:flex-col gap-1.5"
               >
-                <Icon className="w-4 h-4" />
-                <span>{label}</span>
-              </button>
-            ))}
-          </div>
+                {(
+                  [
+                    { id: "treasury", label: "Event & Org Fund Ledgers", Icon: Landmark },
+                    { id: "analytics", label: "Platform Analytics", Icon: BarChart3 },
+                    { id: "tickets", label: `Ticket Sales Ledger (${ticketOrders.length})`, Icon: Ticket },
+                    { id: "contestants", label: `Contestants & Profiles (${contestants.length})`, Icon: Users },
+                    {
+                      id: "approvals",
+                      label: `Approvals (${pendingApps.length + eventsNeedingAttention.length})`,
+                      Icon: ClipboardCheck,
+                    },
+                    {
+                      id: "refunds",
+                      label: `Uncredited Orders (${uncreditedOrders.length})`,
+                      Icon: RotateCcw,
+                    },
+                    {
+                      id: "audit",
+                      label: `Audit Trail (${auditLogs.length})`,
+                      Icon: ScrollText,
+                    },
+                    {
+                      id: "cms",
+                      label: "Site CMS & Marquee",
+                      Icon: Sliders,
+                    },
+                  ] as const
+                ).map(({ id, label, Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setActiveTab(id)}
+                    className={`inline-flex lg:w-full items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-bold text-left transition-all cursor-pointer ${
+                      activeTab === id
+                        ? "bg-[#2E269E] text-white shadow-sm"
+                        : "text-[#575B70] hover:text-[#11131C] hover:bg-[#F7F6F2]"
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span className="leading-snug">{label}</span>
+                  </button>
+                ))}
+              </nav>
+            </aside>
+
+            <div className="min-w-0 space-y-6">
 
           {activeTab === "treasury" && (
             <>
@@ -1619,6 +1627,8 @@ export function AdminConsoleClient({
               onNotice={setNotice}
             />
           )}
+            </div>
+          </div>
         </div>
       </main>
 
