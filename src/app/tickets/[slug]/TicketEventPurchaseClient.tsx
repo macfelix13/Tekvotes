@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/navigation/Navbar";
 import type { PublicEventDetail } from "@/lib/public-events";
+import { NativeMomoPromptCard } from "@/components/payments/NativeMomoPromptCard";
 import {
   Ticket,
   Calendar,
@@ -41,6 +42,13 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
   const [paymentMode, setPaymentMode] = useState<"mobile_money" | "card">("mobile_money");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const [momoPrompt, setMomoPrompt] = useState<{
+    reference: string;
+    phone: string;
+    providerLabel: string;
+    chargeStatus: string;
+    displayText: string;
+  } | null>(null);
 
   const activeTier = tiers.find((t) => t.id === selectedTierId) ?? tiers[0] ?? null;
   const remaining =
@@ -78,7 +86,23 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
         }),
       });
       const data = await res.json().catch(() => null);
-      if (!res.ok || !data?.authorizationUrl) {
+      if (!res.ok) {
+        setErrorMsg(data?.message || "Unable to initialize ticket checkout.");
+        setSubmitting(false);
+        return;
+      }
+      if (data?.flow === "momo_prompt" && data?.reference) {
+        setMomoPrompt({
+          reference: String(data.reference),
+          phone: String(data.phone || buyerPhone.trim()),
+          providerLabel: String(data.providerLabel || "Mobile Money"),
+          chargeStatus: String(data.chargeStatus || "pay_offline"),
+          displayText: String(data.displayText || ""),
+        });
+        setSubmitting(false);
+        return;
+      }
+      if (!data?.authorizationUrl) {
         setErrorMsg(data?.message || "Unable to initialize ticket checkout.");
         setSubmitting(false);
         return;
@@ -185,6 +209,17 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                     The organiser has not published ticket tiers for this event yet. Please check back shortly.
                   </p>
                 </div>
+              ) : momoPrompt ? (
+                <NativeMomoPromptCard
+                  kind="ticket"
+                  reference={momoPrompt.reference}
+                  phone={momoPrompt.phone}
+                  providerLabel={momoPrompt.providerLabel}
+                  amountFormatted={fmt(totalAmountMinor)}
+                  summaryLine={`${activeTier.name} × ${quantity}`}
+                  initialStatus={momoPrompt.chargeStatus}
+                  initialDisplayText={momoPrompt.displayText}
+                />
               ) : (
                 <form onSubmit={handleCheckout} className="space-y-5 text-xs">
                   {errorMsg ? (
@@ -265,7 +300,7 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                   </div>
 
                   <div className="space-y-2.5">
-                    <label className="block font-bold text-[#575B70] uppercase">3 · Payment Mode (Paystack)</label>
+                    <label className="block font-bold text-[#575B70] uppercase">3 · Payment Mode</label>
                     <div className="grid grid-cols-2 gap-3">
                       <button
                         type="button"
@@ -366,7 +401,11 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                   >
                     {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Ticket className="w-4 h-4" />}
                     <span>
-                      {submitting ? "Redirecting to Paystack..." : `Pay ${fmt(totalAmountMinor)} & Get Digital Ticket`}
+                      {submitting
+                        ? paymentMode === "mobile_money"
+                          ? "Sending MoMo Prompt..."
+                          : "Preparing Checkout..."
+                        : `Pay ${fmt(totalAmountMinor)} & Get Digital Ticket`}
                     </span>
                   </button>
 

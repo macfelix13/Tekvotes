@@ -1,7 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { X, ShieldCheck, Smartphone, CreditCard, Loader2, ExternalLink, Mail } from "lucide-react";
+import { NativeMomoPromptCard } from "@/components/payments/NativeMomoPromptCard";
+import {
+  X,
+  ShieldCheck,
+  Smartphone,
+  CreditCard,
+  Loader2,
+  ExternalLink,
+  Mail,
+} from "lucide-react";
 
 export interface Contestant {
   id: string;
@@ -28,27 +37,51 @@ interface VotingDrawerProps {
   onSuccess?: (orderRef: string, voteCount: number) => void;
 }
 
-export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [], onClose }: VotingDrawerProps) {
-  const [selectedPackageId, setSelectedPackageId] = useState<string>(packages[0]?.id ?? "");
-  const [selectedVotes, setSelectedVotes] = useState<number>(packages[0]?.votes ?? 10);
+export function VotingDrawer({
+  contestant,
+  eventName,
+  unitPriceGhs,
+  packages = [],
+  onClose,
+}: VotingDrawerProps) {
+  const [selectedPackageId, setSelectedPackageId] = useState<string>(
+    packages[0]?.id ?? "",
+  );
+  const [selectedVotes, setSelectedVotes] = useState<number>(
+    packages[0]?.votes ?? 10,
+  );
   const [customVotes, setCustomVotes] = useState<string>("");
-  const [paymentMode, setPaymentMode] = useState<"mobile_money" | "card">("mobile_money");
+  const [paymentMode, setPaymentMode] = useState<"mobile_money" | "card">(
+    "mobile_money",
+  );
   const [phone, setPhone] = useState<string>("");
   const [email, setEmail] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string>("");
   const [checkoutUrl, setCheckoutUrl] = useState<string>("");
   const [orderRef, setOrderRef] = useState<string>("");
+  const [momoPrompt, setMomoPrompt] = useState<{
+    reference: string;
+    phone: string;
+    providerLabel: string;
+    chargeStatus: string;
+    displayText: string;
+  } | null>(null);
 
   if (!contestant) return null;
 
-  const activePackage = !customVotes && selectedPackageId ? packages.find((p) => p.id === selectedPackageId) : undefined;
+  const activePackage =
+    !customVotes && selectedPackageId
+      ? packages.find((p) => p.id === selectedPackageId)
+      : undefined;
   const currentVotes = customVotes
     ? Math.max(1, parseInt(customVotes, 10) || 1)
     : activePackage
-    ? activePackage.votes
-    : selectedVotes;
-  const baseMinor = activePackage ? activePackage.priceMinor : currentVotes * Math.round(unitPriceGhs * 100);
+      ? activePackage.votes
+      : selectedVotes;
+  const baseMinor = activePackage
+    ? activePackage.priceMinor
+    : currentVotes * Math.round(unitPriceGhs * 100);
   const surchargeMinor = Math.floor((baseMinor * 195 + 5000) / 10000);
   const totalMinor = baseMinor + surchargeMinor;
   const baseAmount = baseMinor / 100;
@@ -64,11 +97,15 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
   const handlePay = async () => {
     setErrorMsg("");
     if (paymentMode === "mobile_money" && (!phone || cleanPhone.length < 10)) {
-      setErrorMsg("Please enter a valid 10-digit Ghanaian mobile money number (e.g. 0241234567).");
+      setErrorMsg(
+        "Please enter a valid 10-digit Ghanaian mobile money number (e.g. 0241234567).",
+      );
       return;
     }
     if (paymentMode === "card" && !email.trim() && cleanPhone.length < 10) {
-      setErrorMsg("Please enter your email address (or mobile number) for your Paystack card receipt.");
+      setErrorMsg(
+        "Please enter your email address (or mobile number) for your Paystack card receipt.",
+      );
       return;
     }
 
@@ -80,7 +117,9 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           categoryEntryId: contestant.id,
-          ...(activePackage ? { packageId: activePackage.id } : { voteQuantity: currentVotes }),
+          ...(activePackage
+            ? { packageId: activePackage.id }
+            : { voteQuantity: currentVotes }),
           paymentMode,
           voterPhone: cleanPhone,
           voterEmail: email.trim(),
@@ -88,8 +127,29 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
       });
 
       const data = await res.json().catch(() => null);
-      if (!res.ok || !data?.authorizationUrl || !data?.reference) {
-        setErrorMsg(data?.message || "Unable to start Paystack checkout. No payment was taken.");
+      if (!res.ok || !data?.reference) {
+        setErrorMsg(
+          data?.message || "Unable to start checkout. No payment was taken.",
+        );
+        return;
+      }
+
+      if (data.flow === "momo_prompt") {
+        setOrderRef(String(data.reference));
+        setMomoPrompt({
+          reference: String(data.reference),
+          phone: String(data.phone || cleanPhone),
+          providerLabel: String(data.providerLabel || network),
+          chargeStatus: String(data.chargeStatus || "pay_offline"),
+          displayText: String(data.displayText || ""),
+        });
+        return;
+      }
+
+      if (!data.authorizationUrl) {
+        setErrorMsg(
+          data?.message || "Unable to start checkout. No payment was taken.",
+        );
         return;
       }
 
@@ -97,7 +157,9 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
       setCheckoutUrl(data.authorizationUrl);
       window.location.assign(data.authorizationUrl);
     } catch {
-      setErrorMsg("Network error starting checkout. No payment was taken. Please try again.");
+      setErrorMsg(
+        "Network error starting checkout. No payment was taken. Please try again.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -126,32 +188,50 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
         </div>
 
         <div className="p-5 sm:p-6 overflow-y-auto space-y-6">
-          {checkoutUrl ? (
+          {momoPrompt ? (
+            <NativeMomoPromptCard
+              kind="vote"
+              reference={momoPrompt.reference}
+              phone={momoPrompt.phone}
+              providerLabel={momoPrompt.providerLabel}
+              amountFormatted={`GHS ${totalAmount.toFixed(2)}`}
+              summaryLine={`${currentVotes} vote${currentVotes === 1 ? "" : "s"} for ${contestant.name}`}
+              initialStatus={momoPrompt.chargeStatus}
+              initialDisplayText={momoPrompt.displayText}
+            />
+          ) : checkoutUrl ? (
             <div className="py-6 text-center space-y-4">
               <div className="w-14 h-14 rounded-full bg-[#ECEBFF] text-[#2E269E] flex items-center justify-center mx-auto">
                 <Loader2 className="w-7 h-7 animate-spin" />
               </div>
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-[#2E269E]">
-                  Redirecting to Paystack
+                  Opening Card Checkout
                 </span>
                 <h3 className="font-heading font-extrabold text-xl text-[#11131C] mt-1">
-                  Complete Payment on Paystack
+                  Complete Card Payment
                 </h3>
                 <p className="text-sm text-[#575B70] mt-1 max-w-sm mx-auto">
-                  Votes are credited only after Paystack confirms your payment of{" "}
-                  <strong className="text-[#11131C]">GHS {totalAmount.toFixed(2)}</strong>.
+                  Votes are credited automatically after your payment of{" "}
+                  <strong className="text-[#11131C]">
+                    GHS {totalAmount.toFixed(2)}
+                  </strong>{" "}
+                  is confirmed.
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] text-left text-xs space-y-2 max-w-sm mx-auto">
                 <div className="flex justify-between">
                   <span className="text-[#575B70]">Order Reference</span>
-                  <span className="font-mono font-bold text-[#11131C]">{orderRef}</span>
+                  <span className="font-mono font-bold text-[#11131C]">
+                    {orderRef}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#575B70]">Votes</span>
-                  <span className="font-bold text-[#2E269E]">{currentVotes} votes</span>
+                  <span className="font-bold text-[#2E269E]">
+                    {currentVotes} votes
+                  </span>
                 </div>
               </div>
 
@@ -159,7 +239,7 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
                 href={checkoutUrl}
                 className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#2E269E] text-white font-semibold text-sm hover:bg-[#221B7A]"
               >
-                <span>Continue to Paystack Checkout</span>
+                <span>Continue to Card Checkout</span>
                 <ExternalLink className="w-4 h-4" />
               </a>
             </div>
@@ -177,7 +257,11 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
                     aria-hidden
                     className="w-14 h-14 rounded-xl bg-[#11131C] text-white font-heading font-bold flex items-center justify-center"
                   >
-                    {contestant.name.split(" ").map((p) => p[0]).slice(0, 2).join("")}
+                    {contestant.name
+                      .split(" ")
+                      .map((p) => p[0])
+                      .slice(0, 2)
+                      .join("")}
                   </div>
                 )}
                 <div className="flex-1">
@@ -185,14 +269,18 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
                     <span className="font-mono font-bold text-xs px-2 py-0.5 rounded-md bg-[#ECEBFF] text-[#2E269E]">
                       {contestant.code}
                     </span>
-                    <span className="text-xs text-[#575B70]">{contestant.categoryName}</span>
+                    <span className="text-xs text-[#575B70]">
+                      {contestant.categoryName}
+                    </span>
                   </div>
                   <h3 className="font-heading font-bold text-base text-[#11131C] mt-0.5">
                     {contestant.name}
                   </h3>
                 </div>
                 <div className="text-right">
-                  <span className="text-[11px] text-[#575B70] block">Price / vote</span>
+                  <span className="text-[11px] text-[#575B70] block">
+                    Price / vote
+                  </span>
                   <span className="font-heading font-bold text-sm text-[#11131C]">
                     GHS {unitPriceGhs.toFixed(2)}
                   </span>
@@ -206,7 +294,8 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
                 <div className="grid grid-cols-3 gap-2.5">
                   {packages.length > 0
                     ? packages.map((pkg) => {
-                        const isSelected = !customVotes && selectedPackageId === pkg.id;
+                        const isSelected =
+                          !customVotes && selectedPackageId === pkg.id;
                         return (
                           <button
                             key={pkg.id}
@@ -223,14 +312,17 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
                             }`}
                           >
                             <div className="text-sm">{pkg.label}</div>
-                            <div className={`text-xs ${isSelected ? "text-white/80" : "text-[#575B70]"}`}>
+                            <div
+                              className={`text-xs ${isSelected ? "text-white/80" : "text-[#575B70]"}`}
+                            >
                               GHS {(pkg.priceMinor / 100).toFixed(2)}
                             </div>
                           </button>
                         );
                       })
                     : [5, 10, 25, 50, 100, 250].map((num) => {
-                        const isSelected = !customVotes && selectedVotes === num;
+                        const isSelected =
+                          !customVotes && selectedVotes === num;
                         return (
                           <button
                             key={num}
@@ -247,7 +339,9 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
                             }`}
                           >
                             <div className="text-sm">{num} Votes</div>
-                            <div className={`text-xs ${isSelected ? "text-white/80" : "text-[#575B70]"}`}>
+                            <div
+                              className={`text-xs ${isSelected ? "text-white/80" : "text-[#575B70]"}`}
+                            >
                               GHS {(num * unitPriceGhs).toFixed(2)}
                             </div>
                           </button>
@@ -273,7 +367,7 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#575B70] mb-2">
-                  Payment Mode (Paystack)
+                  Payment Mode
                 </label>
                 <div className="grid grid-cols-2 gap-2.5">
                   <button
@@ -288,10 +382,16 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
                         : "bg-[#F7F6F2] border-[#E2E0D8] text-[#575B70] hover:border-[#2E269E]/40"
                     }`}
                   >
-                    <Smartphone className={`w-4 h-4 shrink-0 ${paymentMode === "mobile_money" ? "text-[#2E269E]" : "text-[#575B70]"}`} />
+                    <Smartphone
+                      className={`w-4 h-4 shrink-0 ${paymentMode === "mobile_money" ? "text-[#2E269E]" : "text-[#575B70]"}`}
+                    />
                     <div>
-                      <div className="text-xs font-bold text-[#11131C]">Mobile Money</div>
-                      <div className="text-[10px] text-[#575B70]">MTN · Telecel · AT</div>
+                      <div className="text-xs font-bold text-[#11131C]">
+                        Mobile Money
+                      </div>
+                      <div className="text-[10px] text-[#575B70]">
+                        MTN · Telecel · AT
+                      </div>
                     </div>
                   </button>
                   <button
@@ -306,10 +406,16 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
                         : "bg-[#F7F6F2] border-[#E2E0D8] text-[#575B70] hover:border-[#2E269E]/40"
                     }`}
                   >
-                    <CreditCard className={`w-4 h-4 shrink-0 ${paymentMode === "card" ? "text-[#2E269E]" : "text-[#575B70]"}`} />
+                    <CreditCard
+                      className={`w-4 h-4 shrink-0 ${paymentMode === "card" ? "text-[#2E269E]" : "text-[#575B70]"}`}
+                    />
                     <div>
-                      <div className="text-xs font-bold text-[#11131C]">Card</div>
-                      <div className="text-[10px] text-[#575B70]">Visa · Mastercard</div>
+                      <div className="text-xs font-bold text-[#11131C]">
+                        Card
+                      </div>
+                      <div className="text-[10px] text-[#575B70]">
+                        Visa · Mastercard
+                      </div>
                     </div>
                   </button>
                 </div>
@@ -318,7 +424,9 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="block text-xs font-bold uppercase tracking-wider text-[#575B70]">
-                    {paymentMode === "mobile_money" ? "Mobile Money Number *" : "Mobile Number (Optional)"}
+                    {paymentMode === "mobile_money"
+                      ? "Mobile Money Number *"
+                      : "Mobile Number (Optional)"}
                   </label>
                   {paymentMode === "mobile_money" ? (
                     <span className="text-[11px] font-semibold text-[#2E269E] bg-[#ECEBFF] px-2 py-0.5 rounded-md">
@@ -340,7 +448,9 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#575B70] mb-1.5">
-                  {paymentMode === "card" ? "Email (for Paystack receipt) *" : "Email (Optional for Paystack receipt)"}
+                  {paymentMode === "card"
+                    ? "Email (for receipt) *"
+                    : "Email (Optional for receipt)"}
                 </label>
                 <div className="relative">
                   <input
@@ -363,11 +473,15 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
               <div className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] space-y-2 text-xs">
                 <div className="flex justify-between text-[#575B70]">
                   <span>Base Vote Amount ({currentVotes} votes)</span>
-                  <span className="font-medium text-[#11131C]">GHS {baseAmount.toFixed(2)}</span>
+                  <span className="font-medium text-[#11131C]">
+                    GHS {baseAmount.toFixed(2)}
+                  </span>
                 </div>
                 <div className="flex justify-between text-[#575B70]">
                   <span>Processing Fee (Network Surcharge)</span>
-                  <span className="font-medium text-[#11131C]">GHS {surcharge.toFixed(2)}</span>
+                  <span className="font-medium text-[#11131C]">
+                    GHS {surcharge.toFixed(2)}
+                  </span>
                 </div>
                 <div className="pt-2 border-t border-[#E2E0D8] flex justify-between items-baseline font-bold text-sm">
                   <span className="text-[#11131C]">Total Payable</span>
@@ -380,7 +494,9 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
               <div className="flex items-center gap-2 text-[11px] text-[#575B70]">
                 <ShieldCheck className="w-4 h-4 text-[#0D8A5B] shrink-0" />
                 <span>
-                  Secured by Paystack ({paymentMode === "mobile_money" ? "Mobile Money" : "Visa / Mastercard"}). Votes credit only after verified payment confirmation.
+                  {paymentMode === "mobile_money"
+                    ? "Direct Mobile Money prompt sent to your phone. Votes credit upon PIN confirmation."
+                    : "Encrypted Visa / Mastercard checkout. Votes credit upon payment confirmation."}
                 </span>
               </div>
             </>
@@ -388,7 +504,7 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
         </div>
 
         <div className="p-5 sm:p-6 border-t border-[#E2E0D8] bg-white flex items-center justify-between gap-3">
-          {checkoutUrl ? (
+          {checkoutUrl || momoPrompt ? (
             <button
               type="button"
               onClick={onClose}
@@ -414,7 +530,11 @@ export function VotingDrawer({ contestant, eventName, unitPriceGhs, packages = [
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Starting Paystack...</span>
+                    <span>
+                      {paymentMode === "mobile_money"
+                        ? "Sending MoMo Prompt..."
+                        : "Preparing Checkout..."}
+                    </span>
                   </>
                 ) : (
                   <span>Pay GHS {totalAmount.toFixed(2)}</span>

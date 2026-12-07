@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { PublicTicketTier } from "@/lib/public-events";
+import { NativeMomoPromptCard } from "@/components/payments/NativeMomoPromptCard";
 import { X, Ticket, ShieldCheck, Smartphone, CreditCard, Loader2, Minus, Plus } from "lucide-react";
 
 interface TicketCheckoutDrawerProps {
@@ -27,6 +28,13 @@ export function TicketCheckoutDrawer({
   const [paymentMode, setPaymentMode] = useState<"mobile_money" | "card">("mobile_money");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const [momoPrompt, setMomoPrompt] = useState<{
+    reference: string;
+    phone: string;
+    providerLabel: string;
+    chargeStatus: string;
+    displayText: string;
+  } | null>(null);
 
   const activeTier = tiers.find((t) => t.id === selectedTierId) ?? tiers[0];
   if (!activeTier) return null;
@@ -59,7 +67,23 @@ export function TicketCheckoutDrawer({
         }),
       });
       const data = await res.json().catch(() => null);
-      if (!res.ok || !data?.authorizationUrl) {
+      if (!res.ok) {
+        setErrorMsg(data?.message || "Unable to initialize ticket checkout.");
+        setSubmitting(false);
+        return;
+      }
+      if (data?.flow === "momo_prompt" && data?.reference) {
+        setMomoPrompt({
+          reference: String(data.reference),
+          phone: String(data.phone || buyerPhone.trim()),
+          providerLabel: String(data.providerLabel || "Mobile Money"),
+          chargeStatus: String(data.chargeStatus || "pay_offline"),
+          displayText: String(data.displayText || ""),
+        });
+        setSubmitting(false);
+        return;
+      }
+      if (!data?.authorizationUrl) {
         setErrorMsg(data?.message || "Unable to initialize ticket checkout.");
         setSubmitting(false);
         return;
@@ -92,6 +116,18 @@ export function TicketCheckoutDrawer({
           </button>
         </div>
 
+        {momoPrompt ? (
+          <NativeMomoPromptCard
+            kind="ticket"
+            reference={momoPrompt.reference}
+            phone={momoPrompt.phone}
+            providerLabel={momoPrompt.providerLabel}
+            amountFormatted={fmt(totalAmountMinor)}
+            summaryLine={`${activeTier.name} × ${quantity}`}
+            initialStatus={momoPrompt.chargeStatus}
+            initialDisplayText={momoPrompt.displayText}
+          />
+        ) : (
         <form onSubmit={handleCheckout} className="space-y-4 text-xs">
           {errorMsg ? (
             <div className="p-3 rounded-xl bg-[#C43232]/10 border border-[#C43232]/30 text-[#C43232] font-semibold">
@@ -166,7 +202,7 @@ export function TicketCheckoutDrawer({
           </div>
 
           <div className="space-y-2">
-            <label className="block font-bold text-[#575B70] uppercase">3 · Payment Mode (Paystack)</label>
+            <label className="block font-bold text-[#575B70] uppercase">3 · Payment Mode</label>
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
@@ -262,7 +298,13 @@ export function TicketCheckoutDrawer({
             className="w-full py-3.5 rounded-xl bg-[#2E269E] text-white font-bold text-sm hover:bg-[#221B7A] disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-[#2E269E]/25"
           >
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Ticket className="w-4 h-4" />}
-            <span>{submitting ? "Redirecting to Paystack..." : `Pay ${fmt(totalAmountMinor)} & Get E-Ticket`}</span>
+            <span>
+              {submitting
+                ? paymentMode === "mobile_money"
+                  ? "Sending MoMo Prompt..."
+                  : "Preparing Checkout..."
+                : `Pay ${fmt(totalAmountMinor)} & Get E-Ticket`}
+            </span>
           </button>
 
           <div className="flex items-center justify-between text-[11px] text-[#575B70] pt-1">
@@ -277,6 +319,7 @@ export function TicketCheckoutDrawer({
             </span>
           </div>
         </form>
+        )}
       </div>
     </div>
   );

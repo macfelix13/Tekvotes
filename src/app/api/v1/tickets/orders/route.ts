@@ -2,8 +2,17 @@ import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { checkBotProtection } from "@/lib/bot-protection";
-import { initializePaystackTransaction, type PaystackPaymentChannel } from "@/lib/paystack";
-import { normalizeGhanaPhone } from "@/lib/phone";
+import {
+  chargePaystackMobileMoney,
+  fulfillTicketOrderByReference,
+  initializePaystackTransaction,
+  type PaystackPaymentChannel,
+} from "@/lib/paystack";
+import {
+  detectGhanaMomoProvider,
+  normalizeGhanaPhone,
+  toLocalGhanaPhone,
+} from "@/lib/phone";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 import { getCanonicalAppOrigin } from "@/lib/security";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -128,6 +137,54 @@ export async function POST(req: NextRequest) {
     const callbackUrl = `${origin}/verify?ref=${encodeURIComponent(order.reference)}`;
     const paystackEmail = cleanEmail || `ticket-${phoneE164.replace(/\D/g, "")}@voters.tekvotes.app`;
 
+    if (paymentMode === "mobile_money") {
+      const momo = detectGhanaMomoProvider(phoneE164);
+      const localPhone = toLocalGhanaPhone(phoneE164);
+      try {
+        const chargeRes = await chargePaystackMobileMoney({
+          email: paystackEmail,
+          amountMinor: Number(order.total_amount_minor),
+          currency: String(order.currency),
+          reference: order.reference,
+          localPhone,
+          provider: momo.provider,
+          metadata: {
+            ticketOrderId: order.id,
+            tierId: tier.id,
+            quantity,
+            paymentMode: "mobile_money",
+          },
+        });
+
+        if (chargeRes.status === "success") {
+          await fulfillTicketOrderByReference(order.reference).catch(() => null);
+        }
+
+        return NextResponse.json(
+          {
+            flow: "momo_prompt",
+            chargeStatus: chargeRes.status,
+            displayText: chargeRes.displayText,
+            phone: localPhone,
+            providerLabel: momo.label,
+            orderId: order.id,
+            reference: order.reference,
+            quantity,
+            baseAmountMinor,
+            surchargeMinor,
+            totalAmountMinor,
+            currency: order.currency,
+          },
+          { status: 201 }
+        );
+      } catch (directErr) {
+        console.warn(
+          "Direct ticket MoMo charge fallback to checkout URL:",
+          directErr instanceof Error ? directErr.message : directErr
+        );
+      }
+    }
+
     const paystackChannels: PaystackPaymentChannel[] =
       paymentMode === "mobile_money"
         ? ["mobile_money"]
@@ -159,6 +216,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(
       {
+        flow: "redirect",
         orderId: order.id,
         reference: order.reference,
         authorizationUrl: paystackInit.authorizationUrl,

@@ -1,8 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { checkBotProtection } from "@/lib/bot-protection";
-import { initializePaystackTransaction, type PaystackPaymentChannel } from "@/lib/paystack";
-import { normalizeGhanaPhone } from "@/lib/phone";
+import {
+  chargePaystackMobileMoney,
+  fulfillPaystackOrderByReference,
+  initializePaystackTransaction,
+  type PaystackPaymentChannel,
+} from "@/lib/paystack";
+import {
+  detectGhanaMomoProvider,
+  normalizeGhanaPhone,
+  toLocalGhanaPhone,
+} from "@/lib/phone";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 import { escapeIlikePattern, getCanonicalAppOrigin } from "@/lib/security";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -243,13 +252,70 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "ORDER_LOAD_FAILED", message: "Order created but could not be loaded." }, { status: 500 });
     }
 
-    // 4. Initialize Paystack transaction
+    // 4. Direct in-app Mobile Money charge (no Paystack popup) or Card checkout
     const origin = getCanonicalAppOrigin(req);
     const callbackUrl = `${origin}/verify?ref=${encodeURIComponent(order.reference)}`;
     const paystackEmail =
       cleanEmail ||
       existingVoter?.email ||
       `voter-${(phoneE164 || order.reference).replace(/\W/g, "")}@voters.tekvotes.app`;
+
+    if (paymentMode === "mobile_money" && phoneE164) {
+      const momo = detectGhanaMomoProvider(phoneE164);
+      const localPhone = toLocalGhanaPhone(phoneE164);
+      try {
+        const chargeRes = await chargePaystackMobileMoney({
+          email: paystackEmail,
+          amountMinor: Number(order.snapshot_amount_minor),
+          currency: String(order.snapshot_currency),
+          reference: order.reference,
+          localPhone,
+          provider: momo.provider,
+          metadata: {
+            orderId: order.id,
+            categoryEntryId,
+            votes: order.snapshot_votes,
+            paymentMode: "mobile_money",
+          },
+        });
+
+        await supabase.rpc("app_record_payment_attempt", {
+          p_order_id: order.id,
+          p_provider_reference: chargeRes.reference,
+          p_access_code: "direct_momo",
+          p_authorization_url: "momo://prompt",
+          p_amount_minor: Number(order.snapshot_amount_minor),
+          p_currency: String(order.snapshot_currency),
+        });
+
+        if (chargeRes.status === "success") {
+          await fulfillPaystackOrderByReference(order.reference).catch(() => null);
+        }
+
+        return NextResponse.json(
+          {
+            flow: "momo_prompt",
+            chargeStatus: chargeRes.status,
+            displayText: chargeRes.displayText,
+            phone: localPhone,
+            providerLabel: momo.label,
+            orderId: order.id,
+            reference: order.reference,
+            votes: order.snapshot_votes,
+            baseAmountMinor: Number(order.snapshot_base_amount_minor),
+            surchargeMinor: Number(order.snapshot_surcharge_minor),
+            totalAmountMinor: Number(order.snapshot_amount_minor),
+            currency: order.snapshot_currency,
+          },
+          { status: 201 }
+        );
+      } catch (directErr) {
+        console.warn(
+          "Direct MoMo charge fallback to checkout URL:",
+          directErr instanceof Error ? directErr.message : directErr
+        );
+      }
+    }
 
     const paystackChannels: PaystackPaymentChannel[] =
       paymentMode === "mobile_money"
@@ -297,6 +363,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(
       {
+        flow: "redirect",
         orderId: order.id,
         reference: order.reference,
         authorizationUrl: paystackInit.authorizationUrl,

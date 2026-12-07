@@ -131,6 +131,37 @@ export async function chargePaystackMobileMoney(params: {
   };
 }
 
+export async function submitPaystackOtp(params: {
+  reference: string;
+  otp: string;
+}): Promise<PaystackMomoChargeResult> {
+  const secret = getPaystackSecretKey();
+  const res = await fetch(`${PAYSTACK_API_BASE}/charge/submit_otp`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${secret}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      reference: params.reference,
+      otp: params.otp,
+    }),
+    signal: AbortSignal.timeout(15000),
+  });
+
+  const payload = await res.json().catch(() => null);
+  if (!res.ok || !payload?.status) {
+    throw new Error(payload?.message || `OTP verification failed (${res.status})`);
+  }
+
+  const d = (payload.data ?? {}) as Record<string, unknown>;
+  return {
+    reference: String(d.reference ?? params.reference),
+    status: String(d.status ?? "pending"),
+    displayText: String(d.display_text ?? payload.message ?? "OTP submitted. Confirming payment..."),
+  };
+}
+
 export interface PaystackVerifyResult {
   status: string;
   reference: string;
