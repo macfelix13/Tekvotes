@@ -252,6 +252,9 @@ export function OrgPortalClient({
   const [catPriceGhs, setCatPriceGhs] = useState("1.00");
 
   // Payout request form state
+  const settledMinor = settlements
+    .filter((s) => s.status === "completed")
+    .reduce((acc, s) => acc + s.amountMinor, 0);
   const pendingReservedMinor = settlements
     .filter((s) =>
       [
@@ -840,20 +843,56 @@ export function OrgPortalClient({
                       },
                     ]
                   : [
-                      { id: "events" as const, label: `Events & Visibility (${events.length})`, Icon: Trophy },
-                      { id: "analytics" as const, label: "Analytics", Icon: BarChart3 },
-                      { id: "contestants" as const, label: `Contestants & Profiles (${contestants.length})`, Icon: Users },
+                      {
+                        id: "events" as const,
+                        label: `Events & Visibility (${events.length})`,
+                        Icon: Trophy,
+                      },
+                      {
+                        id: "analytics" as const,
+                        label: "Analytics",
+                        Icon: BarChart3,
+                      },
+                      {
+                        id: "contestants" as const,
+                        label: `Contestants & Profiles (${contestants.length})`,
+                        Icon: Users,
+                      },
                       ...(canManageTickets
-                        ? [{ id: "ticketing" as const, label: `Ticketing & Check-In (${ticketTiers.length})`, Icon: Ticket }]
+                        ? [
+                            {
+                              id: "ticketing" as const,
+                              label: `Ticketing & Check-In (${ticketTiers.length})`,
+                              Icon: Ticket,
+                            },
+                          ]
                         : []),
                       ...(canManageJudging
-                        ? [{ id: "judging" as const, label: "Judging & Results", Icon: Scale }]
+                        ? [
+                            {
+                              id: "judging" as const,
+                              label: "Judging & Results",
+                              Icon: Scale,
+                            },
+                          ]
                         : []),
                       ...(canManageTeam
-                        ? [{ id: "team" as const, label: "Team & Role Delegation", Icon: UserPlus }]
+                        ? [
+                            {
+                              id: "team" as const,
+                              label: "Team & Role Delegation",
+                              Icon: UserPlus,
+                            },
+                          ]
                         : []),
                       ...(canViewFinance
-                        ? [{ id: "funds" as const, label: "Event Funds & Post-Close Payouts", Icon: Wallet }]
+                        ? [
+                            {
+                              id: "funds" as const,
+                              label: "Event Funds & Post-Close Payouts",
+                              Icon: Wallet,
+                            },
+                          ]
                         : []),
                     ]
                 ).map(({ id, label, Icon }) => (
@@ -875,788 +914,826 @@ export function OrgPortalClient({
             </aside>
 
             <div className="min-w-0 space-y-6">
-
-          {activeTab === "events" && (
-            <div className="grid lg:grid-cols-12 gap-6">
-              <div
-                className={`${canManageVisibility ? "lg:col-span-8" : "lg:col-span-12"} bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-4`}
-              >
-                <h2 className="font-heading font-bold text-lg text-[#11131C]">
-                  Your Competitions
-                </h2>
-                {events.length === 0 ? (
-                  <p className="text-sm text-[#575B70]">
-                    No events yet. Click <strong>Create New Event</strong> above
-                    to start.
-                  </p>
-                ) : (
-                  <div className="space-y-4">
-                    {events.map((ev) => (
-                      <div
-                        key={ev.id}
-                        className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                      >
-                        <div className="space-y-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#ECEBFF] text-[#2E269E]">
-                              {ev.code}
-                            </span>
-                            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white border border-[#E2E0D8] text-[#11131C]">
-                              Approval: {ev.approvalStatus}
-                            </span>
-                            <span
-                              className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
-                                ev.votingStatus === "active"
-                                  ? "bg-[#E6F6EF] text-[#0D8A5B]"
-                                  : ev.votingStatus === "closed"
-                                    ? "bg-[#E2E0D8] text-[#11131C]"
-                                    : "bg-[#FDF5E2] text-[#A36E0A]"
-                              }`}
-                            >
-                              Voting: {ev.votingStatus.toUpperCase()}
-                            </span>
-                          </div>
-                          <h3 className="font-heading font-bold text-base text-[#11131C]">
-                            {ev.name}
-                          </h3>
-                          <p className="text-xs text-[#575B70]">
-                            {ev.totalVotes.toLocaleString()} votes
-                            {canViewFinance ? (
-                              <>
-                                {" "}
-                                · Pending Escrow:{" "}
+              {activeTab === "events" && (
+                <div className="grid lg:grid-cols-12 gap-6">
+                  <div
+                    className={`${canManageVisibility ? "lg:col-span-8" : "lg:col-span-12"} bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-4`}
+                  >
+                    <h2 className="font-heading font-bold text-lg text-[#11131C]">
+                      Your Competitions
+                    </h2>
+                    {events.length === 0 ? (
+                      <p className="text-sm text-[#575B70]">
+                        No events yet. Click <strong>Create New Event</strong>{" "}
+                        above to start.
+                      </p>
+                    ) : (
+                      <div className="space-y-4">
+                        {events.map((ev) => (
+                          <div
+                            key={ev.id}
+                            className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                          >
+                            <div className="space-y-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#ECEBFF] text-[#2E269E]">
+                                  {ev.code}
+                                </span>
+                                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white border border-[#E2E0D8] text-[#11131C]">
+                                  Approval: {ev.approvalStatus}
+                                </span>
+                                <span
+                                  className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                                    ev.votingStatus === "active"
+                                      ? "bg-[#E6F6EF] text-[#0D8A5B]"
+                                      : ev.votingStatus === "closed"
+                                        ? "bg-[#E2E0D8] text-[#11131C]"
+                                        : "bg-[#FDF5E2] text-[#A36E0A]"
+                                  }`}
+                                >
+                                  Voting: {ev.votingStatus.toUpperCase()}
+                                </span>
+                              </div>
+                              <h3 className="font-heading font-bold text-base text-[#11131C]">
+                                {ev.name}
+                              </h3>
+                              <p className="text-xs text-[#575B70]">
+                                {ev.totalVotes.toLocaleString()} votes
+                                {canViewFinance ? (
+                                  <>
+                                    {" "}
+                                    · Pending Escrow:{" "}
+                                    <strong className="text-[#11131C]">
+                                      {fmtGhs(
+                                        ev.pendingEscrowMinor,
+                                        ev.currency,
+                                      )}
+                                    </strong>{" "}
+                                    · Available:{" "}
+                                    <strong className="text-[#0D8A5B]">
+                                      {fmtGhs(ev.availableMinor, ev.currency)}
+                                    </strong>
+                                  </>
+                                ) : null}
+                              </p>
+                              <p className="text-[11px] text-[#575B70]">
+                                Duration:{" "}
                                 <strong className="text-[#11131C]">
-                                  {fmtGhs(ev.pendingEscrowMinor, ev.currency)}
-                                </strong>{" "}
-                                · Available:{" "}
-                                <strong className="text-[#0D8A5B]">
-                                  {fmtGhs(ev.availableMinor, ev.currency)}
+                                  {ev.votingOpensAt || ev.votingClosesAt
+                                    ? `${ev.votingOpensAt ? ev.votingOpensAt.slice(0, 10) : "Now"} → ${
+                                        ev.votingClosesAt
+                                          ? ev.votingClosesAt.slice(0, 10)
+                                          : "Open-Ended"
+                                      }`
+                                    : "TBA / Open-Ended"}
                                 </strong>
-                              </>
-                            ) : null}
-                          </p>
-                          <p className="text-[11px] text-[#575B70]">
-                            Duration:{" "}
-                            <strong className="text-[#11131C]">
-                              {ev.votingOpensAt || ev.votingClosesAt
-                                ? `${ev.votingOpensAt ? ev.votingOpensAt.slice(0, 10) : "Now"} → ${
-                                    ev.votingClosesAt
-                                      ? ev.votingClosesAt.slice(0, 10)
-                                      : "Open-Ended"
-                                  }`
-                                : "TBA / Open-Ended"}
-                            </strong>
-                          </p>
-                        </div>
+                              </p>
+                            </div>
 
-                        <div className="flex flex-col sm:items-end gap-2">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setEditingEvent({
-                                  eventId: ev.id,
-                                  organizationId: ev.organizationId,
-                                  name: ev.name,
-                                  code: ev.code,
-                                  eventType: ev.eventType,
-                                  description: ev.description,
-                                  venue: ev.venue,
-                                  eventDate: ev.eventDate,
-                                  bannerUrl: ev.bannerUrl,
-                                  ticketFlyerUrl: ev.ticketFlyerUrl,
-                                  votingOpensAt: ev.votingOpensAt,
-                                  votingClosesAt: ev.votingClosesAt,
-                                })
-                              }
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#E2E0D8] bg-white text-xs font-bold text-[#11131C] hover:border-[#2E269E] hover:text-[#2E269E] cursor-pointer"
-                            >
-                              <Pencil className="w-3 h-3" /> Edit Event &amp;
-                              Gallery
-                            </button>
-                            {canManageTickets ? (
-                              <button
-                                type="button"
-                                onClick={() => setActiveTab("ticketing")}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#E2E0D8] bg-white text-xs font-bold text-[#11131C] hover:border-[#2E269E] hover:text-[#2E269E] cursor-pointer"
-                              >
-                                <Ticket className="w-3 h-3" /> Manage Tickets
-                              </button>
-                            ) : null}
-                            {ev.eventType !== "ticketed_event" ? (
-                              <>
+                            <div className="flex flex-col sm:items-end gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
                                 <button
                                   type="button"
-                                  onClick={() => {
-                                    setContestantEventFilter(ev.id);
-                                    setActiveTab("contestants");
-                                  }}
+                                  onClick={() =>
+                                    setEditingEvent({
+                                      eventId: ev.id,
+                                      organizationId: ev.organizationId,
+                                      name: ev.name,
+                                      code: ev.code,
+                                      eventType: ev.eventType,
+                                      description: ev.description,
+                                      venue: ev.venue,
+                                      eventDate: ev.eventDate,
+                                      bannerUrl: ev.bannerUrl,
+                                      ticketFlyerUrl: ev.ticketFlyerUrl,
+                                      votingOpensAt: ev.votingOpensAt,
+                                      votingClosesAt: ev.votingClosesAt,
+                                    })
+                                  }
                                   className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#E2E0D8] bg-white text-xs font-bold text-[#11131C] hover:border-[#2E269E] hover:text-[#2E269E] cursor-pointer"
                                 >
-                                  <Users className="w-3 h-3" /> Manage Nominees
+                                  <Pencil className="w-3 h-3" /> Edit Event
+                                  &amp; Gallery
                                 </button>
-                                <button
-                                  type="button"
-                                  onClick={() => openCreateProfile(ev.id)}
-                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#ECEBFF] text-[#2E269E] text-xs font-bold hover:bg-[#DBD5FC] cursor-pointer"
-                                >
-                                  <Plus className="w-3 h-3" /> Add Nominee
-                                </button>
-                              </>
-                            ) : null}
-                            {canSubmitForApproval &&
-                              (ev.approvalStatus === "not_submitted" ||
-                                ev.approvalStatus === "rejected") && (
-                                <button
-                                  type="button"
-                                  disabled={busyId === ev.id}
-                                  onClick={() =>
-                                    void handleSubmitForApproval(ev.id)
-                                  }
-                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A] disabled:opacity-50 cursor-pointer"
-                                >
-                                  {busyId === ev.id ? (
-                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                  ) : (
-                                    <Send className="w-3.5 h-3.5" />
+                                {canManageTickets ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => setActiveTab("ticketing")}
+                                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#E2E0D8] bg-white text-xs font-bold text-[#11131C] hover:border-[#2E269E] hover:text-[#2E269E] cursor-pointer"
+                                  >
+                                    <Ticket className="w-3 h-3" /> Manage
+                                    Tickets
+                                  </button>
+                                ) : null}
+                                {ev.eventType !== "ticketed_event" ? (
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setContestantEventFilter(ev.id);
+                                        setActiveTab("contestants");
+                                      }}
+                                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#E2E0D8] bg-white text-xs font-bold text-[#11131C] hover:border-[#2E269E] hover:text-[#2E269E] cursor-pointer"
+                                    >
+                                      <Users className="w-3 h-3" /> Manage
+                                      Nominees
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => openCreateProfile(ev.id)}
+                                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#ECEBFF] text-[#2E269E] text-xs font-bold hover:bg-[#DBD5FC] cursor-pointer"
+                                    >
+                                      <Plus className="w-3 h-3" /> Add Nominee
+                                    </button>
+                                  </>
+                                ) : null}
+                                {canSubmitForApproval &&
+                                  (ev.approvalStatus === "not_submitted" ||
+                                    ev.approvalStatus === "rejected") && (
+                                    <button
+                                      type="button"
+                                      disabled={busyId === ev.id}
+                                      onClick={() =>
+                                        void handleSubmitForApproval(ev.id)
+                                      }
+                                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A] disabled:opacity-50 cursor-pointer"
+                                    >
+                                      {busyId === ev.id ? (
+                                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                      ) : (
+                                        <Send className="w-3.5 h-3.5" />
+                                      )}
+                                      Submit for Approval
+                                    </button>
                                   )}
-                                  Submit for Approval
-                                </button>
-                              )}
+                              </div>
+                              <Link
+                                href={
+                                  ev.eventType === "ticketed_event"
+                                    ? `/tickets/${ev.slug}`
+                                    : `/competitions/${ev.slug}`
+                                }
+                                className="inline-flex items-center gap-1 text-xs font-bold text-[#2E269E] hover:underline"
+                              >
+                                {ev.eventType === "ticketed_event"
+                                  ? "View Ticket Purchase Page"
+                                  : "View Public Page"}{" "}
+                                <ArrowUpRight className="w-3.5 h-3.5" />
+                              </Link>
+                            </div>
                           </div>
-                          <Link
-                            href={
-                              ev.eventType === "ticketed_event"
-                                ? `/tickets/${ev.slug}`
-                                : `/competitions/${ev.slug}`
-                            }
-                            className="inline-flex items-center gap-1 text-xs font-bold text-[#2E269E] hover:underline"
-                          >
-                            {ev.eventType === "ticketed_event"
-                              ? "View Ticket Purchase Page"
-                              : "View Public Page"}{" "}
-                            <ArrowUpRight className="w-3.5 h-3.5" />
-                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {canManageVisibility ? (
+                    <div className="lg:col-span-4 bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className="text-xs font-bold uppercase text-[#2E269E]">
+                            Rule OD-11 / ND-06
+                          </span>
+                          <h3 className="font-heading font-bold text-lg text-[#11131C] mt-0.5">
+                            Category Leaderboard Visibility
+                          </h3>
                         </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {canManageVisibility ? (
-                <div className="lg:col-span-4 bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-5">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <span className="text-xs font-bold uppercase text-[#2E269E]">
-                        Rule OD-11 / ND-06
-                      </span>
-                      <h3 className="font-heading font-bold text-lg text-[#11131C] mt-0.5">
-                        Category Leaderboard Visibility
-                      </h3>
-                    </div>
-                    {events.length > 0 ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCatEventId(events[0]?.id ?? "");
-                          setShowAddCategoryModal(true);
-                        }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#ECEBFF] text-[#2E269E] text-[11px] font-bold hover:bg-[#DBD5FC] shrink-0 cursor-pointer"
-                      >
-                        <Plus className="w-3 h-3" /> Add Category
-                      </button>
-                    ) : null}
-                  </div>
-
-                  {activeCat ? (
-                    <>
-                      <div>
-                        <label className="block text-xs font-bold text-[#11131C] mb-1.5">
-                          Category
-                        </label>
-                        <select
-                          value={activeCat.id}
-                          onChange={(e) =>
-                            handleSelectEditCategory(e.target.value)
-                          }
-                          className="w-full px-3 py-2 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-xs text-[#11131C]"
-                        >
-                          {categories.map((c) => (
-                            <option key={c.id} value={c.id}>
-                              {c.eventName} — {c.name}
-                            </option>
-                          ))}
-                        </select>
+                        {events.length > 0 ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCatEventId(events[0]?.id ?? "");
+                              setShowAddCategoryModal(true);
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#ECEBFF] text-[#2E269E] text-[11px] font-bold hover:bg-[#DBD5FC] shrink-0 cursor-pointer"
+                          >
+                            <Plus className="w-3 h-3" /> Add Category
+                          </button>
+                        ) : null}
                       </div>
 
-                      <div className="space-y-2">
-                        <label className="block text-xs font-bold text-[#11131C]">
-                          Results State
-                        </label>
-                        <div className="grid grid-cols-3 gap-2">
-                          {(["hidden", "live", "final"] as const).map((st) => (
+                      {activeCat ? (
+                        <>
+                          <div>
+                            <label className="block text-xs font-bold text-[#11131C] mb-1.5">
+                              Category
+                            </label>
+                            <select
+                              value={activeCat.id}
+                              onChange={(e) =>
+                                handleSelectEditCategory(e.target.value)
+                              }
+                              className="w-full px-3 py-2 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-xs text-[#11131C]"
+                            >
+                              {categories.map((c) => (
+                                <option key={c.id} value={c.id}>
+                                  {c.eventName} — {c.name}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+
+                          <div className="space-y-2">
+                            <label className="block text-xs font-bold text-[#11131C]">
+                              Results State
+                            </label>
+                            <div className="grid grid-cols-3 gap-2">
+                              {(["hidden", "live", "final"] as const).map(
+                                (st) => (
+                                  <button
+                                    key={st}
+                                    type="button"
+                                    onClick={() => setVisState(st)}
+                                    className={`py-2 px-3 rounded-xl text-xs font-bold capitalize border transition-all cursor-pointer ${
+                                      visState === st
+                                        ? "bg-[#11131C] text-white border-[#11131C]"
+                                        : "bg-[#F7F6F2] text-[#575B70] border-[#E2E0D8]"
+                                    }`}
+                                  >
+                                    {st}
+                                  </button>
+                                ),
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="space-y-2">
+                            <label className="block text-xs font-bold text-[#11131C]">
+                              Public Display Mode
+                            </label>
+                            {(
+                              [
+                                {
+                                  id: "counts",
+                                  label: "Exact Vote Counts & Ranks",
+                                },
+                                {
+                                  id: "percent",
+                                  label: "Percentage Share Only (%)",
+                                },
+                                {
+                                  id: "ranks_only",
+                                  label: "Ranks Only (Hide Counts)",
+                                },
+                              ] as const
+                            ).map((m) => (
+                              <button
+                                key={m.id}
+                                type="button"
+                                onClick={() => setVisMode(m.id)}
+                                className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center justify-between ${
+                                  visMode === m.id
+                                    ? "bg-[#ECEBFF] text-[#2E269E] border-[#2E269E]"
+                                    : "bg-[#F7F6F2] text-[#11131C] border-[#E2E0D8]"
+                                }`}
+                              >
+                                <span>{m.label}</span>
+                                {visMode === m.id ? (
+                                  <CheckCircle2 className="w-4 h-4 text-[#2E269E]" />
+                                ) : null}
+                              </button>
+                            ))}
+                          </div>
+
+                          <div className="space-y-2 pt-2 border-t border-[#E2E0D8]">
+                            <label className="block text-xs font-bold text-[#11131C]">
+                              Contestant / Nominee Vote Tracker Visibility
+                            </label>
                             <button
-                              key={st}
                               type="button"
-                              onClick={() => setVisState(st)}
-                              className={`py-2 px-3 rounded-xl text-xs font-bold capitalize border transition-all cursor-pointer ${
-                                visState === st
-                                  ? "bg-[#11131C] text-white border-[#11131C]"
+                              onClick={() => setVisContestant((prev) => !prev)}
+                              className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center justify-between ${
+                                visContestant
+                                  ? "bg-[#E6F6EF] text-[#0D8A5B] border-[#0D8A5B]/40"
                                   : "bg-[#F7F6F2] text-[#575B70] border-[#E2E0D8]"
                               }`}
                             >
-                              {st}
+                              <span>
+                                {visContestant
+                                  ? "Nominees CAN track own votes & rank"
+                                  : "Nominee vote totals are HIDDEN"}
+                              </span>
+                              <CheckCircle2
+                                className={`w-4 h-4 ${visContestant ? "text-[#0D8A5B]" : "text-[#E2E0D8]"}`}
+                              />
                             </button>
-                          ))}
-                        </div>
-                      </div>
+                          </div>
 
-                      <div className="space-y-2">
-                        <label className="block text-xs font-bold text-[#11131C]">
-                          Public Display Mode
-                        </label>
-                        {(
-                          [
-                            {
-                              id: "counts",
-                              label: "Exact Vote Counts & Ranks",
-                            },
-                            {
-                              id: "percent",
-                              label: "Percentage Share Only (%)",
-                            },
-                            {
-                              id: "ranks_only",
-                              label: "Ranks Only (Hide Counts)",
-                            },
-                          ] as const
-                        ).map((m) => (
                           <button
-                            key={m.id}
                             type="button"
-                            onClick={() => setVisMode(m.id)}
-                            className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center justify-between ${
-                              visMode === m.id
-                                ? "bg-[#ECEBFF] text-[#2E269E] border-[#2E269E]"
-                                : "bg-[#F7F6F2] text-[#11131C] border-[#E2E0D8]"
-                            }`}
+                            disabled={busyId === "save-visibility"}
+                            onClick={() => void handleSaveVisibility()}
+                            className="w-full py-2.5 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A] disabled:opacity-50 cursor-pointer"
                           >
-                            <span>{m.label}</span>
-                            {visMode === m.id ? (
-                              <CheckCircle2 className="w-4 h-4 text-[#2E269E]" />
-                            ) : null}
+                            {busyId === "save-visibility"
+                              ? "Saving..."
+                              : "Save Visibility Settings"}
                           </button>
-                        ))}
-                      </div>
-
-                      <div className="space-y-2 pt-2 border-t border-[#E2E0D8]">
-                        <label className="block text-xs font-bold text-[#11131C]">
-                          Contestant / Nominee Vote Tracker Visibility
-                        </label>
-                        <button
-                          type="button"
-                          onClick={() => setVisContestant((prev) => !prev)}
-                          className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center justify-between ${
-                            visContestant
-                              ? "bg-[#E6F6EF] text-[#0D8A5B] border-[#0D8A5B]/40"
-                              : "bg-[#F7F6F2] text-[#575B70] border-[#E2E0D8]"
-                          }`}
-                        >
-                          <span>
-                            {visContestant
-                              ? "Nominees CAN track own votes & rank"
-                              : "Nominee vote totals are HIDDEN"}
-                          </span>
-                          <CheckCircle2
-                            className={`w-4 h-4 ${visContestant ? "text-[#0D8A5B]" : "text-[#E2E0D8]"}`}
-                          />
-                        </button>
-                      </div>
-
-                      <button
-                        type="button"
-                        disabled={busyId === "save-visibility"}
-                        onClick={() => void handleSaveVisibility()}
-                        className="w-full py-2.5 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A] disabled:opacity-50 cursor-pointer"
-                      >
-                        {busyId === "save-visibility"
-                          ? "Saving..."
-                          : "Save Visibility Settings"}
-                      </button>
-                    </>
-                  ) : (
-                    <p className="text-xs text-[#575B70]">
-                      Create an event first to configure category visibility.
-                    </p>
-                  )}
-                </div>
-              ) : null}
-            </div>
-          )}
-
-          {activeTab === "contestants" && (
-            <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <h2 className="font-heading font-bold text-lg text-[#11131C]">
-                    Contestant Profiles &amp; Short Codes
-                  </h2>
-                  <p className="text-xs text-[#575B70]">
-                    Edit nominee names, short codes, categories, portraits, bios
-                    &amp; social links anytime (before or after approval).
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <select
-                    value={contestantEventFilter}
-                    onChange={(e) => setContestantEventFilter(e.target.value)}
-                    aria-label="Filter nominees by event"
-                    className="px-3 py-2 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-xs font-semibold text-[#11131C]"
-                  >
-                    <option value="all">All events ({events.length})</option>
-                    {events.map((ev) => (
-                      <option key={ev.id} value={ev.id}>
-                        {ev.name} ({ev.code})
-                      </option>
-                    ))}
-                  </select>
-                  <button
-                    type="button"
-                    disabled={contestants.length === 0}
-                    onClick={() =>
-                      downloadCsv(
-                        `${org.slug}-contestant-tallies-${new Date().toISOString().slice(0, 10)}.csv`,
-                        [
-                          "Short Code",
-                          "Name",
-                          "Event",
-                          "Category",
-                          "Status",
-                          "Votes",
-                        ],
-                        contestants.map((c) => [
-                          c.code,
-                          c.name,
-                          c.eventName,
-                          c.categoryName,
-                          c.status,
-                          c.votes,
-                        ]),
-                      )
-                    }
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E2E0D8] bg-white text-[#11131C] text-xs font-bold hover:border-[#2E269E] disabled:opacity-50 cursor-pointer"
-                  >
-                    <Download className="w-3.5 h-3.5" /> Export Tallies CSV
-                  </button>
-                  {!isContestantManager ? (
-                    <button
-                      type="button"
-                      disabled={events.length === 0}
-                      onClick={() => openCreateProfile()}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A] disabled:opacity-50 cursor-pointer"
-                    >
-                      <Plus className="w-3.5 h-3.5" /> Add Contestant Profile
-                    </button>
+                        </>
+                      ) : (
+                        <p className="text-xs text-[#575B70]">
+                          Create an event first to configure category
+                          visibility.
+                        </p>
+                      )}
+                    </div>
                   ) : null}
                 </div>
-              </div>
+              )}
 
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr className="border-b border-[#E2E0D8] text-[#575B70] uppercase">
-                      <th className="py-3 px-4">Profile</th>
-                      <th className="py-3 px-4">Short Code</th>
-                      <th className="py-3 px-4">Event &amp; Category</th>
-                      <th className="py-3 px-4">Status</th>
-                      <th className="py-3 px-4 text-right">Votes</th>
-                      <th className="py-3 px-4 text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#E2E0D8]">
-                    {contestants
-                      .filter(
-                        (c) =>
-                          contestantEventFilter === "all" ||
-                          c.eventId === contestantEventFilter,
-                      )
-                      .map((c) => (
-                        <tr
-                          key={c.categoryEntryId}
-                          className="hover:bg-[#F7F6F2]"
-                        >
-                          <td className="py-3 px-4">
-                            <div className="flex items-center gap-3">
-                              {c.photoUrl ? (
-                                <img
-                                  src={c.photoUrl}
-                                  alt={c.name}
-                                  className="w-10 h-10 rounded-xl object-cover border border-[#E2E0D8] shrink-0"
-                                />
-                              ) : (
-                                <div className="w-10 h-10 rounded-xl bg-[#11131C] text-white flex items-center justify-center shrink-0">
-                                  <User className="w-4 h-4 text-white/70" />
-                                </div>
-                              )}
-                              <div>
-                                <div className="font-bold text-[#11131C]">
-                                  {c.name}
-                                </div>
-                                {c.bio ? (
-                                  <p className="text-[11px] text-[#575B70] line-clamp-1 max-w-xs">
-                                    {c.bio}
-                                  </p>
-                                ) : null}
-                              </div>
-                            </div>
-                          </td>
-                          <td className="py-3 px-4 font-mono font-bold text-[#2E269E]">
-                            {c.code}
-                          </td>
-                          <td className="py-3 px-4">
-                            <div className="font-semibold text-[#11131C]">
-                              {c.eventName}
-                            </div>
-                            <div className="text-[11px] text-[#575B70]">
-                              {c.categoryName}
-                            </div>
-                          </td>
-                          <td className="py-3 px-4">
-                            <span className="px-2 py-0.5 rounded-full bg-[#E6F6EF] text-[#0D8A5B] font-bold">
-                              {c.status}
-                            </span>
-                          </td>
-                          <td className="py-3 px-4 text-right font-mono font-bold text-[#11131C]">
-                            {c.votes.toLocaleString()}
-                          </td>
-                          <td className="py-3 px-4 text-right">
-                            <button
-                              type="button"
-                              onClick={() => openEditProfile(c)}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#E2E0D8] bg-white text-[#11131C] font-semibold hover:border-[#2E269E] hover:text-[#2E269E] cursor-pointer"
-                            >
-                              <Pencil className="w-3 h-3" /> Edit Profile &amp;
-                              Gallery
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    {contestants.length === 0 ? (
-                      <tr>
-                        <td
-                          colSpan={6}
-                          className="py-8 text-center text-[#575B70]"
-                        >
-                          No contestants registered yet.
-                        </td>
-                      </tr>
-                    ) : null}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-
-          {activeTab === "analytics" &&
-            !isContestantManager &&
-            analyticsData && (
-              <AnalyticsDashboard
-                scope="org"
-                data={analyticsData}
-                hideFinancials={!canViewFinance}
-              />
-            )}
-
-          {activeTab === "ticketing" && canManageTickets && (
-            <OrgTicketingPanel
-              organizationId={org.id}
-              defaultCurrency={org.defaultCurrency}
-              events={events.map((e) => ({
-                id: e.id,
-                name: e.name,
-                code: e.code,
-              }))}
-              tiers={ticketTiers}
-              ticketOrders={ticketOrders}
-              issuedTickets={issuedTickets}
-              onNotice={setNotice}
-            />
-          )}
-
-          {activeTab === "judging" && canManageJudging && (
-            <OrgJudgingPanel categories={categories} />
-          )}
-
-          {activeTab === "team" && canManageTeam && (
-            <OrgTeamPanel
-              organizationId={org.id}
-              isOwner={org.isOwner}
-              canInviteOrgAdmin={canInviteOrgAdmin}
-              events={events.map((e) => ({
-                id: e.id,
-                name: e.name,
-                code: e.code,
-              }))}
-              onNotice={setNotice}
-            />
-          )}
-
-          {activeTab === "funds" && canViewFinance && (
-            <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[#E2E0D8]">
-                <div>
-                  <span className="text-xs font-bold uppercase text-[#2E269E]">
-                    Central Paystack Ledger
-                  </span>
-                  <h2 className="font-heading font-bold text-lg text-[#11131C]">
-                    Event Escrow &amp; Post-Close Payout Balances
-                  </h2>
-                </div>
-                <span className="text-xs font-semibold text-[#575B70] inline-flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-[#A36E0A]" />
-                  In-Flight Settlement:{" "}
-                  {fmtGhs(totals.inFlightMinor, org.defaultCurrency)}
-                </span>
-              </div>
-
-              <div className="space-y-3">
-                {events.map((ev) => (
-                  <div
-                    key={ev.id}
-                    className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs"
-                  >
+              {activeTab === "contestants" && (
+                <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                      <span className="font-mono font-bold text-[#2E269E] mr-2">
-                        {ev.code}
-                      </span>
-                      <strong className="text-sm text-[#11131C]">
-                        {ev.name}
-                      </strong>
-                      <p className="text-[#575B70] mt-0.5">
-                        Voting status: {ev.votingStatus.toUpperCase()}
+                      <h2 className="font-heading font-bold text-lg text-[#11131C]">
+                        Contestant Profiles &amp; Short Codes
+                      </h2>
+                      <p className="text-xs text-[#575B70]">
+                        Edit nominee names, short codes, categories, portraits,
+                        bios &amp; social links anytime (before or after
+                        approval).
                       </p>
                     </div>
-                    <div className="flex items-center gap-6">
-                      <div>
-                        <span className="text-[#575B70] block">
-                          Escrow Held
-                        </span>
-                        <span className="font-mono font-bold text-[#A36E0A]">
-                          {fmtGhs(ev.pendingEscrowMinor, ev.currency)}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-[#575B70] block">
-                          Available Post-Close
-                        </span>
-                        <span className="font-mono font-extrabold text-[#0D8A5B]">
-                          {fmtGhs(ev.availableMinor, ev.currency)}
-                        </span>
-                      </div>
-                      <span className="inline-flex items-center gap-1 font-semibold text-[#575B70]">
-                        {ev.votingStatus === "closed" ? (
-                          <CheckCircle2 className="w-4 h-4 text-[#0D8A5B]" />
-                        ) : (
-                          <Lock className="w-4 h-4 text-[#A36E0A]" />
-                        )}
-                        {ev.votingStatus === "closed"
-                          ? "Post-Close"
-                          : "Locked Active"}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select
+                        value={contestantEventFilter}
+                        onChange={(e) =>
+                          setContestantEventFilter(e.target.value)
+                        }
+                        aria-label="Filter nominees by event"
+                        className="px-3 py-2 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-xs font-semibold text-[#11131C]"
+                      >
+                        <option value="all">
+                          All events ({events.length})
+                        </option>
+                        {events.map((ev) => (
+                          <option key={ev.id} value={ev.id}>
+                            {ev.name} ({ev.code})
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        disabled={contestants.length === 0}
+                        onClick={() =>
+                          downloadCsv(
+                            `${org.slug}-contestant-tallies-${new Date().toISOString().slice(0, 10)}.csv`,
+                            [
+                              "Short Code",
+                              "Name",
+                              "Event",
+                              "Category",
+                              "Status",
+                              "Votes",
+                            ],
+                            contestants.map((c) => [
+                              c.code,
+                              c.name,
+                              c.eventName,
+                              c.categoryName,
+                              c.status,
+                              c.votes,
+                            ]),
+                          )
+                        }
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E2E0D8] bg-white text-[#11131C] text-xs font-bold hover:border-[#2E269E] disabled:opacity-50 cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5" /> Export Tallies CSV
+                      </button>
+                      {!isContestantManager ? (
+                        <button
+                          type="button"
+                          disabled={events.length === 0}
+                          onClick={() => openCreateProfile()}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A] disabled:opacity-50 cursor-pointer"
+                        >
+                          <Plus className="w-3.5 h-3.5" /> Add Contestant
+                          Profile
+                        </button>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr className="border-b border-[#E2E0D8] text-[#575B70] uppercase">
+                          <th className="py-3 px-4">Profile</th>
+                          <th className="py-3 px-4">Short Code</th>
+                          <th className="py-3 px-4">Event &amp; Category</th>
+                          <th className="py-3 px-4">Status</th>
+                          <th className="py-3 px-4 text-right">Votes</th>
+                          <th className="py-3 px-4 text-right">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#E2E0D8]">
+                        {contestants
+                          .filter(
+                            (c) =>
+                              contestantEventFilter === "all" ||
+                              c.eventId === contestantEventFilter,
+                          )
+                          .map((c) => (
+                            <tr
+                              key={c.categoryEntryId}
+                              className="hover:bg-[#F7F6F2]"
+                            >
+                              <td className="py-3 px-4">
+                                <div className="flex items-center gap-3">
+                                  {c.photoUrl ? (
+                                    <img
+                                      src={c.photoUrl}
+                                      alt={c.name}
+                                      className="w-10 h-10 rounded-xl object-cover border border-[#E2E0D8] shrink-0"
+                                    />
+                                  ) : (
+                                    <div className="w-10 h-10 rounded-xl bg-[#11131C] text-white flex items-center justify-center shrink-0">
+                                      <User className="w-4 h-4 text-white/70" />
+                                    </div>
+                                  )}
+                                  <div>
+                                    <div className="font-bold text-[#11131C]">
+                                      {c.name}
+                                    </div>
+                                    {c.bio ? (
+                                      <p className="text-[11px] text-[#575B70] line-clamp-1 max-w-xs">
+                                        {c.bio}
+                                      </p>
+                                    ) : null}
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="py-3 px-4 font-mono font-bold text-[#2E269E]">
+                                {c.code}
+                              </td>
+                              <td className="py-3 px-4">
+                                <div className="font-semibold text-[#11131C]">
+                                  {c.eventName}
+                                </div>
+                                <div className="text-[11px] text-[#575B70]">
+                                  {c.categoryName}
+                                </div>
+                              </td>
+                              <td className="py-3 px-4">
+                                <span className="px-2 py-0.5 rounded-full bg-[#E6F6EF] text-[#0D8A5B] font-bold">
+                                  {c.status}
+                                </span>
+                              </td>
+                              <td className="py-3 px-4 text-right font-mono font-bold text-[#11131C]">
+                                {c.votes.toLocaleString()}
+                              </td>
+                              <td className="py-3 px-4 text-right">
+                                <button
+                                  type="button"
+                                  onClick={() => openEditProfile(c)}
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#E2E0D8] bg-white text-[#11131C] font-semibold hover:border-[#2E269E] hover:text-[#2E269E] cursor-pointer"
+                                >
+                                  <Pencil className="w-3 h-3" /> Edit Profile
+                                  &amp; Gallery
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        {contestants.length === 0 ? (
+                          <tr>
+                            <td
+                              colSpan={6}
+                              className="py-8 text-center text-[#575B70]"
+                            >
+                              No contestants registered yet.
+                            </td>
+                          </tr>
+                        ) : null}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === "analytics" &&
+                !isContestantManager &&
+                analyticsData && (
+                  <AnalyticsDashboard
+                    scope="org"
+                    data={analyticsData}
+                    hideFinancials={!canViewFinance}
+                  />
+                )}
+
+              {activeTab === "ticketing" && canManageTickets && (
+                <OrgTicketingPanel
+                  organizationId={org.id}
+                  defaultCurrency={org.defaultCurrency}
+                  events={events.map((e) => ({
+                    id: e.id,
+                    name: e.name,
+                    code: e.code,
+                  }))}
+                  tiers={ticketTiers}
+                  ticketOrders={ticketOrders}
+                  issuedTickets={issuedTickets}
+                  onNotice={setNotice}
+                />
+              )}
+
+              {activeTab === "judging" && canManageJudging && (
+                <OrgJudgingPanel categories={categories} />
+              )}
+
+              {activeTab === "team" && canManageTeam && (
+                <OrgTeamPanel
+                  organizationId={org.id}
+                  isOwner={org.isOwner}
+                  canInviteOrgAdmin={canInviteOrgAdmin}
+                  events={events.map((e) => ({
+                    id: e.id,
+                    name: e.name,
+                    code: e.code,
+                  }))}
+                  onNotice={setNotice}
+                />
+              )}
+
+              {activeTab === "funds" && canViewFinance && (
+                <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[#E2E0D8]">
+                    <div>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#2E269E]">
+                        Central Paystack Ledger
+                      </span>
+                      <h2 className="font-heading font-bold text-lg text-[#11131C]">
+                        Event Escrow &amp; Post-Close Payout Balances
+                      </h2>
+                      <p className="text-xs text-[#575B70] mt-0.5">
+                        Net balances after platform commission unlock
+                        automatically when an event&apos;s voting window closes.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-[#575B70]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <CheckCircle2 className="w-4 h-4 text-[#0D8A5B]" />
+                        Settled Paid Out:{" "}
+                        {fmtGhs(settledMinor, org.defaultCurrency)}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock className="w-4 h-4 text-[#A36E0A]" />
+                        In-Flight Settlement:{" "}
+                        {fmtGhs(totals.inFlightMinor, org.defaultCurrency)}
                       </span>
                     </div>
                   </div>
-                ))}
-              </div>
 
-              <div className="grid lg:grid-cols-12 gap-6 pt-4 border-t border-[#E2E0D8]">
-                <div className="lg:col-span-5 bg-[#F7F6F2] rounded-2xl border border-[#E2E0D8] p-5 space-y-4">
-                  <div>
-                    <span className="text-[11px] font-bold uppercase text-[#2E269E]">
-                      Post-Close Withdrawal
-                    </span>
-                    <h3 className="font-heading font-bold text-base text-[#11131C]">
-                      Request Payout (MoMo / Bank)
-                    </h3>
-                    <p className="text-xs text-[#575B70] mt-0.5">
-                      Available to request:{" "}
-                      <strong className="text-[#0D8A5B]">
-                        {fmtGhs(requestableMinor, org.defaultCurrency)}
-                      </strong>
-                    </p>
-                  </div>
-
-                  {canRequestSettlement ? (
-                    <form
-                      onSubmit={handleRequestPayout}
-                      className="space-y-3 text-xs"
-                    >
-                      <div className="grid grid-cols-2 gap-2">
-                        {(["mobile_money", "bank"] as const).map((t) => (
-                          <button
-                            key={t}
-                            type="button"
-                            onClick={() => {
-                              setPayoutType(t);
-                              setPayoutProvider(
-                                t === "mobile_money" ? "MTN MoMo" : "GCB Bank",
-                              );
-                            }}
-                            className={`py-2 px-3 rounded-xl font-bold border cursor-pointer ${
-                              payoutType === t
-                                ? "bg-[#2E269E] text-white border-[#2E269E]"
-                                : "bg-white text-[#575B70] border-[#E2E0D8]"
-                            }`}
-                          >
-                            {t === "mobile_money"
-                              ? "Mobile Money"
-                              : "Bank Transfer"}
-                          </button>
-                        ))}
-                      </div>
-
-                      <div className="grid sm:grid-cols-2 gap-3">
-                        <div>
-                          <label className="block font-bold text-[#575B70] uppercase mb-1">
-                            {payoutType === "mobile_money"
-                              ? "Network *"
-                              : "Bank Name *"}
-                          </label>
-                          <input
-                            type="text"
-                            required
-                            value={payoutProvider}
-                            onChange={(e) => setPayoutProvider(e.target.value)}
-                            placeholder={
-                              payoutType === "mobile_money"
-                                ? "MTN MoMo / Telecel"
-                                : "GCB Bank / Ecobank"
-                            }
-                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E0D8] text-[#11131C]"
-                          />
-                        </div>
-                        <div>
-                          <label className="block font-bold text-[#575B70] uppercase mb-1">
-                            Amount ({org.defaultCurrency}) *
-                          </label>
-                          <input
-                            type="number"
-                            step="0.01"
-                            min="0.01"
-                            required
-                            value={payoutAmountGhs}
-                            onChange={(e) => setPayoutAmountGhs(e.target.value)}
-                            placeholder="0.00"
-                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E0D8] font-mono font-bold text-[#11131C]"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="grid sm:grid-cols-2 gap-3">
-                        <div>
-                          <label className="block font-bold text-[#575B70] uppercase mb-1">
-                            {payoutType === "mobile_money"
-                              ? "MoMo Number *"
-                              : "Account Number *"}
-                          </label>
-                          <input
-                            type="text"
-                            required
-                            value={payoutAccountNumber}
-                            onChange={(e) =>
-                              setPayoutAccountNumber(e.target.value)
-                            }
-                            placeholder={
-                              payoutType === "mobile_money"
-                                ? "0241234567"
-                                : "101112131415"
-                            }
-                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E0D8] text-[#11131C]"
-                          />
-                        </div>
-                        <div>
-                          <label className="block font-bold text-[#575B70] uppercase mb-1">
-                            Account Name *
-                          </label>
-                          <input
-                            type="text"
-                            required
-                            value={payoutAccountName}
-                            onChange={(e) =>
-                              setPayoutAccountName(e.target.value)
-                            }
-                            placeholder="Registered Name"
-                            className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E0D8] text-[#11131C]"
-                          />
-                        </div>
-                      </div>
-
-                      <button
-                        type="submit"
-                        disabled={
-                          busyId === "request-payout" || requestableMinor <= 0
-                        }
-                        className="w-full py-2.5 rounded-xl bg-[#2E269E] text-white font-bold hover:bg-[#221B7A] disabled:opacity-50 cursor-pointer"
+                  <div className="space-y-3">
+                    {events.map((ev) => (
+                      <div
+                        key={ev.id}
+                        className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs"
                       >
-                        {busyId === "request-payout"
-                          ? "Submitting..."
-                          : "Submit Payout Request"}
-                      </button>
-                    </form>
-                  ) : (
-                    <div className="p-3.5 rounded-xl bg-white border border-[#E2E0D8] text-xs text-[#575B70]">
-                      View-only finance access — only the Organization Owner can
-                      submit payout requests.
-                    </div>
-                  )}
-                </div>
-
-                <div className="lg:col-span-7 bg-[#F7F6F2] rounded-2xl border border-[#E2E0D8] p-5 space-y-3">
-                  <h3 className="font-heading font-bold text-base text-[#11131C]">
-                    Payout Request History
-                  </h3>
-                  {settlements.length === 0 ? (
-                    <p className="text-xs text-[#575B70]">
-                      No payout requests submitted yet.
-                    </p>
-                  ) : (
-                    <div className="space-y-2.5">
-                      {settlements.map((sr) => (
-                        <div
-                          key={sr.id}
-                          className="p-3.5 rounded-xl bg-white border border-[#E2E0D8] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
-                        >
+                        <div>
+                          <span className="font-mono font-bold text-[#2E269E] mr-2">
+                            {ev.code}
+                          </span>
+                          <strong className="text-sm text-[#11131C]">
+                            {ev.name}
+                          </strong>
+                          <p className="text-[#575B70] mt-0.5">
+                            Voting status: {ev.votingStatus.toUpperCase()}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-6">
                           <div>
-                            <div className="font-bold text-[#11131C]">
-                              {fmtGhs(sr.amountMinor, sr.currency)} ·{" "}
-                              {sr.destinationLabel}
-                            </div>
-                            <div className="text-[11px] text-[#575B70]">
-                              {sr.accountName} · {sr.createdAt.slice(0, 10)}
-                              {sr.transferRef
-                                ? ` · Ref: ${sr.transferRef}`
-                                : ""}
-                            </div>
+                            <span className="text-[#575B70] block">
+                              Escrow Held
+                            </span>
+                            <span className="font-mono font-bold text-[#A36E0A]">
+                              {fmtGhs(ev.pendingEscrowMinor, ev.currency)}
+                            </span>
                           </div>
-                          <span
-                            className={`px-2.5 py-1 rounded-full font-bold text-[11px] uppercase w-fit ${
-                              sr.status === "completed"
-                                ? "bg-[#E6F6EF] text-[#0D8A5B]"
-                                : sr.status === "rejected"
-                                  ? "bg-[#C43232]/10 text-[#C43232]"
-                                  : "bg-[#FDF5E2] text-[#A36E0A]"
-                            }`}
-                          >
-                            {sr.status}
+                          <div>
+                            <span className="text-[#575B70] block">
+                              Available Post-Close
+                            </span>
+                            <span className="font-mono font-extrabold text-[#0D8A5B]">
+                              {fmtGhs(ev.availableMinor, ev.currency)}
+                            </span>
+                          </div>
+                          <span className="inline-flex items-center gap-1 font-semibold text-[#575B70]">
+                            {ev.votingStatus === "closed" ? (
+                              <CheckCircle2 className="w-4 h-4 text-[#0D8A5B]" />
+                            ) : (
+                              <Lock className="w-4 h-4 text-[#A36E0A]" />
+                            )}
+                            {ev.votingStatus === "closed"
+                              ? "Post-Close"
+                              : "Locked Active"}
                           </span>
                         </div>
-                      ))}
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="grid lg:grid-cols-12 gap-6 pt-4 border-t border-[#E2E0D8]">
+                    <div className="lg:col-span-5 bg-[#F7F6F2] rounded-2xl border border-[#E2E0D8] p-5 space-y-4">
+                      <div>
+                        <span className="text-[11px] font-bold uppercase text-[#2E269E]">
+                          Post-Close Withdrawal
+                        </span>
+                        <h3 className="font-heading font-bold text-base text-[#11131C]">
+                          Request Payout (MoMo / Bank)
+                        </h3>
+                        <p className="text-xs text-[#575B70] mt-0.5">
+                          Available to request (net after commission &amp; prior
+                          payouts):{" "}
+                          <strong className="text-[#0D8A5B]">
+                            {fmtGhs(requestableMinor, org.defaultCurrency)}
+                          </strong>
+                        </p>
+                        {requestableMinor <= 0 ? (
+                          <p className="text-[11px] text-[#A36E0A] mt-1">
+                            Funds in active escrow unlock automatically once the
+                            event&apos;s closing date passes.
+                          </p>
+                        ) : null}
+                      </div>
+
+                      {canRequestSettlement ? (
+                        <form
+                          onSubmit={handleRequestPayout}
+                          className="space-y-3 text-xs"
+                        >
+                          <div className="grid grid-cols-2 gap-2">
+                            {(["mobile_money", "bank"] as const).map((t) => (
+                              <button
+                                key={t}
+                                type="button"
+                                onClick={() => {
+                                  setPayoutType(t);
+                                  setPayoutProvider(
+                                    t === "mobile_money"
+                                      ? "MTN MoMo"
+                                      : "GCB Bank",
+                                  );
+                                }}
+                                className={`py-2 px-3 rounded-xl font-bold border cursor-pointer ${
+                                  payoutType === t
+                                    ? "bg-[#2E269E] text-white border-[#2E269E]"
+                                    : "bg-white text-[#575B70] border-[#E2E0D8]"
+                                }`}
+                              >
+                                {t === "mobile_money"
+                                  ? "Mobile Money"
+                                  : "Bank Transfer"}
+                              </button>
+                            ))}
+                          </div>
+
+                          <div className="grid sm:grid-cols-2 gap-3">
+                            <div>
+                              <label className="block font-bold text-[#575B70] uppercase mb-1">
+                                {payoutType === "mobile_money"
+                                  ? "Network *"
+                                  : "Bank Name *"}
+                              </label>
+                              <input
+                                type="text"
+                                required
+                                value={payoutProvider}
+                                onChange={(e) =>
+                                  setPayoutProvider(e.target.value)
+                                }
+                                placeholder={
+                                  payoutType === "mobile_money"
+                                    ? "MTN MoMo / Telecel"
+                                    : "GCB Bank / Ecobank"
+                                }
+                                className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E0D8] text-[#11131C]"
+                              />
+                            </div>
+                            <div>
+                              <label className="block font-bold text-[#575B70] uppercase mb-1">
+                                Amount ({org.defaultCurrency}) *
+                              </label>
+                              <input
+                                type="number"
+                                step="0.01"
+                                min="0.01"
+                                required
+                                value={payoutAmountGhs}
+                                onChange={(e) =>
+                                  setPayoutAmountGhs(e.target.value)
+                                }
+                                placeholder="0.00"
+                                className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E0D8] font-mono font-bold text-[#11131C]"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="grid sm:grid-cols-2 gap-3">
+                            <div>
+                              <label className="block font-bold text-[#575B70] uppercase mb-1">
+                                {payoutType === "mobile_money"
+                                  ? "MoMo Number *"
+                                  : "Account Number *"}
+                              </label>
+                              <input
+                                type="text"
+                                required
+                                value={payoutAccountNumber}
+                                onChange={(e) =>
+                                  setPayoutAccountNumber(e.target.value)
+                                }
+                                placeholder={
+                                  payoutType === "mobile_money"
+                                    ? "0241234567"
+                                    : "101112131415"
+                                }
+                                className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E0D8] text-[#11131C]"
+                              />
+                            </div>
+                            <div>
+                              <label className="block font-bold text-[#575B70] uppercase mb-1">
+                                Account Name *
+                              </label>
+                              <input
+                                type="text"
+                                required
+                                value={payoutAccountName}
+                                onChange={(e) =>
+                                  setPayoutAccountName(e.target.value)
+                                }
+                                placeholder="Registered Name"
+                                className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E0D8] text-[#11131C]"
+                              />
+                            </div>
+                          </div>
+
+                          <button
+                            type="submit"
+                            disabled={
+                              busyId === "request-payout" ||
+                              requestableMinor <= 0
+                            }
+                            className="w-full py-2.5 rounded-xl bg-[#2E269E] text-white font-bold hover:bg-[#221B7A] disabled:opacity-50 cursor-pointer"
+                          >
+                            {busyId === "request-payout"
+                              ? "Submitting..."
+                              : "Submit Payout Request"}
+                          </button>
+                        </form>
+                      ) : (
+                        <div className="p-3.5 rounded-xl bg-white border border-[#E2E0D8] text-xs text-[#575B70]">
+                          View-only finance access — only the Organization Owner
+                          can submit payout requests.
+                        </div>
+                      )}
                     </div>
-                  )}
+
+                    <div className="lg:col-span-7 bg-[#F7F6F2] rounded-2xl border border-[#E2E0D8] p-5 space-y-3">
+                      <h3 className="font-heading font-bold text-base text-[#11131C]">
+                        Payout Request History
+                      </h3>
+                      {settlements.length === 0 ? (
+                        <p className="text-xs text-[#575B70]">
+                          No payout requests submitted yet.
+                        </p>
+                      ) : (
+                        <div className="space-y-2.5">
+                          {settlements.map((sr) => (
+                            <div
+                              key={sr.id}
+                              className="p-3.5 rounded-xl bg-white border border-[#E2E0D8] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                            >
+                              <div>
+                                <div className="font-bold text-[#11131C]">
+                                  {fmtGhs(sr.amountMinor, sr.currency)} ·{" "}
+                                  {sr.destinationLabel}
+                                </div>
+                                <div className="text-[11px] text-[#575B70]">
+                                  {sr.accountName} · {sr.createdAt.slice(0, 10)}
+                                  {sr.transferRef
+                                    ? ` · Ref: ${sr.transferRef}`
+                                    : ""}
+                                </div>
+                              </div>
+                              <span
+                                className={`px-2.5 py-1 rounded-full font-bold text-[11px] uppercase w-fit ${
+                                  sr.status === "completed"
+                                    ? "bg-[#E6F6EF] text-[#0D8A5B]"
+                                    : sr.status === "rejected"
+                                      ? "bg-[#C43232]/10 text-[#C43232]"
+                                      : "bg-[#FDF5E2] text-[#A36E0A]"
+                                }`}
+                              >
+                                {sr.status}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-          )}
+              )}
             </div>
           </div>
         </div>

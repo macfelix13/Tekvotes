@@ -7,6 +7,7 @@ export const metadata: Metadata = {
 };
 import { connection } from "next/server";
 import { requireSuperAdminPage } from "@/lib/auth";
+import { syncAndReleaseExpiredEvents } from "@/lib/settlements";
 import { createAdminClient } from "@/lib/supabase/server";
 import { Navbar } from "@/components/navigation/Navbar";
 import {
@@ -67,6 +68,8 @@ export default async function SuperAdminPage() {
   }
 
   const admin = createAdminClient();
+  await syncAndReleaseExpiredEvents(admin, { actorId: user.id });
+
   const [
     { data: eventFundRows },
     { data: eventRows },

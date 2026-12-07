@@ -1,4 +1,5 @@
 import { handleSchedule } from "@vercel/schedules";
+import { syncAndReleaseExpiredEvents } from "@/lib/settlements";
 import { createAdminClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -27,7 +28,9 @@ export const POST = handleSchedule(async (metadata) => {
     throw new Error(readErr?.message || writeErr?.message || "Keepalive failed");
   }
 
+  const { closedCount, releasedMinor } = await syncAndReleaseExpiredEvents(admin);
+
   console.info(
-    `[supabase-keepalive] ok executionId=${metadata.executionId} scheduledAt=${metadata.scheduledAt.toISOString()}`
+    `[supabase-keepalive] ok executionId=${metadata.executionId} scheduledAt=${metadata.scheduledAt.toISOString()} autoClosed=${closedCount} releasedMinor=${releasedMinor}`
   );
 });

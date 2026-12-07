@@ -181,7 +181,12 @@ export async function POST(
       reason: reason || "Event voting closed by Super Admin",
       actor_id: auth.user.id,
     });
-    return NextResponse.json({ ok: true, action });
+
+    const { data: releasedMinor } = await admin.rpc("app_release_closed_event_funds", {
+      p_event_id: id,
+      p_actor: auth.user.id,
+    });
+    return NextResponse.json({ ok: true, action, releasedMinor: Number(releasedMinor ?? 0) });
   }
 
   // release_funds

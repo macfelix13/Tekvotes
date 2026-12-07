@@ -7,6 +7,7 @@ export const metadata: Metadata = {
 };
 import { connection } from "next/server";
 import { getOrgRoleContext, requireOrgPage } from "@/lib/auth";
+import { syncAndReleaseExpiredEvents } from "@/lib/settlements";
 import { createAdminClient } from "@/lib/supabase/server";
 import { Navbar } from "@/components/navigation/Navbar";
 import {
@@ -109,10 +110,16 @@ export default async function OrganiserPortalPage({
       </div>
     );
   }
+  await syncAndReleaseExpiredEvents(admin, {
+    organizationId: activeOrg.id,
+    actorId: user.id,
+  });
+
   const [
     { data: evRows },
     { data: catRows },
     { data: fundRows },
+    { data: orgFundRow },
     { data: ceRows },
     { data: socialRows },
     { data: settleReqRows },
@@ -139,6 +146,11 @@ export default async function OrganiserPortalPage({
       .eq("organization_id", activeOrg.id)
       .order("sort_order"),
     admin.from("v_event_funds").select("*").eq("organization_id", activeOrg.id),
+    admin
+      .from("v_org_funds")
+      .select("*")
+      .eq("organization_id", activeOrg.id)
+      .maybeSingle(),
     admin
       .from("category_entries")
       .select(
@@ -389,18 +401,9 @@ export default async function OrganiserPortalPage({
 
   const totals = {
     totalVotes: events.reduce((acc, e) => acc + e.totalVotes, 0),
-    pendingEscrowMinor: (fundRows ?? []).reduce(
-      (acc, f) => acc + Number(f.total_earned_pending_minor ?? 0),
-      0,
-    ),
-    availableMinor: (fundRows ?? []).reduce(
-      (acc, f) => acc + Number(f.available_to_settle_minor ?? 0),
-      0,
-    ),
-    inFlightMinor: (fundRows ?? []).reduce(
-      (acc, f) => acc + Number(f.in_flight_settlement_minor ?? 0),
-      0,
-    ),
+    pendingEscrowMinor: Number(orgFundRow?.total_earned_pending_minor ?? 0),
+    availableMinor: Number(orgFundRow?.available_to_settle_minor ?? 0),
+    inFlightMinor: Number(orgFundRow?.in_flight_settlement_minor ?? 0),
   };
 
   type SettlementRpcRow = {
