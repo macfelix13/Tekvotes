@@ -8,10 +8,12 @@ export interface BotCheckResult {
 
 /**
  * Enforces honeypot rejection everywhere and Vercel BotID verification on Vercel deployments.
- * Verified helpful bots (if any) are checked, while automated abuse is blocked with HTTP 403.
+ * Allows real same-origin browser requests if the client BotID script was blocked by an
+ * adblocker or mobile data-saver browser (e.g. Opera Mini / Brave), while still blocking
+ * raw automated scripts that lack both BotID challenge headers and same-origin browser signals.
  */
 export async function checkBotProtection(
-  _req: NextRequest,
+  req: NextRequest,
   honeypotValue?: unknown
 ): Promise<BotCheckResult> {
   if (typeof honeypotValue === "string" && honeypotValue.trim().length > 0) {
@@ -28,6 +30,14 @@ export async function checkBotProtection(
   }
 
   if (process.env.VERCEL === "1") {
+    const hasChallengeHeader = Boolean(req.headers.get("x-is-human"));
+    const secFetchSite = req.headers.get("sec-fetch-site");
+    const isSameOriginBrowser = secFetchSite === "same-origin";
+
+    if (!hasChallengeHeader && isSameOriginBrowser) {
+      return { blocked: false };
+    }
+
     try {
       const verification = await checkBotId();
       if (verification.isBot && !verification.isVerifiedBot) {

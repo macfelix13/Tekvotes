@@ -4,7 +4,8 @@ const isProd = process.env.NODE_ENV === "production";
 
 const cspDirectives = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://js.paystack.co",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://js.paystack.co",
+  "worker-src 'self' blob:",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https://*.supabase.co https://res.cloudinary.com https://checkout.paystack.com",
