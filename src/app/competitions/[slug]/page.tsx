@@ -3,6 +3,8 @@ import { notFound, redirect } from "next/navigation";
 import { getPublicEvent } from "@/lib/public-events";
 import { EventClient } from "./EventClient";
 
+export const revalidate = 20;
+
 interface PageProps {
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ code?: string }>;

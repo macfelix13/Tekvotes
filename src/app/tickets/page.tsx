@@ -3,6 +3,8 @@ import { Navbar } from "@/components/navigation/Navbar";
 import { listPublicTicketedEvents } from "@/lib/public-events";
 import { TicketsClient } from "./TicketsClient";
 
+export const revalidate = 30;
+
 export const metadata: Metadata = {
   title: "Event Tickets & Digital Passes",
   description:

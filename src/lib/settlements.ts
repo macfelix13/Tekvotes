@@ -53,7 +53,19 @@ export async function syncAndReleaseExpiredEvents(
     expiredQuery = expiredQuery.eq("organization_id", options.organizationId);
   }
 
-  const { data: expiredEvents, error: expErr } = await expiredQuery;
+  let pendingClosedQuery = admin
+    .from("v_event_funds")
+    .select("event_id, organization_id, total_earned_pending_minor")
+    .eq("voting_status", "closed")
+    .gt("total_earned_pending_minor", 0);
+
+  if (options?.organizationId) {
+    pendingClosedQuery = pendingClosedQuery.eq("organization_id", options.organizationId);
+  }
+
+  const [{ data: expiredEvents, error: expErr }, { data: initialPendingClosed, error: pendErr }] =
+    await Promise.all([expiredQuery, pendingClosedQuery]);
+
   if (expErr) {
     console.error("[syncAndReleaseExpiredEvents] expired query error:", expErr.message);
   }
@@ -95,19 +107,16 @@ export async function syncAndReleaseExpiredEvents(
     }
   }
 
-  let pendingClosedQuery = admin
-    .from("v_event_funds")
-    .select("event_id, organization_id, total_earned_pending_minor")
-    .eq("voting_status", "closed")
-    .gt("total_earned_pending_minor", 0);
-
-  if (options?.organizationId) {
-    pendingClosedQuery = pendingClosedQuery.eq("organization_id", options.organizationId);
+  let pendingClosed = initialPendingClosed;
+  let finalPendErr = pendErr;
+  if (closedCount > 0) {
+    const refreshed = await pendingClosedQuery;
+    pendingClosed = refreshed.data;
+    finalPendErr = refreshed.error;
   }
 
-  const { data: pendingClosed, error: pendErr } = await pendingClosedQuery;
-  if (pendErr) {
-    console.error("[syncAndReleaseExpiredEvents] pending query error:", pendErr.message);
+  if (finalPendErr) {
+    console.error("[syncAndReleaseExpiredEvents] pending query error:", finalPendErr.message);
     return { closedCount, releasedMinor };
   }
 

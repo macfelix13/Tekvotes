@@ -5,7 +5,8 @@
 // Narrow service-role reads are scoped to IDs the anon query already proved public:
 //   - contestants (display_name, bio, profile_public_id)
 //   - category_entry_tallies (only when category.results_state is 'live' or 'final').
-import { connection } from "next/server";
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 export interface PublicEventSummary {
@@ -88,9 +89,9 @@ export interface PublicTicketedEvent {
   tiers: PublicTicketTier[];
 }
 
-export async function listPublicTicketedEvents(): Promise<PublicTicketedEvent[]> {
-  await connection();
-  const db = anon();
+const fetchCachedPublicTicketedEvents = unstable_cache(
+  async (): Promise<PublicTicketedEvent[]> => {
+    const db = anon();
 
   const { data: events, error } = await db
     .from("events")
@@ -147,7 +148,12 @@ export async function listPublicTicketedEvents(): Promise<PublicTicketedEvent[]>
       tiers: tiersByEvent.get(e.id as string) ?? [],
     }))
     .filter((ev) => ev.tiers.length > 0 || ev.eventType === "ticketed_event");
-}
+  },
+  ["public-ticketed-events"],
+  { revalidate: 30, tags: ["public-tickets"] },
+);
+
+export const listPublicTicketedEvents = cache(fetchCachedPublicTicketedEvents);
 
 export interface PublicEventDetail extends Omit<PublicEventSummary, "contestantsCount" | "minUnitPriceMinor"> {
   description: string | null;
@@ -234,21 +240,29 @@ export interface PublicMarqueeItem {
   href?: string;
 }
 
+const fetchCachedMarqueeSources = unstable_cache(
+  async () => {
+    const db = anon();
+    const [{ data: sponsors }, { data: cmsItems }] = await Promise.all([
+      db
+        .from("sponsors")
+        .select("id, name, tier, logo_public_id, website_url")
+        .order("sort_order", { ascending: true })
+        .limit(12),
+      db
+        .from("platform_marquee_items")
+        .select("id, name, subtitle, badge, logo_url, website_url")
+        .eq("active", true)
+        .order("sort_order", { ascending: true }),
+    ]);
+    return { sponsors: sponsors ?? [], cmsItems: cmsItems ?? [] };
+  },
+  ["public-marquee-sources"],
+  { revalidate: 120, tags: ["cms", "public-events"] },
+);
+
 export async function listPublicMarqueeItems(events: PublicEventSummary[]): Promise<PublicMarqueeItem[]> {
-  await connection();
-  const db = anon();
-  const [{ data: sponsors }, { data: cmsItems }] = await Promise.all([
-    db
-      .from("sponsors")
-      .select("id, name, tier, logo_public_id, website_url")
-      .order("sort_order", { ascending: true })
-      .limit(12),
-    db
-      .from("platform_marquee_items")
-      .select("id, name, subtitle, badge, logo_url, website_url")
-      .eq("active", true)
-      .order("sort_order", { ascending: true }),
-  ]);
+  const { sponsors, cmsItems } = await fetchCachedMarqueeSources();
 
   const eventItems: PublicMarqueeItem[] = events.map((e) => ({
     id: `event-${e.id}`,
@@ -280,9 +294,9 @@ export async function listPublicMarqueeItems(events: PublicEventSummary[]): Prom
   return [...eventItems, ...sponsorItems, ...cmsPartnerItems];
 }
 
-export async function listPublicEvents(): Promise<PublicEventSummary[]> {
-  await connection();
-  const db = anon();
+const fetchCachedPublicEvents = unstable_cache(
+  async (): Promise<PublicEventSummary[]> => {
+    const db = anon();
 
   const { data: events, error } = await db
     .from("events")
@@ -305,9 +319,23 @@ export async function listPublicEvents(): Promise<PublicEventSummary[]> {
     (brandings ?? []).map((b) => [b.event_id as string, (b.banner_public_id as string | null) ?? null])
   );
 
+  const minPriceByEvent = new Map<string, number>();
+  for (const c of cats ?? []) {
+    const eid = c.event_id as string;
+    const price = Number(c.unit_price_minor);
+    const prev = minPriceByEvent.get(eid);
+    if (prev === undefined || price < prev) {
+      minPriceByEvent.set(eid, price);
+    }
+  }
+  const entryCountByEvent = new Map<string, number>();
+  for (const x of entries ?? []) {
+    const eid = x.event_id as string;
+    entryCountByEvent.set(eid, (entryCountByEvent.get(eid) ?? 0) + 1);
+  }
+
   const nowMs = Date.now();
   return events.map((e) => {
-    const prices = (cats ?? []).filter((c) => c.event_id === e.id).map((c) => Number(c.unit_price_minor));
     const opensAt = (e.voting_opens_at as string | null) ?? null;
     const closesAt = (e.voting_closes_at as string | null) ?? null;
     const pastOpen = !opensAt || new Date(opensAt).getTime() <= nowMs;
@@ -327,17 +355,21 @@ export async function listPublicEvents(): Promise<PublicEventSummary[]> {
         e.approval_status === "approved" &&
         pastOpen &&
         beforeClose,
-      contestantsCount: (entries ?? []).filter((x) => x.event_id === e.id).length,
-      minUnitPriceMinor: prices.length ? Math.min(...prices) : null,
+      contestantsCount: entryCountByEvent.get(e.id) ?? 0,
+      minUnitPriceMinor: minPriceByEvent.get(e.id) ?? null,
       opensAt,
       closesAt,
       bannerUrl: bannerByEvent.get(e.id) ?? null,
     };
   });
-}
+  },
+  ["public-events"],
+  { revalidate: 30, tags: ["public-events"] },
+);
 
-export async function getPublicEvent(slug: string): Promise<PublicEventDetail | null> {
-  await connection();
+export const listPublicEvents = cache(fetchCachedPublicEvents);
+
+async function fetchPublicEventUncached(slug: string): Promise<PublicEventDetail | null> {
   const db = anon();
 
   const { data: event, error } = await db
@@ -635,6 +667,14 @@ export async function getPublicEvent(slug: string): Promise<PublicEventDetail | 
   };
 }
 
+export const getPublicEvent = cache((slug: string) =>
+  unstable_cache(
+    () => fetchPublicEventUncached(slug),
+    ["public-event", slug],
+    { revalidate: 20, tags: ["public-events", `event:${slug}`] },
+  )(),
+);
+
 export async function getContestantTracker(
   slug: string,
   code: string
@@ -721,8 +761,7 @@ export interface PublicOrganiserProfile {
   ticketedEvents: PublicTicketedEvent[];
 }
 
-export async function getPublicOrganiserProfile(slug: string): Promise<PublicOrganiserProfile | null> {
-  await connection();
+async function fetchPublicOrganiserProfileUncached(slug: string): Promise<PublicOrganiserProfile | null> {
   const db = anon();
   const { data: org, error } = await db
     .from("organizations")
@@ -750,3 +789,11 @@ export async function getPublicOrganiserProfile(slug: string): Promise<PublicOrg
     ticketedEvents: allTicketedEvents.filter((e) => e.organizerSlug === orgSlugStr),
   };
 }
+
+export const getPublicOrganiserProfile = cache((slug: string) =>
+  unstable_cache(
+    () => fetchPublicOrganiserProfileUncached(slug),
+    ["public-organiser", slug],
+    { revalidate: 60, tags: ["public-events", `organiser:${slug}`] },
+  )(),
+);

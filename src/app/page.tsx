@@ -48,6 +48,8 @@ const fmtEventDate = (iso: string | null) => {
   });
 };
 
+export const revalidate = 30;
+
 export const metadata: Metadata = {
   title: "TekVotes — Voting, Tickets & Awards for Ghana",
   description:
@@ -58,16 +60,16 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [liveEvents, liveTicketedEvents] = await Promise.all([
+  const [liveEvents, liveTicketedEvents, cms] = await Promise.all([
     listPublicEvents(),
     listPublicTicketedEvents(),
+    getPlatformCmsSettings(),
   ]);
 
   const featuredCandidate = liveEvents.find((e) => e.votingOpen) ?? liveEvents[0] ?? null;
-  const [featuredDetail, marqueeItems, cms] = await Promise.all([
+  const [featuredDetail, marqueeItems] = await Promise.all([
     featuredCandidate ? getPublicEvent(featuredCandidate.slug) : Promise.resolve(null),
     listPublicMarqueeItems(liveEvents),
-    getPlatformCmsSettings(),
   ]);
 
   const featuredTop = (featuredDetail?.entries ?? []).slice(0, 3);

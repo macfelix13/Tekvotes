@@ -4,6 +4,8 @@ import { Navbar } from "@/components/navigation/Navbar";
 import { listPublicEvents } from "@/lib/public-events";
 import { CompetitionsClient } from "./CompetitionsClient";
 
+export const revalidate = 30;
+
 export const metadata: Metadata = {
   title: "Live Competitions & Voting",
   description:

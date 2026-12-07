@@ -1,4 +1,5 @@
-import { connection } from "next/server";
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 
 export interface PlatformCmsSettings {
@@ -138,17 +139,22 @@ export function mapCmsRow(row: Record<string, unknown> | null | undefined): Plat
   };
 }
 
-export async function getPlatformCmsSettings(): Promise<PlatformCmsSettings> {
-  await connection();
-  try {
-    const db = anonClient();
-    const { data } = await db
-      .from("platform_cms_settings")
-      .select("*")
-      .eq("id", 1)
-      .maybeSingle();
-    return mapCmsRow(data as Record<string, unknown> | null);
-  } catch {
-    return DEFAULT_CMS_SETTINGS;
-  }
-}
+const fetchCachedCmsSettings = unstable_cache(
+  async (): Promise<PlatformCmsSettings> => {
+    try {
+      const db = anonClient();
+      const { data } = await db
+        .from("platform_cms_settings")
+        .select("*")
+        .eq("id", 1)
+        .maybeSingle();
+      return mapCmsRow(data as Record<string, unknown> | null);
+    } catch {
+      return DEFAULT_CMS_SETTINGS;
+    }
+  },
+  ["platform-cms-settings"],
+  { revalidate: 120, tags: ["cms"] },
+);
+
+export const getPlatformCmsSettings = cache(fetchCachedCmsSettings);

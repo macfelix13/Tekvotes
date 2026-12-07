@@ -14,6 +14,8 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
+export const revalidate = 60;
+
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
