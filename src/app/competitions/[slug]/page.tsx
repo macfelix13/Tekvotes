@@ -19,6 +19,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     event.description ||
     `Vote live in ${event.name} organized by ${event.organizerName} on TekVotes Ghana.`;
 
+  const previewImage =
+    event.bannerUrl || "/images/brand/06_TekVotes_OpenGraph_Link_Preview_1200x630.jpg";
+
   return {
     title,
     description,
@@ -26,13 +29,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title,
       description,
       type: "website",
-      ...(event.bannerUrl ? { images: [{ url: event.bannerUrl, alt: event.name }] } : {}),
+      images: [{ url: previewImage, alt: event.name }],
     },
     twitter: {
-      card: event.bannerUrl ? "summary_large_image" : "summary",
+      card: "summary_large_image",
       title,
       description,
-      ...(event.bannerUrl ? { images: [event.bannerUrl] } : {}),
+      images: [previewImage],
     },
   };
 }

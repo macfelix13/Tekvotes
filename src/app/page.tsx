@@ -269,17 +269,13 @@ export default async function HomePage() {
                           href={`/competitions/${event.slug}`}
                           className="relative aspect-[4/5] w-full bg-[#11131C] overflow-hidden flex items-end p-5 block"
                         >
-                          {event.bannerUrl ? (
-                            <>
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
-                                src={event.bannerUrl}
-                                alt={event.name}
-                                className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
-                              />
-                              <div className="absolute inset-0 bg-gradient-to-t from-[#11131C] via-[#11131C]/35 to-transparent" />
-                            </>
-                          ) : null}
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={event.bannerUrl || "/images/brand/07_TekVotes_Default_Event_Cover_Banner.jpg"}
+                            alt={event.name}
+                            className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#11131C] via-[#11131C]/35 to-transparent" />
                           <span
                             className={`absolute top-3.5 left-3.5 z-10 text-[11px] font-bold text-white px-2.5 py-1 rounded-md ${badge.color}`}
                           >
@@ -389,14 +385,12 @@ export default async function HomePage() {
                         href={`/tickets/${ev.slug}`}
                         className="relative aspect-[4/5] w-full bg-[#11131C] overflow-hidden block"
                       >
-                        {ev.ticketFlyerUrl ? (
-                          /* eslint-disable-next-line @next/next/no-img-element */
-                          <img
-                            src={ev.ticketFlyerUrl}
-                            alt={ev.name}
-                            className="w-full h-full object-cover object-top"
-                          />
-                        ) : null}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={ev.ticketFlyerUrl || "/images/brand/07_TekVotes_Default_Event_Cover_Banner.jpg"}
+                          alt={ev.name}
+                          className="w-full h-full object-cover object-top"
+                        />
                         <span className="absolute top-3 left-3 text-[11px] font-bold px-2.5 py-1 rounded-md bg-[#EAB338] text-[#11131C]">
                           {ev.tiers.length} {ev.tiers.length === 1 ? "Tier" : "Tiers"}
                         </span>

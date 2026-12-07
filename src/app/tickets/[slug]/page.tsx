@@ -17,7 +17,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const description =
     event.description ||
     `Purchase official tickets for ${event.name} organized by ${event.organizerName} on TekVotes Ghana.`;
-  const flyer = event.ticketFlyerUrl || event.bannerUrl;
+  const flyer =
+    event.ticketFlyerUrl ||
+    event.bannerUrl ||
+    "/images/brand/06_TekVotes_OpenGraph_Link_Preview_1200x630.jpg";
 
   return {
     title,
@@ -26,7 +29,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title,
       description,
       type: "website",
-      ...(flyer ? { images: [{ url: flyer, alt: event.name }] } : {}),
+      images: [{ url: flyer, alt: event.name }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [flyer],
     },
   };
 }

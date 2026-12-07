@@ -106,16 +106,12 @@ export function CompetitionsClient({ events }: { events: PublicEventSummary[] })
               <Reveal key={event.id} delayMs={Math.min(idx, 5) * 60}>
                 <div className="bg-white rounded-2xl overflow-hidden border border-[#E2E0D8] shadow-xs hover:shadow-xl transition-all flex flex-col group h-full">
                 <div className="relative aspect-[4/5] w-full bg-[#11131C] overflow-hidden flex items-end p-5">
-                  {event.bannerUrl ? (
-                    <>
-                      <img
-                        src={event.bannerUrl}
-                        alt={event.name}
-                        className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#11131C] via-[#11131C]/45 to-transparent" />
-                    </>
-                  ) : null}
+                  <img
+                    src={event.bannerUrl || "/images/brand/07_TekVotes_Default_Event_Cover_Banner.jpg"}
+                    alt={event.name}
+                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#11131C] via-[#11131C]/45 to-transparent" />
                   <span className="relative z-10 font-heading font-extrabold text-white text-2xl leading-tight line-clamp-2 drop-shadow-md">
                     {event.name}
                   </span>

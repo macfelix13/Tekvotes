@@ -83,16 +83,12 @@ export function TicketsClient({ events }: { events: PublicTicketedEvent[] }) {
                     href={`/tickets/${ev.slug}`}
                     className="relative aspect-[4/5] w-full bg-[#11131C] overflow-hidden flex items-end p-5 block"
                   >
-                    {ev.ticketFlyerUrl ? (
-                      <>
-                        <img
-                          src={ev.ticketFlyerUrl}
-                          alt={ev.name}
-                          className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#11131C] via-[#11131C]/45 to-transparent" />
-                      </>
-                    ) : null}
+                    <img
+                      src={ev.ticketFlyerUrl || "/images/brand/07_TekVotes_Default_Event_Cover_Banner.jpg"}
+                      alt={ev.name}
+                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#11131C] via-[#11131C]/45 to-transparent" />
                     <span className="relative z-10 font-heading font-extrabold text-white text-2xl leading-tight line-clamp-2 drop-shadow-md">
                       {ev.name}
                     </span>
