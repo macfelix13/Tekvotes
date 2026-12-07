@@ -131,18 +131,20 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
             {/* Left: Official Ticket Event Flyer & Details */}
             <div className="lg:col-span-5 space-y-5">
               <div className="relative rounded-2xl overflow-hidden bg-[#11131C] border border-[#E2E0D8] shadow-xl aspect-[4/5]">
-                {event.ticketFlyerUrl ? (
-                  <img
-                    src={event.ticketFlyerUrl}
-                    alt={event.name}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center text-white space-y-3">
-                    <Ticket className="w-14 h-14 text-[#EAB338]" />
-                    <span className="font-heading font-extrabold text-2xl">{event.name}</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={event.ticketFlyerUrl || "/images/brand/19_TekVotes_Event_Tickets_Promo_Flyer.jpg"}
+                  alt={event.name}
+                  className="w-full h-full object-cover"
+                />
+                {!event.ticketFlyerUrl ? (
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#11131C] via-[#11131C]/85 to-transparent p-5 text-white">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#EAB338]">
+                      <Ticket className="w-3.5 h-3.5" /> Official Event Pass
+                    </span>
+                    <p className="font-heading font-extrabold text-xl leading-tight mt-1">{event.name}</p>
                   </div>
-                )}
+                ) : null}
               </div>
 
               <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-4 shadow-xs">

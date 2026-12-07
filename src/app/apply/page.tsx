@@ -74,18 +74,30 @@ export default function ApplyPage() {
     <div className="min-h-screen flex flex-col bg-[#F7F6F2]">
       <Navbar />
 
-      <main className="flex-1 py-12 md:py-20">
-        <div className="max-w-2xl mx-auto px-4 sm:px-6">
-          <div className="mb-8 space-y-2">
-            <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#11131C]">
-              Apply to host events on TekVotes
-            </h1>
-            <p className="text-sm text-[#575B70] leading-relaxed">
-              Account setup and event creation are free. TekVotes deducts a percentage commission only from paid votes and tickets collected.
-            </p>
-          </div>
+      <main className="flex-1 py-12 md:py-16">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
+              <div className="space-y-2">
+                <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#11131C]">
+                  Apply to host events on TekVotes
+                </h1>
+                <p className="text-sm text-[#575B70] leading-relaxed">
+                  Account setup and event creation are free. TekVotes deducts a percentage commission only from paid votes and tickets collected.
+                </p>
+              </div>
 
-          <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-[#E2E0D8]">
+              <div className="rounded-2xl overflow-hidden border border-[#E2E0D8] bg-[#11131C] shadow-md">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/brand/10_TekVotes_B2B_Organizer_Pitch_Flyer.jpg"
+                  alt="Host verified voting competitions and ticketed events on TekVotes"
+                  className="w-full h-auto object-cover"
+                />
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-[#E2E0D8]">
             {status === "success" ? (
               <div className="text-center py-8 space-y-4">
                 <div className="w-14 h-14 rounded-full bg-[#0D8A5B]/10 text-[#0D8A5B] flex items-center justify-center mx-auto">
@@ -290,6 +302,7 @@ export default function ApplyPage() {
                 </button>
               </form>
             )}
+            </div>
           </div>
         </div>
       </main>

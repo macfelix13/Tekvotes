@@ -455,6 +455,7 @@ async function sendTicketPassesEmail(
       subject: `Your E-Ticket Pass (${reference}) — ${eventName}`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 540px; margin: 0 auto; padding: 24px; border: 1px solid #D9DBEA; border-radius: 16px; background: #FFFFFF;">
+          <img src="${appOrigin}/images/brand/09_TekVotes_Receipt_and_QR_Pass_Header.jpg" alt="TekVotes Official Receipt &amp; Gate Pass" style="width: 100%; height: auto; border-radius: 10px; margin-bottom: 16px; display: block;" />
           <div style="font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.08em; color: #4B35E0;">
             TekVotes Official E-Ticket
           </div>
@@ -525,6 +526,7 @@ async function sendVoterReceiptEmail(
       subject: `TekVotes Receipt ${receipt.reference} — ${receipt.votes} vote(s) for ${receipt.contestantName}`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 24px; border: 1px solid #D9DBEA; border-radius: 16px;">
+          <img src="${appOrigin}/images/brand/09_TekVotes_Receipt_and_QR_Pass_Header.jpg" alt="TekVotes Official Receipt" style="width: 100%; height: auto; border-radius: 10px; margin-bottom: 16px; display: block;" />
           <h2 style="color: #0E1030; margin-bottom: 8px;">Vote Credited Successfully</h2>
           <p style="color: #5B5F85; font-size: 14px;">
             Thank you for voting in <strong>${escapeHtml(receipt.eventName)}</strong>.

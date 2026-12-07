@@ -190,12 +190,15 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
 
       <main className="flex-1 pb-20">
         <div className="relative bg-[#11131C] text-white overflow-hidden">
-          {event.bannerUrl ? (
-            <div className="absolute inset-0 opacity-35">
-              <img src={event.bannerUrl} alt={event.name} className="w-full h-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#11131C] via-[#11131C]/80 to-transparent" />
-            </div>
-          ) : null}
+          <div className="absolute inset-0 opacity-35">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={event.bannerUrl || "/images/brand/07_TekVotes_Default_Event_Cover_Banner.jpg"}
+              alt={event.name}
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#11131C] via-[#11131C]/80 to-transparent" />
+          </div>
 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 relative z-10">
             <div className="max-w-3xl space-y-4 animate-hero-in">
@@ -533,11 +536,14 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                     </h2>
                   </div>
 
-                  {event.bannerUrl ? (
-                    <div className="rounded-2xl overflow-hidden border border-[#E2E0D8] aspect-[16/9] bg-[#11131C]">
-                      <img src={event.bannerUrl} alt={event.name} className="w-full h-full object-cover" />
-                    </div>
-                  ) : null}
+                  <div className="rounded-2xl overflow-hidden border border-[#E2E0D8] aspect-[16/9] bg-[#11131C]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={event.bannerUrl || "/images/brand/07_TekVotes_Default_Event_Cover_Banner.jpg"}
+                      alt={event.name}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
 
                   <div className="space-y-4 text-sm text-[#575B70] leading-relaxed">
                     <p className="whitespace-pre-line">
