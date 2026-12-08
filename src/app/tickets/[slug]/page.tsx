@@ -54,7 +54,7 @@ export default async function TicketEventDetailPage({ params }: PageProps) {
     redirect(`/competitions/${event.slug}`);
   }
   const siteOrigin = (
-    process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://tekvotes-macfelix13.vercel.app"
+    process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://tekvotes.com"
   ).replace(/\/+$/, "");
   const jsonLd = {
     "@context": "https://schema.org",

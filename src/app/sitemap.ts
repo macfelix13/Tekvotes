@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 export const revalidate = 3600;
 
 const APP_ORIGIN = (
-  process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://tekvotes-macfelix13.vercel.app"
+  process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://tekvotes.com"
 ).replace(/\/+$/, "");
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

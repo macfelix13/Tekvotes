@@ -10,7 +10,9 @@ interface PageProps {
   searchParams: Promise<{ code?: string }>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const event = await getPublicEvent(slug);
   if (!event) {
@@ -22,7 +24,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     `Vote live in ${event.name} organized by ${event.organizerName} on TekVotes Ghana.`;
 
   const previewImage =
-    event.bannerUrl || "/images/brand/06_TekVotes_OpenGraph_Link_Preview_1200x630.jpg";
+    event.bannerUrl ||
+    "/images/brand/06_TekVotes_OpenGraph_Link_Preview_1200x630.jpg";
 
   return {
     title,
@@ -46,7 +49,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function CompetitionDetailPage({ params, searchParams }: PageProps) {
+export default async function CompetitionDetailPage({
+  params,
+  searchParams,
+}: PageProps) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const event = await getPublicEvent(slug);
   if (!event) notFound();
@@ -54,7 +60,7 @@ export default async function CompetitionDetailPage({ params, searchParams }: Pa
     redirect(`/tickets/${event.slug}`);
   }
   const siteOrigin = (
-    process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://tekvotes-macfelix13.vercel.app"
+    process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://tekvotes.com"
   ).replace(/\/+$/, "");
   const jsonLd = {
     "@context": "https://schema.org",
@@ -64,7 +70,9 @@ export default async function CompetitionDetailPage({ params, searchParams }: Pa
       event.description ||
       `Vote live in ${event.name} organized by ${event.organizerName} on TekVotes Ghana.`,
     url: `${siteOrigin}/competitions/${event.slug}`,
-    image: event.bannerUrl || `${siteOrigin}/images/brand/06_TekVotes_OpenGraph_Link_Preview_1200x630.jpg`,
+    image:
+      event.bannerUrl ||
+      `${siteOrigin}/images/brand/06_TekVotes_OpenGraph_Link_Preview_1200x630.jpg`,
     ...(event.eventDate ? { startDate: event.eventDate } : {}),
     ...(event.venue
       ? {

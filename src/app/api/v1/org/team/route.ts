@@ -350,7 +350,7 @@ export async function POST(req: NextRequest) {
   const appOrigin = (
     process.env.NEXT_PUBLIC_APP_URL ||
     req.nextUrl.origin ||
-    "https://tekvotes-macfelix13.vercel.app"
+    "https://tekvotes.com"
   ).replace(/\/$/, "");
   const inviteUrl = `${appOrigin}/invite?token=${encodeURIComponent(rawToken)}`;
 

@@ -4,7 +4,10 @@ import { Navbar } from "@/components/navigation/Navbar";
 import { Logo } from "@/components/brand/Logo";
 import { HomeSearch } from "@/components/search/HomeSearch";
 import { LogoMarquee } from "@/components/home/LogoMarquee";
-import { HeroImageSlider, HeroRotatingWord } from "@/components/home/HeroShowcase";
+import {
+  HeroImageSlider,
+  HeroRotatingWord,
+} from "@/components/home/HeroShowcase";
 import { Reveal } from "@/components/ui/Reveal";
 import {
   listPublicEvents,
@@ -28,8 +31,10 @@ import {
 } from "lucide-react";
 
 const formatType = (eventType: string) => {
-  if (eventType === "beauty_pageant") return { label: "Pageant", color: "bg-[#2E269E]" };
-  if (eventType === "award_show") return { label: "Awards", color: "bg-[#11131C]" };
+  if (eventType === "beauty_pageant")
+    return { label: "Pageant", color: "bg-[#2E269E]" };
+  if (eventType === "award_show")
+    return { label: "Awards", color: "bg-[#11131C]" };
   if (eventType === "talent_show" || eventType === "campus_contest") {
     return { label: "Talent Show", color: "bg-[#A36E0A]" };
   }
@@ -66,15 +71,18 @@ export default async function HomePage() {
     getPlatformCmsSettings(),
   ]);
 
-  const featuredCandidate = liveEvents.find((e) => e.votingOpen) ?? liveEvents[0] ?? null;
+  const featuredCandidate =
+    liveEvents.find((e) => e.votingOpen) ?? liveEvents[0] ?? null;
   const [featuredDetail, marqueeItems] = await Promise.all([
-    featuredCandidate ? getPublicEvent(featuredCandidate.slug) : Promise.resolve(null),
+    featuredCandidate
+      ? getPublicEvent(featuredCandidate.slug)
+      : Promise.resolve(null),
     listPublicMarqueeItems(liveEvents),
   ]);
 
   const featuredTop = (featuredDetail?.entries ?? []).slice(0, 3);
   const siteOrigin = (
-    process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://tekvotes-macfelix13.vercel.app"
+    process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://tekvotes.com"
   ).replace(/\/+$/, "");
 
   const jsonLd = {
@@ -115,7 +123,10 @@ export default async function HomePage() {
       {cms.announcementEnabled && cms.announcementText ? (
         <div className="bg-[#EAB338] text-[#11131C] px-4 py-2 text-center text-xs font-bold">
           {cms.announcementLink ? (
-            <Link href={cms.announcementLink} className="hover:underline inline-flex items-center gap-1.5">
+            <Link
+              href={cms.announcementLink}
+              className="hover:underline inline-flex items-center gap-1.5"
+            >
               <span>{cms.announcementText}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
@@ -164,22 +175,37 @@ export default async function HomePage() {
                 {/* Factual Rail Summary Strip */}
                 <div className="pt-6 mt-2 border-t border-white/10 grid grid-cols-3 gap-4 text-xs">
                   <div>
-                    <div className="font-mono font-bold text-[#EAB338]">MoMo &amp; Card</div>
-                    <div className="text-[#A8ACB9] mt-0.5">MTN, Telecel, AT, Visa</div>
+                    <div className="font-mono font-bold text-[#EAB338]">
+                      MoMo &amp; Card
+                    </div>
+                    <div className="text-[#A8ACB9] mt-0.5">
+                      MTN, Telecel, AT, Visa
+                    </div>
                   </div>
                   <div>
-                    <div className="font-mono font-bold text-[#EAB338]">TV- / TT-</div>
-                    <div className="text-[#A8ACB9] mt-0.5">Public audit receipts</div>
+                    <div className="font-mono font-bold text-[#EAB338]">
+                      TV- / TT-
+                    </div>
+                    <div className="text-[#A8ACB9] mt-0.5">
+                      Public audit receipts
+                    </div>
                   </div>
                   <div>
-                    <div className="font-mono font-bold text-[#EAB338]">USSD Ready</div>
-                    <div className="text-[#A8ACB9] mt-0.5">Offline feature-phone voting</div>
+                    <div className="font-mono font-bold text-[#EAB338]">
+                      USSD Ready
+                    </div>
+                    <div className="text-[#A8ACB9] mt-0.5">
+                      Offline feature-phone voting
+                    </div>
                   </div>
                 </div>
               </div>
 
               {/* Right Column: Live Photography + Audited Live Tally Dossier */}
-              <div className="lg:col-span-6 space-y-4 animate-hero-in" style={{ animationDelay: "90ms" }}>
+              <div
+                className="lg:col-span-6 space-y-4 animate-hero-in"
+                style={{ animationDelay: "90ms" }}
+              >
                 <HeroImageSlider slides={cms.heroSlideUrls} />
 
                 <div className="rounded-2xl bg-white text-[#11131C] p-5 border border-[#E2E0D8]">
@@ -223,25 +249,35 @@ export default async function HomePage() {
                               {String(idx + 1).padStart(2, "0")}
                             </span>
                             <div className="min-w-0">
-                              <p className="font-semibold text-sm text-[#11131C] truncate">{entry.name}</p>
+                              <p className="font-semibold text-sm text-[#11131C] truncate">
+                                {entry.name}
+                              </p>
                               <p className="text-xs text-[#575B70]">
-                                Code <span className="font-mono font-bold text-[#2E269E]">{entry.code}</span>
+                                Code{" "}
+                                <span className="font-mono font-bold text-[#2E269E]">
+                                  {entry.code}
+                                </span>
                               </p>
                             </div>
                           </div>
                           <div className="text-right shrink-0">
                             <span className="font-mono font-bold text-sm text-[#11131C] tabular">
-                              {entry.votes == null ? "Hidden" : entry.votes.toLocaleString()}
+                              {entry.votes == null
+                                ? "Hidden"
+                                : entry.votes.toLocaleString()}
                             </span>
                             {entry.votes != null ? (
-                              <span className="block text-[11px] text-[#575B70]">votes</span>
+                              <span className="block text-[11px] text-[#575B70]">
+                                votes
+                              </span>
                             ) : null}
                           </div>
                         </Link>
                       ))
                     ) : (
                       <p className="text-sm text-[#575B70] py-4 text-center">
-                        Approved competitions appear here as soon as voting opens.
+                        Approved competitions appear here as soon as voting
+                        opens.
                       </p>
                     )}
                   </div>
@@ -252,7 +288,11 @@ export default async function HomePage() {
                       Double-entry vote ledger
                     </span>
                     <Link
-                      href={featuredDetail ? `/competitions/${featuredDetail.slug}` : "/competitions"}
+                      href={
+                        featuredDetail
+                          ? `/competitions/${featuredDetail.slug}`
+                          : "/competitions"
+                      }
                       className="font-semibold text-[#2E269E] hover:underline"
                     >
                       All nominees →
@@ -285,7 +325,8 @@ export default async function HomePage() {
                   Active Voting Competitions
                 </h2>
                 <p className="text-sm text-[#575B70] mt-1">
-                  Approved Ghanaian pageants, awards, and campus contests open for public voting.
+                  Approved Ghanaian pageants, awards, and campus contests open
+                  for public voting.
                 </p>
               </div>
 
@@ -300,8 +341,12 @@ export default async function HomePage() {
 
             {liveEvents.length === 0 ? (
               <div className="bg-white rounded-2xl border border-[#E2E0D8] p-10 text-center text-sm text-[#575B70]">
-                No published competitions are active right now. Check back soon or{" "}
-                <Link href="/apply" className="text-[#2E269E] font-semibold hover:underline">
+                No published competitions are active right now. Check back soon
+                or{" "}
+                <Link
+                  href="/apply"
+                  className="text-[#2E269E] font-semibold hover:underline"
+                >
                   apply to host your event
                 </Link>
                 .
@@ -319,7 +364,10 @@ export default async function HomePage() {
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src={event.bannerUrl || "/images/brand/07_TekVotes_Default_Event_Cover_Banner.jpg"}
+                            src={
+                              event.bannerUrl ||
+                              "/images/brand/07_TekVotes_Default_Event_Cover_Banner.jpg"
+                            }
                             alt={event.name}
                             className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
                           />
@@ -339,8 +387,8 @@ export default async function HomePage() {
                             {event.votingOpen
                               ? "Voting Open"
                               : event.votingStatus === "closed"
-                              ? "Closed"
-                              : "Coming Soon"}
+                                ? "Closed"
+                                : "Coming Soon"}
                           </span>
                           <h3 className="relative z-10 font-heading font-extrabold text-white text-xl leading-snug line-clamp-2">
                             {event.name}
@@ -356,16 +404,23 @@ export default async function HomePage() {
                                   className="inline-flex items-center gap-1.5 hover:text-[#2E269E] truncate"
                                 >
                                   <Building2 className="w-3.5 h-3.5 shrink-0" />
-                                  <span className="truncate">{event.organizerName}</span>
+                                  <span className="truncate">
+                                    {event.organizerName}
+                                  </span>
                                 </Link>
                               ) : (
                                 <span className="inline-flex items-center gap-1.5 truncate">
                                   <Building2 className="w-3.5 h-3.5 shrink-0" />
-                                  <span className="truncate">{event.organizerName}</span>
+                                  <span className="truncate">
+                                    {event.organizerName}
+                                  </span>
                                 </span>
                               )}
                               <span className="font-mono text-[#11131C] font-semibold shrink-0 tabular">
-                                {event.contestantsCount} {event.contestantsCount === 1 ? "nominee" : "nominees"}
+                                {event.contestantsCount}{" "}
+                                {event.contestantsCount === 1
+                                  ? "nominee"
+                                  : "nominees"}
                               </span>
                             </div>
 
@@ -384,7 +439,9 @@ export default async function HomePage() {
                             href={`/competitions/${event.slug}`}
                             className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#2E269E] text-white font-semibold text-sm hover:bg-[#221B7A] transition-colors"
                           >
-                            <span>{event.votingOpen ? "Vote Now" : "View Event"}</span>
+                            <span>
+                              {event.votingOpen ? "Vote Now" : "View Event"}
+                            </span>
                             <ArrowRight className="w-4 h-4" />
                           </Link>
                         </div>
@@ -407,7 +464,8 @@ export default async function HomePage() {
                     Ticketed Shows &amp; Live Events
                   </h2>
                   <p className="text-sm text-[#575B70] mt-1">
-                    Pay with Mobile Money or card and get a scannable QR entry pass right away.
+                    Pay with Mobile Money or card and get a scannable QR entry
+                    pass right away.
                   </p>
                 </div>
 
@@ -423,7 +481,9 @@ export default async function HomePage() {
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {liveTicketedEvents.slice(0, 3).map((ev) => {
                   const lowestPrice =
-                    ev.tiers.length > 0 ? Math.min(...ev.tiers.map((t) => t.priceMinor)) : null;
+                    ev.tiers.length > 0
+                      ? Math.min(...ev.tiers.map((t) => t.priceMinor))
+                      : null;
                   return (
                     <article
                       key={ev.id}
@@ -435,12 +495,16 @@ export default async function HomePage() {
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={ev.ticketFlyerUrl || "/images/brand/07_TekVotes_Default_Event_Cover_Banner.jpg"}
+                          src={
+                            ev.ticketFlyerUrl ||
+                            "/images/brand/07_TekVotes_Default_Event_Cover_Banner.jpg"
+                          }
                           alt={ev.name}
                           className="w-full h-full object-cover object-top"
                         />
                         <span className="absolute top-3 left-3 text-[11px] font-bold px-2.5 py-1 rounded-md bg-[#EAB338] text-[#11131C]">
-                          {ev.tiers.length} {ev.tiers.length === 1 ? "Tier" : "Tiers"}
+                          {ev.tiers.length}{" "}
+                          {ev.tiers.length === 1 ? "Tier" : "Tiers"}
                         </span>
                       </Link>
                       <div className="p-5 flex-1 flex flex-col justify-between gap-4 bg-white">
@@ -487,7 +551,10 @@ export default async function HomePage() {
         ) : null}
 
         {/* How Voting & Verification Work — Editorial Ledger Split */}
-        <section id="how-it-works" className="py-16 sm:py-20 bg-white border-t border-[#E2E0D8]">
+        <section
+          id="how-it-works"
+          className="py-16 sm:py-20 bg-white border-t border-[#E2E0D8]"
+        >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid lg:grid-cols-12 gap-12 items-start">
               <div className="lg:col-span-7 space-y-8">
@@ -496,7 +563,9 @@ export default async function HomePage() {
                     How voting and receipts work
                   </h2>
                   <p className="text-sm sm:text-base text-[#575B70] mt-2 leading-relaxed">
-                    Voters do not need to create an account. Every paid vote or ticket writes to the ledger and issues a public reference you can verify anytime.
+                    Voters do not need to create an account. Every paid vote or
+                    ticket writes to the ledger and issues a public reference
+                    you can verify anytime.
                   </p>
                 </div>
 
@@ -510,8 +579,13 @@ export default async function HomePage() {
                         Pick a nominee by code or name
                       </h3>
                       <p className="text-sm text-[#575B70] mt-1 leading-relaxed">
-                        Open any active competition, search a contestant short code like{" "}
-                        <span className="font-mono font-semibold text-[#11131C]">AA01</span>, choose a vote bundle or custom count, and enter your phone number.
+                        Open any active competition, search a contestant short
+                        code like{" "}
+                        <span className="font-mono font-semibold text-[#11131C]">
+                          AA01
+                        </span>
+                        , choose a vote bundle or custom count, and enter your
+                        phone number.
                       </p>
                     </div>
                   </div>
@@ -525,7 +599,9 @@ export default async function HomePage() {
                         Approve MoMo, card, or USSD prompt
                       </h3>
                       <p className="text-sm text-[#575B70] mt-1 leading-relaxed">
-                        Complete payment through Paystack Ghana (MTN MoMo, Telecel Cash, AT Money, Visa, or Mastercard). Once Paystack confirms payment, votes credit automatically.
+                        Complete payment through Paystack Ghana (MTN MoMo,
+                        Telecel Cash, AT Money, Visa, or Mastercard). Once
+                        Paystack confirms payment, votes credit automatically.
                       </p>
                     </div>
                   </div>
@@ -539,13 +615,26 @@ export default async function HomePage() {
                         Verify any receipt or pull up past passes
                       </h3>
                       <p className="text-sm text-[#575B70] mt-1 leading-relaxed">
-                        Check any <span className="font-mono font-semibold text-[#11131C]">TV-...</span> vote receipt or{" "}
-                        <span className="font-mono font-semibold text-[#11131C]">TT-...</span> QR ticket on{" "}
-                        <Link href="/verify" className="text-[#2E269E] font-semibold hover:underline">
+                        Check any{" "}
+                        <span className="font-mono font-semibold text-[#11131C]">
+                          TV-...
+                        </span>{" "}
+                        vote receipt or{" "}
+                        <span className="font-mono font-semibold text-[#11131C]">
+                          TT-...
+                        </span>{" "}
+                        QR ticket on{" "}
+                        <Link
+                          href="/verify"
+                          className="text-[#2E269E] font-semibold hover:underline"
+                        >
                           /verify
                         </Link>
                         , or look up all past orders by phone number on{" "}
-                        <Link href="/me" className="text-[#2E269E] font-semibold hover:underline">
+                        <Link
+                          href="/me"
+                          className="text-[#2E269E] font-semibold hover:underline"
+                        >
                           /me
                         </Link>
                         .
@@ -563,7 +652,9 @@ export default async function HomePage() {
                       <h3 className="font-heading font-bold text-base text-[#11131C]">
                         Official Vote Audit Receipt
                       </h3>
-                      <p className="text-xs text-[#575B70]">Sample format issued after Paystack verification</p>
+                      <p className="text-xs text-[#575B70]">
+                        Sample format issued after Paystack verification
+                      </p>
                     </div>
                     <span className="px-2.5 py-1 rounded-md bg-[#E6F6EF] text-[#0D8A5B] text-[11px] font-bold">
                       Credited
@@ -573,23 +664,33 @@ export default async function HomePage() {
                   <dl className="space-y-3 text-xs">
                     <div className="flex items-center justify-between gap-4">
                       <dt className="text-[#575B70]">Reference</dt>
-                      <dd className="font-mono font-bold text-[#2E269E]">TV-261201-8F4A2C</dd>
+                      <dd className="font-mono font-bold text-[#2E269E]">
+                        TV-261201-8F4A2C
+                      </dd>
                     </div>
                     <div className="flex items-center justify-between gap-4">
                       <dt className="text-[#575B70]">Channel</dt>
-                      <dd className="font-semibold text-[#11131C]">MTN Mobile Money (Paystack)</dd>
+                      <dd className="font-semibold text-[#11131C]">
+                        MTN Mobile Money (Paystack)
+                      </dd>
                     </div>
                     <div className="flex items-center justify-between gap-4">
                       <dt className="text-[#575B70]">Votes Credited</dt>
-                      <dd className="font-mono font-bold text-[#11131C] tabular">25 votes</dd>
+                      <dd className="font-mono font-bold text-[#11131C] tabular">
+                        25 votes
+                      </dd>
                     </div>
                     <div className="flex items-center justify-between gap-4">
                       <dt className="text-[#575B70]">Base + Processing Fee</dt>
-                      <dd className="font-mono font-semibold text-[#11131C] tabular">GHS 25.49</dd>
+                      <dd className="font-mono font-semibold text-[#11131C] tabular">
+                        GHS 25.49
+                      </dd>
                     </div>
                     <div className="flex items-center justify-between gap-4 pt-3 border-t border-[#E2E0D8]">
                       <dt className="text-[#575B70]">Audit Hash</dt>
-                      <dd className="font-mono text-[11px] text-[#575B70]">sha256:9c41...e7b2</dd>
+                      <dd className="font-mono text-[11px] text-[#575B70]">
+                        sha256:9c41...e7b2
+                      </dd>
                     </div>
                   </dl>
 
@@ -615,7 +716,10 @@ export default async function HomePage() {
         </section>
 
         {/* Organiser Section */}
-        <section id="about" className="py-16 sm:py-20 bg-[#F7F6F2] border-t border-[#E2E0D8]">
+        <section
+          id="about"
+          className="py-16 sm:py-20 bg-[#F7F6F2] border-t border-[#E2E0D8]"
+        >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <Reveal className="grid lg:grid-cols-12 gap-8 items-stretch">
               <div className="lg:col-span-7 bg-white rounded-2xl border border-[#E2E0D8] p-7 sm:p-10 flex flex-col justify-between gap-6">
@@ -667,15 +771,24 @@ export default async function HomePage() {
                 <ul className="pt-5 border-t border-white/10 space-y-3 text-xs sm:text-sm text-[#E2E4EC]">
                   <li className="flex items-start gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-[#EAB338] shrink-0 mt-0.5" />
-                    <span>Escrowed GHS settlements to bank or Mobile Money after voting closes</span>
+                    <span>
+                      Escrowed GHS settlements to bank or Mobile Money after
+                      voting closes
+                    </span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-[#EAB338] shrink-0 mt-0.5" />
-                    <span>Role delegation for Co-Admins, Event Managers, and Contestant Managers</span>
+                    <span>
+                      Role delegation for Co-Admins, Event Managers, and
+                      Contestant Managers
+                    </span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-[#EAB338] shrink-0 mt-0.5" />
-                    <span>Hybrid public vote and panel judge weighting with official certification</span>
+                    <span>
+                      Hybrid public vote and panel judge weighting with official
+                      certification
+                    </span>
                   </li>
                 </ul>
               </div>
@@ -699,10 +812,38 @@ export default async function HomePage() {
                 Voters &amp; Guests
               </h4>
               <ul className="space-y-2 text-xs text-[#E2E4EC]">
-                <li><Link href="/competitions" className="hover:text-[#EAB338] transition-colors">Competitions</Link></li>
-                <li><Link href="/tickets" className="hover:text-[#EAB338] transition-colors">Event Tickets</Link></li>
-                <li><Link href="/verify" className="hover:text-[#EAB338] transition-colors">Verify Receipt</Link></li>
-                <li><Link href="/me" className="hover:text-[#EAB338] transition-colors">My History &amp; Favourites</Link></li>
+                <li>
+                  <Link
+                    href="/competitions"
+                    className="hover:text-[#EAB338] transition-colors"
+                  >
+                    Competitions
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/tickets"
+                    className="hover:text-[#EAB338] transition-colors"
+                  >
+                    Event Tickets
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/verify"
+                    className="hover:text-[#EAB338] transition-colors"
+                  >
+                    Verify Receipt
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/me"
+                    className="hover:text-[#EAB338] transition-colors"
+                  >
+                    My History &amp; Favourites
+                  </Link>
+                </li>
               </ul>
             </div>
             <div>
@@ -710,10 +851,38 @@ export default async function HomePage() {
                 Organisers
               </h4>
               <ul className="space-y-2 text-xs text-[#E2E4EC]">
-                <li><Link href="/apply" className="hover:text-[#EAB338] transition-colors">Apply as Organiser</Link></li>
-                <li><Link href="/pricing" className="hover:text-[#EAB338] transition-colors">Pricing &amp; Commission</Link></li>
-                <li><Link href="/org" className="hover:text-[#EAB338] transition-colors">Organiser Portal</Link></li>
-                <li><Link href="/auth/login" className="hover:text-[#EAB338] transition-colors">Sign In</Link></li>
+                <li>
+                  <Link
+                    href="/apply"
+                    className="hover:text-[#EAB338] transition-colors"
+                  >
+                    Apply as Organiser
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/pricing"
+                    className="hover:text-[#EAB338] transition-colors"
+                  >
+                    Pricing &amp; Commission
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/org"
+                    className="hover:text-[#EAB338] transition-colors"
+                  >
+                    Organiser Portal
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/auth/login"
+                    className="hover:text-[#EAB338] transition-colors"
+                  >
+                    Sign In
+                  </Link>
+                </li>
               </ul>
             </div>
             <div>
@@ -721,10 +890,38 @@ export default async function HomePage() {
                 Support &amp; Governance
               </h4>
               <ul className="space-y-2 text-xs text-[#E2E4EC]">
-                <li><Link href="/contact" className="hover:text-[#EAB338] transition-colors">Contact Desk</Link></li>
-                <li><Link href="/gate" className="hover:text-[#EAB338] transition-colors">Gate QR Scanner</Link></li>
-                <li><Link href="/judge" className="hover:text-[#EAB338] transition-colors">Judge Ballot</Link></li>
-                <li><Link href="/terms" className="hover:text-[#EAB338] transition-colors">Terms &amp; Privacy</Link></li>
+                <li>
+                  <Link
+                    href="/contact"
+                    className="hover:text-[#EAB338] transition-colors"
+                  >
+                    Contact Desk
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/gate"
+                    className="hover:text-[#EAB338] transition-colors"
+                  >
+                    Gate QR Scanner
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/judge"
+                    className="hover:text-[#EAB338] transition-colors"
+                  >
+                    Judge Ballot
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/terms"
+                    className="hover:text-[#EAB338] transition-colors"
+                  >
+                    Terms &amp; Privacy
+                  </Link>
+                </li>
               </ul>
             </div>
           </div>

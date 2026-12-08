@@ -413,7 +413,7 @@ async function sendTicketPassesEmail(
   const buyerName = String(orderRow.buyer_name || "Guest");
   const quantity = Number(orderRow.quantity || 1);
 
-  const appOrigin = (process.env.NEXT_PUBLIC_APP_URL || "https://tekvotes-macfelix13.vercel.app").replace(/\/$/, "");
+  const appOrigin = (process.env.NEXT_PUBLIC_APP_URL || "https://tekvotes.com").replace(/\/$/, "");
   const verifyUrl = `${appOrigin}/verify?ref=${encodeURIComponent(reference)}`;
   const fromEmail = process.env.NOTIFICATIONS_FROM_EMAIL || "onboarding@resend.dev";
 
@@ -546,7 +546,7 @@ async function sendVoterReceiptEmail(
 
   const receipt = receiptData as ReceiptRecord;
   const auditHash = computeAuditHash(receipt) ?? "Pending";
-  const appOrigin = (process.env.NEXT_PUBLIC_APP_URL || "https://tekvotes-macfelix13.vercel.app").replace(/\/$/, "");
+  const appOrigin = (process.env.NEXT_PUBLIC_APP_URL || "https://tekvotes.com").replace(/\/$/, "");
   const fromEmail = process.env.NOTIFICATIONS_FROM_EMAIL || "onboarding@resend.dev";
   const totalFormatted = `${receipt.currency} ${(receipt.totalAmountMinor / 100).toFixed(2)}`;
   const verifyUrl = `${appOrigin}/verify?ref=${encodeURIComponent(receipt.reference)}`;

@@ -8,7 +8,7 @@ import {
 } from "node:crypto";
 import type { NextRequest } from "next/server";
 
-const DEFAULT_PROD_ORIGIN = "https://tekvotes-macfelix13.vercel.app";
+const DEFAULT_PROD_ORIGIN = "https://tekvotes.com";
 
 const WEAK_PASSWORDS = new Set([
   "12345678",

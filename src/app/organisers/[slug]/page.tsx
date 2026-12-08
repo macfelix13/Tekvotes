@@ -80,7 +80,7 @@ export default async function OrganiserProfilePage({ params }: PageProps) {
 
   const totalEvents = profile.votingEvents.length + profile.ticketedEvents.length;
   const siteOrigin = (
-    process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://tekvotes-macfelix13.vercel.app"
+    process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://tekvotes.com"
   ).replace(/\/+$/, "");
   const jsonLd = {
     "@context": "https://schema.org",

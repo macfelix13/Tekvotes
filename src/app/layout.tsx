@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 const appBaseUrl =
-  process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://tekvotes-macfelix13.vercel.app";
+  process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://tekvotes.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(appBaseUrl),

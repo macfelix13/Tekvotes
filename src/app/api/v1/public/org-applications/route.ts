@@ -234,7 +234,7 @@ export async function POST(req: NextRequest) {
       "frametek93@gmail.com";
     if (resendKey && adminAlertEmail) {
       const fromEmail = process.env.NOTIFICATIONS_FROM_EMAIL || "onboarding@resend.dev";
-      const appOrigin = (process.env.NEXT_PUBLIC_APP_URL || "https://tekvotes-macfelix13.vercel.app").replace(/\/$/, "");
+      const appOrigin = (process.env.NEXT_PUBLIC_APP_URL || "https://tekvotes.com").replace(/\/$/, "");
       const esc = (s: string) => s.replace(/[<>&"]/g, "");
       void fetch("https://api.resend.com/emails", {
         method: "POST",
