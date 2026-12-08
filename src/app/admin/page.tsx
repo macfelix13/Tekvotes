@@ -18,6 +18,7 @@ import {
   type AdminEventFundRow,
   type AdminOrgFundRow,
   type AdminOrganizationRecord,
+  type AdminPaymentFeeRecord,
   type AdminSettlementRow,
   type AdminTicketOrderRow,
   type AdminUncreditedOrderRow,
@@ -90,6 +91,7 @@ export default async function SuperAdminPage() {
     { data: auditLogRows },
     { data: profileRows },
     { data: orgRows },
+    { data: paymentFeeRows },
   ] = await Promise.all([
     admin.from("v_event_funds").select("*"),
     admin
@@ -147,6 +149,7 @@ export default async function SuperAdminPage() {
         "id, application_id, slug, name, status, owner_user_id, default_currency, contact_email, contact_phone, bio, created_at"
       )
       .order("created_at", { ascending: false }),
+    admin.rpc("app_list_payment_commission_records", { p_limit: 200 }),
   ]);
 
   const creditedOrders = (allVoteOrders ?? []).filter((o) => o.status === "credited");
@@ -259,6 +262,48 @@ export default async function SuperAdminPage() {
       createdAt: String(o.created_at),
     };
   });
+
+  type PaymentFeeRpcRow = {
+    id: string;
+    kind: string;
+    reference: string;
+    event_id: string | null;
+    event_name: string | null;
+    organization_id: string | null;
+    organization_name: string | null;
+    channel: string | null;
+    currency: string | null;
+    gross_charged_minor: number;
+    base_amount_minor: number;
+    surcharge_minor: number;
+    commission_bps: number;
+    commission_minor: number;
+    provider_fee_minor: number;
+    net_platform_minor: number;
+    organizer_net_minor: number;
+    created_at: string;
+  };
+
+  const paymentFeeRecords: AdminPaymentFeeRecord[] = (
+    (paymentFeeRows as PaymentFeeRpcRow[] | null) ?? []
+  ).map((r) => ({
+    id: r.id,
+    kind: r.kind === "ticket" ? "ticket" : "vote",
+    reference: r.reference,
+    eventName: r.event_name || "Event",
+    orgName: r.organization_name || "Organization",
+    channel: r.channel || "mobile_money",
+    currency: r.currency || "GHS",
+    grossChargedMinor: Number(r.gross_charged_minor ?? 0),
+    baseAmountMinor: Number(r.base_amount_minor ?? 0),
+    surchargeMinor: Number(r.surcharge_minor ?? 0),
+    commissionBps: Number(r.commission_bps ?? 1000),
+    commissionMinor: Number(r.commission_minor ?? 0),
+    providerFeeMinor: Number(r.provider_fee_minor ?? 0),
+    netPlatformMinor: Number(r.net_platform_minor ?? 0),
+    organizerNetMinor: Number(r.organizer_net_minor ?? 0),
+    createdAt: r.created_at,
+  }));
 
   const applications: AdminApplicationRow[] = (appRows ?? []).map((a) => ({
     id: a.id,
@@ -516,6 +561,7 @@ export default async function SuperAdminPage() {
       eventFunds={eventFunds}
       orgFunds={orgFunds}
       orgRecords={orgRecords}
+      paymentFeeRecords={paymentFeeRecords}
       applications={applications}
       uncreditedOrders={uncreditedOrders}
       categories={categories}

@@ -111,6 +111,25 @@ export interface AdminOrganizationRecord {
   createdAt: string;
 }
 
+export interface AdminPaymentFeeRecord {
+  id: string;
+  kind: "vote" | "ticket";
+  reference: string;
+  eventName: string;
+  orgName: string;
+  channel: string;
+  currency: string;
+  grossChargedMinor: number;
+  baseAmountMinor: number;
+  surchargeMinor: number;
+  commissionBps: number;
+  commissionMinor: number;
+  providerFeeMinor: number;
+  netPlatformMinor: number;
+  organizerNetMinor: number;
+  createdAt: string;
+}
+
 export interface AdminApplicationRow {
   id: string;
   orgName: string;
@@ -193,6 +212,7 @@ interface AdminConsoleProps {
   eventFunds: AdminEventFundRow[];
   orgFunds: AdminOrgFundRow[];
   orgRecords?: AdminOrganizationRecord[];
+  paymentFeeRecords?: AdminPaymentFeeRecord[];
   applications: AdminApplicationRow[];
   uncreditedOrders: AdminUncreditedOrderRow[];
   categories: AdminCategoryRow[];
@@ -219,6 +239,7 @@ export function AdminConsoleClient({
   eventFunds,
   orgFunds,
   orgRecords = [],
+  paymentFeeRecords = [],
   applications,
   uncreditedOrders,
   categories,
@@ -1122,6 +1143,114 @@ export function AdminConsoleClient({
                     </tbody>
                   </table>
                 </div>
+              </div>
+
+              <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-5 shadow-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E0D8] pb-4">
+                  <div>
+                    <span className="text-xs font-bold uppercase text-[#2E269E] flex items-center gap-1.5">
+                      <Landmark className="w-4 h-4" /> Commission &amp; Paystack Fee Ledger
+                    </span>
+                    <h2 className="font-heading font-bold text-lg text-[#11131C] mt-0.5">
+                      Per-Payment Commission (%) &amp; Paystack Fee Records ({paymentFeeRecords.length})
+                    </h2>
+                  </div>
+                </div>
+
+                {(() => {
+                  const totalGross = paymentFeeRecords.reduce((a, r) => a + r.grossChargedMinor, 0);
+                  const totalComm = paymentFeeRecords.reduce((a, r) => a + r.commissionMinor, 0);
+                  const totalFees = paymentFeeRecords.reduce((a, r) => a + r.providerFeeMinor, 0);
+                  const totalNet = paymentFeeRecords.reduce((a, r) => a + r.netPlatformMinor, 0);
+                  const avgCommPct = totalGross > 0 ? ((totalComm / totalGross) * 100).toFixed(2) : "0.00";
+                  const avgFeePct = totalGross > 0 ? ((totalFees / totalGross) * 100).toFixed(2) : "0.00";
+                  return (
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                      <div className="p-3.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8]">
+                        <span className="text-[11px] font-semibold text-[#575B70]">Gross Processed</span>
+                        <div className="font-mono font-bold text-base text-[#11131C] mt-0.5">{fmtGhs(totalGross)}</div>
+                      </div>
+                      <div className="p-3.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8]">
+                        <span className="text-[11px] font-semibold text-[#575B70]">Platform Commission ({avgCommPct}%)</span>
+                        <div className="font-mono font-bold text-base text-[#2E269E] mt-0.5">{fmtGhs(totalComm)}</div>
+                      </div>
+                      <div className="p-3.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8]">
+                        <span className="text-[11px] font-semibold text-[#575B70]">Paystack Fees ({avgFeePct}%)</span>
+                        <div className="font-mono font-bold text-base text-[#C43232] mt-0.5">{fmtGhs(totalFees)}</div>
+                      </div>
+                      <div className="p-3.5 rounded-xl bg-[#E6F6EF] border border-[#0D8A5B]/30">
+                        <span className="text-[11px] font-semibold text-[#0D8A5B]">Net Platform Revenue</span>
+                        <div className="font-mono font-extrabold text-base text-[#0D8A5B] mt-0.5">{fmtGhs(totalNet)}</div>
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {paymentFeeRecords.length === 0 ? (
+                  <p className="text-sm text-[#575B70]">No credited payments recorded yet.</p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr className="border-b border-[#E2E0D8] text-[#575B70] uppercase">
+                          <th className="py-3 px-3">Date &amp; Ref</th>
+                          <th className="py-3 px-3">Event / Org</th>
+                          <th className="py-3 px-3">Channel</th>
+                          <th className="py-3 px-3 text-right">Gross</th>
+                          <th className="py-3 px-3 text-right">Commission %</th>
+                          <th className="py-3 px-3 text-right">Paystack Fee %</th>
+                          <th className="py-3 px-3 text-right">Net Platform</th>
+                          <th className="py-3 px-3 text-right">Organiser Net</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#E2E0D8]">
+                        {paymentFeeRecords.map((r) => {
+                          const commPct = (r.commissionBps / 100).toFixed(1);
+                          const feePct =
+                            r.grossChargedMinor > 0
+                              ? ((r.providerFeeMinor / r.grossChargedMinor) * 100).toFixed(2)
+                              : "0.00";
+                          return (
+                            <tr key={r.id} className="hover:bg-[#F7F6F2]">
+                              <td className="py-3 px-3">
+                                <span className="font-mono font-bold text-[#11131C] block">{r.reference}</span>
+                                <span className="text-[10px] text-[#575B70]">
+                                  {r.kind.toUpperCase()} ·{" "}
+                                  {new Date(r.createdAt).toLocaleDateString("en-GB", {
+                                    day: "2-digit",
+                                    month: "short",
+                                  })}
+                                </span>
+                              </td>
+                              <td className="py-3 px-3">
+                                <span className="font-semibold text-[#11131C] block">{r.eventName}</span>
+                                <span className="text-[10px] text-[#575B70]">{r.orgName}</span>
+                              </td>
+                              <td className="py-3 px-3 uppercase font-mono text-[11px] text-[#575B70]">
+                                {r.channel.replace(/_/g, " ")}
+                              </td>
+                              <td className="py-3 px-3 text-right font-mono">
+                                {fmtGhs(r.grossChargedMinor, r.currency)}
+                              </td>
+                              <td className="py-3 px-3 text-right font-mono text-[#2E269E] font-semibold">
+                                {commPct}% · {fmtGhs(r.commissionMinor, r.currency)}
+                              </td>
+                              <td className="py-3 px-3 text-right font-mono text-[#C43232]">
+                                {feePct}% · {fmtGhs(r.providerFeeMinor, r.currency)}
+                              </td>
+                              <td className="py-3 px-3 text-right font-mono font-bold text-[#0D8A5B]">
+                                {fmtGhs(r.netPlatformMinor, r.currency)}
+                              </td>
+                              <td className="py-3 px-3 text-right font-mono font-semibold text-[#11131C]">
+                                {fmtGhs(r.organizerNetMinor, r.currency)}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
             </>
           )}
