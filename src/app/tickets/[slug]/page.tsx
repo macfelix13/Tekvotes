@@ -9,7 +9,9 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const event = await getPublicEvent(slug);
   if (!event) {
@@ -50,7 +52,10 @@ export default async function TicketEventDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const event = await getPublicEvent(slug);
   if (!event) notFound();
-  if (event.eventType !== "ticketed_event" && (event.ticketTiers?.length ?? 0) === 0) {
+  if (
+    event.eventType !== "ticketed_event" &&
+    (event.ticketTiers?.length ?? 0) === 0
+  ) {
     redirect(`/competitions/${event.slug}`);
   }
   const siteOrigin = (

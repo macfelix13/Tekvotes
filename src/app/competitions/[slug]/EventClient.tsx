@@ -4,8 +4,15 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/navigation/Navbar";
 import { Reveal } from "@/components/ui/Reveal";
-import { VotingDrawer, type Contestant } from "@/components/voting/VotingDrawer";
-import type { PublicEventDetail, PublicCategoryEntry, PublicEventGalleryPhoto } from "@/lib/public-events";
+import {
+  VotingDrawer,
+  type Contestant,
+} from "@/components/voting/VotingDrawer";
+import type {
+  PublicEventDetail,
+  PublicCategoryEntry,
+  PublicEventGalleryPhoto,
+} from "@/lib/public-events";
 import {
   loadFavouriteContestants,
   subscribeFavouritesChanged,
@@ -41,7 +48,12 @@ const initials = (name: string) =>
 
 const formatDate = (iso: string | null, fallback = "TBA") =>
   iso
-    ? new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Africa/Accra" })
+    ? new Date(iso).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        timeZone: "Africa/Accra",
+      })
     : fallback;
 
 const formatDateTime = (iso: string | null) =>
@@ -74,37 +86,65 @@ function formatDurationBadge(event: PublicEventDetail): string {
   return "Schedule TBA";
 }
 
-function Portrait({ name, photoUrl, className }: { name: string; photoUrl: string | null; className: string }) {
+function Portrait({
+  name,
+  photoUrl,
+  className,
+}: {
+  name: string;
+  photoUrl: string | null;
+  className: string;
+}) {
   if (photoUrl) {
-    return <img src={photoUrl} alt={name} className={`object-cover ${className}`} />;
+    return (
+      <img src={photoUrl} alt={name} className={`object-cover ${className}`} />
+    );
   }
   return (
-    <div aria-hidden className={`bg-[#11131C] text-white font-heading font-bold flex items-center justify-center ${className}`}>
+    <div
+      aria-hidden
+      className={`bg-[#11131C] text-white font-heading font-bold flex items-center justify-center ${className}`}
+    >
       {initials(name)}
     </div>
   );
 }
 
-export function EventClient({ event, initialCode }: { event: PublicEventDetail; initialCode?: string }) {
+export function EventClient({
+  event,
+  initialCode,
+}: {
+  event: PublicEventDetail;
+  initialCode?: string;
+}) {
   const cleanedInitial = initialCode?.trim() ?? "";
   const initialMatch = cleanedInitial
-    ? event.entries.find((e) => e.code.toLowerCase() === cleanedInitial.toLowerCase()) ?? null
+    ? (event.entries.find(
+        (e) => e.code.toLowerCase() === cleanedInitial.toLowerCase(),
+      ) ?? null)
     : null;
 
   const [selected, setSelected] = useState<PublicCategoryEntry | null>(
-    event.votingOpen && initialMatch ? initialMatch : null
+    event.votingOpen && initialMatch ? initialMatch : null,
   );
-  const [activeTab, setActiveTab] = useState<"contestants" | "leaderboard" | "about" | "gallery">("contestants");
+  const [activeTab, setActiveTab] = useState<
+    "contestants" | "leaderboard" | "about" | "gallery"
+  >("contestants");
   const [searchTerm, setSearchTerm] = useState(cleanedInitial);
   const [activeCategoryId, setActiveCategoryId] = useState<string>("all");
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
-  const [galleryFilter, setGalleryFilter] = useState<"all" | "event" | "contestant">("all");
-  const [lightboxPhoto, setLightboxPhoto] = useState<PublicEventGalleryPhoto | null>(null);
+  const [galleryFilter, setGalleryFilter] = useState<
+    "all" | "event" | "contestant"
+  >("all");
+  const [lightboxPhoto, setLightboxPhoto] =
+    useState<PublicEventGalleryPhoto | null>(null);
   const [favIds, setFavIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     const sync = () => {
-      setFavIds(new Set(loadFavouriteContestants().map((f) => f.categoryEntryId)));
+      setFavIds(
+        new Set(loadFavouriteContestants().map((f) => f.categoryEntryId)),
+      );
     };
     sync();
     return subscribeFavouritesChanged(sync);
@@ -125,7 +165,10 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
 
   const handleShareContestant = async (c: PublicCategoryEntry) => {
     const shareUrl = `${window.location.origin}/competitions/${event.slug}?code=${encodeURIComponent(c.code)}`;
-    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+    if (
+      typeof navigator !== "undefined" &&
+      typeof navigator.share === "function"
+    ) {
       try {
         await navigator.share({
           title: `Vote for ${c.name} (${c.code}) — ${event.name}`,
@@ -140,20 +183,31 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
     if (typeof navigator !== "undefined" && navigator.clipboard) {
       await navigator.clipboard.writeText(shareUrl).catch(() => {});
       setCopiedCode(c.id);
-      setTimeout(() => setCopiedCode((prev) => (prev === c.id ? null : prev)), 2000);
+      setTimeout(
+        () => setCopiedCode((prev) => (prev === c.id ? null : prev)),
+        2000,
+      );
     }
   };
 
-  const minPrice = event.categories.length ? Math.min(...event.categories.map((c) => c.unitPriceMinor)) : null;
+  const minPrice = event.categories.length
+    ? Math.min(...event.categories.map((c) => c.unitPriceMinor))
+    : null;
 
   const filtered = event.entries.filter((e) => {
     const q = searchTerm.toLowerCase();
-    const matchesQ = !q || e.name.toLowerCase().includes(q) || e.code.toLowerCase().includes(q);
-    return matchesQ && (activeCategoryId === "all" || e.categoryId === activeCategoryId);
+    const matchesQ =
+      !q ||
+      e.name.toLowerCase().includes(q) ||
+      e.code.toLowerCase().includes(q);
+    return (
+      matchesQ &&
+      (activeCategoryId === "all" || e.categoryId === activeCategoryId)
+    );
   });
 
   const filteredGallery = event.galleryPhotos.filter((g) =>
-    galleryFilter === "all" ? true : g.source === galleryFilter
+    galleryFilter === "all" ? true : g.source === galleryFilter,
   );
 
   const leaderboard = useMemo(
@@ -165,12 +219,15 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
             if (a.officialResult && b.officialResult) {
               return a.officialResult.rank - b.officialResult.rank;
             }
-            return (b.votes ?? 0) - (a.votes ?? 0) || a.contestantNumber - b.contestantNumber;
+            return (
+              (b.votes ?? 0) - (a.votes ?? 0) ||
+              a.contestantNumber - b.contestantNumber
+            );
           });
         const total = rows.reduce((acc, r) => acc + (r.votes ?? 0), 0);
         return { cat, rows, total };
       }),
-    [event]
+    [event],
   );
 
   const drawerContestant: Contestant | null = selected
@@ -193,7 +250,10 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
           <div className="absolute inset-0 opacity-35">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={event.bannerUrl || "/images/brand/07_TekVotes_Default_Event_Cover_Banner.jpg"}
+              src={
+                event.bannerUrl ||
+                "/images/brand/07_TekVotes_Default_Event_Cover_Banner.jpg"
+              }
               alt={event.name}
               className="w-full h-full object-cover"
             />
@@ -211,14 +271,20 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                 ) : (
                   <span className="px-3 py-1 rounded-full bg-[#FDF5E2] text-[#A36E0A] text-xs font-bold flex items-center gap-1.5">
                     <Lock className="w-3.5 h-3.5" />
-                    {event.votingStatus === "closed" ? "Voting Closed" : "Coming Soon"}
+                    {event.votingStatus === "closed"
+                      ? "Voting Closed"
+                      : "Coming Soon"}
                   </span>
                 )}
               </div>
 
-              <h1 className="font-heading font-extrabold text-3xl sm:text-4xl lg:text-5xl text-white leading-tight">{event.name}</h1>
+              <h1 className="font-heading font-extrabold text-3xl sm:text-4xl lg:text-5xl text-white leading-tight">
+                {event.name}
+              </h1>
               {event.description ? (
-                <p className="text-white/80 text-sm sm:text-base leading-relaxed">{event.description}</p>
+                <p className="text-white/80 text-sm sm:text-base leading-relaxed">
+                  {event.description}
+                </p>
               ) : null}
 
               <div className="flex flex-wrap items-center gap-6 pt-2 text-xs sm:text-sm text-white/75">
@@ -227,11 +293,13 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                     href={`/organisers/${event.organizerSlug}`}
                     className="flex items-center gap-1.5 hover:text-white transition-colors underline decoration-white/30 underline-offset-4"
                   >
-                    <Building2 className="w-4 h-4 text-[#EAB338]" /> {event.organizerName}
+                    <Building2 className="w-4 h-4 text-[#EAB338]" />{" "}
+                    {event.organizerName}
                   </Link>
                 ) : (
                   <span className="flex items-center gap-1.5">
-                    <Building2 className="w-4 h-4 text-[#EAB338]" /> {event.organizerName}
+                    <Building2 className="w-4 h-4 text-[#EAB338]" />{" "}
+                    {event.organizerName}
                   </span>
                 )}
                 {event.venue ? (
@@ -245,7 +313,8 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                 </span>
                 {minPrice != null ? (
                   <span className="flex items-center gap-1.5">
-                    <Trophy className="w-4 h-4 text-[#EAB338]" /> From GHS {(minPrice / 100).toFixed(2)} / vote
+                    <Trophy className="w-4 h-4 text-[#EAB338]" /> From GHS{" "}
+                    {(minPrice / 100).toFixed(2)} / vote
                   </span>
                 ) : null}
               </div>
@@ -258,10 +327,18 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
             <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
               {(
                 [
-                  { id: "contestants", label: `Contestants (${event.entries.length})`, Icon: Users },
+                  {
+                    id: "contestants",
+                    label: `Contestants (${event.entries.length})`,
+                    Icon: Users,
+                  },
                   { id: "leaderboard", label: "Leaderboard", Icon: BarChart3 },
                   { id: "about", label: "About", Icon: Info },
-                  { id: "gallery", label: `Gallery (${event.galleryPhotos.length})`, Icon: Images },
+                  {
+                    id: "gallery",
+                    label: `Gallery (${event.galleryPhotos.length})`,
+                    Icon: Images,
+                  },
                 ] as const
               ).map(({ id, label, Icon }) => (
                 <button
@@ -269,7 +346,9 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                   type="button"
                   onClick={() => setActiveTab(id)}
                   className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    activeTab === id ? "bg-[#2E269E] text-white shadow-sm" : "bg-[#F7F6F2] text-[#575B70] hover:text-[#11131C]"
+                    activeTab === id
+                      ? "bg-[#2E269E] text-white shadow-sm"
+                      : "bg-[#F7F6F2] text-[#575B70] hover:text-[#11131C]"
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -315,7 +394,9 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
             {filtered.length === 0 ? (
               <div className="bg-white rounded-2xl border border-[#E2E0D8] p-12 text-center text-sm text-[#575B70]">
-                {event.entries.length === 0 ? "No contestants have been published yet." : "No contestants match your search."}
+                {event.entries.length === 0
+                  ? "No contestants have been published yet."
+                  : "No contestants match your search."}
               </div>
             ) : (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-7">
@@ -338,8 +419,14 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                           title="Share contestant vote link"
                           className="absolute top-3.5 right-3.5 inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#11131C]/90 hover:bg-[#2E269E] text-white text-xs font-semibold border border-white/20 transition-colors cursor-pointer shadow-sm"
                         >
-                          {copiedCode === c.id ? <Check className="w-3.5 h-3.5 text-[#0D8A5B]" /> : <Share2 className="w-3.5 h-3.5" />}
-                          <span>{copiedCode === c.id ? "Copied" : "Share"}</span>
+                          {copiedCode === c.id ? (
+                            <Check className="w-3.5 h-3.5 text-[#0D8A5B]" />
+                          ) : (
+                            <Share2 className="w-3.5 h-3.5" />
+                          )}
+                          <span>
+                            {copiedCode === c.id ? "Copied" : "Share"}
+                          </span>
                         </button>
                         <div className="absolute bottom-4 left-4 right-4 z-10">
                           <span className="inline-block text-xs font-bold uppercase tracking-wider text-white/95 bg-[#2E269E]/90 px-2.5 py-0.5 rounded-full mb-1.5 shadow-xs">
@@ -365,19 +452,25 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                             </span>
                           </div>
                           {c.bio ? (
-                            <p className="text-xs text-[#575B70] line-clamp-2 mt-1.5 leading-relaxed">{c.bio}</p>
+                            <p className="text-xs text-[#575B70] line-clamp-2 mt-1.5 leading-relaxed">
+                              {c.bio}
+                            </p>
                           ) : null}
                         </div>
 
                         <div className="space-y-3">
                           <div className="flex items-center justify-between text-xs text-[#575B70] pt-2 border-t border-[#E2E0D8]/80">
-                            <span>GHS {(c.unitPriceMinor / 100).toFixed(2)} / vote</span>
+                            <span>
+                              GHS {(c.unitPriceMinor / 100).toFixed(2)} / vote
+                            </span>
                             <span className="font-heading font-extrabold text-[#2E269E] text-sm">
                               {c.votes == null
                                 ? "Results hidden"
-                                : event.categories.find((cat) => cat.id === c.categoryId)?.liveVisibility === "ranks_only"
-                                ? "Ranked Live"
-                                : `${c.votes.toLocaleString()} votes`}
+                                : event.categories.find(
+                                      (cat) => cat.id === c.categoryId,
+                                    )?.liveVisibility === "ranks_only"
+                                  ? "Ranked Live"
+                                  : `${c.votes.toLocaleString()} votes`}
                             </span>
                           </div>
 
@@ -406,15 +499,25 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                             <button
                               type="button"
                               onClick={() => handleToggleFav(c)}
-                              aria-label={favIds.has(c.id) ? `Remove ${c.name} from favourites` : `Save ${c.name} to favourites`}
-                              title={favIds.has(c.id) ? "Saved in My Favourites" : "Save to My Favourites"}
+                              aria-label={
+                                favIds.has(c.id)
+                                  ? `Remove ${c.name} from favourites`
+                                  : `Save ${c.name} to favourites`
+                              }
+                              title={
+                                favIds.has(c.id)
+                                  ? "Saved in My Favourites"
+                                  : "Save to My Favourites"
+                              }
                               className={`p-3 rounded-xl border transition-colors shrink-0 cursor-pointer ${
                                 favIds.has(c.id)
                                   ? "border-rose-200 bg-rose-50 text-rose-600"
                                   : "border-[#E2E0D8] bg-white text-[#575B70] hover:border-rose-200 hover:text-rose-600"
                               }`}
                             >
-                              <Heart className={`w-4 h-4 ${favIds.has(c.id) ? "fill-rose-500 text-rose-500" : ""}`} />
+                              <Heart
+                                className={`w-4 h-4 ${favIds.has(c.id) ? "fill-rose-500 text-rose-500" : ""}`}
+                              />
                             </button>
                           </div>
                         </div>
@@ -432,92 +535,127 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
             {leaderboard.map(({ cat, rows, total }) => (
               <Reveal key={cat.id}>
                 <section className="bg-white rounded-2xl p-6 sm:p-8 border border-[#E2E0D8] shadow-lg space-y-6">
-                <div className="flex items-center justify-between pb-4 border-b border-[#E2E0D8]">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-[#2E269E]">Category</span>
-                      {cat.isFinal ? (
-                        <span className="px-2 py-0.5 rounded-full bg-[#E6F6EF] text-[#0D8A5B] text-[10px] font-bold uppercase">
-                          Official Final Results
+                  <div className="flex items-center justify-between pb-4 border-b border-[#E2E0D8]">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold uppercase tracking-wider text-[#2E269E]">
+                          Category
                         </span>
-                      ) : null}
+                        {cat.isFinal ? (
+                          <span className="px-2 py-0.5 rounded-full bg-[#E6F6EF] text-[#0D8A5B] text-[10px] font-bold uppercase">
+                            Official Final Results
+                          </span>
+                        ) : null}
+                      </div>
+                      <h2 className="font-heading font-extrabold text-2xl text-[#11131C] mt-0.5">
+                        {cat.name}
+                      </h2>
                     </div>
-                    <h2 className="font-heading font-extrabold text-2xl text-[#11131C] mt-0.5">{cat.name}</h2>
+                    {cat.resultsVisible && cat.liveVisibility === "counts" ? (
+                      <div className="text-right">
+                        <span className="text-xs text-[#575B70] block">
+                          Total votes
+                        </span>
+                        <span className="font-heading font-extrabold text-lg text-[#11131C]">
+                          {total.toLocaleString()}
+                        </span>
+                      </div>
+                    ) : null}
                   </div>
-                  {cat.resultsVisible && cat.liveVisibility === "counts" ? (
-                    <div className="text-right">
-                      <span className="text-xs text-[#575B70] block">Total votes</span>
-                      <span className="font-heading font-extrabold text-lg text-[#11131C]">{total.toLocaleString()}</span>
-                    </div>
-                  ) : null}
-                </div>
 
-                {!cat.resultsVisible ? (
-                  <p className="text-sm text-[#575B70]">The organiser has hidden live results for this category.</p>
-                ) : (
-                  <div className="space-y-3">
-                    {rows.map((c, index) => {
-                      const percent = total > 0 ? (((c.votes ?? 0) / total) * 100).toFixed(1) : "0.0";
-                      return (
-                        <div
-                          key={c.id}
-                          className="flex items-center justify-between p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8]"
-                        >
-                          <div className="flex items-center gap-4">
-                            <div
-                              className={`w-9 h-9 rounded-xl flex items-center justify-center font-heading font-bold text-sm ${
-                                index === 0 && total > 0
-                                  ? "bg-[#EAB338] text-[#11131C]"
-                                  : "bg-white text-[#575B70] border border-[#E2E0D8]"
-                              }`}
-                            >
-                              {index + 1}
-                            </div>
-                            <Portrait name={c.name} photoUrl={c.photoUrl} className="w-14 h-14 rounded-xl text-sm shrink-0" />
-                            <div>
-                              <div className="flex items-center gap-2">
-                                <span className="font-mono text-xs font-bold text-[#2E269E]">{c.code}</span>
-                                <p className="font-heading font-bold text-sm text-[#11131C]">{c.name}</p>
+                  {!cat.resultsVisible ? (
+                    <p className="text-sm text-[#575B70]">
+                      The organiser has hidden live results for this category.
+                    </p>
+                  ) : (
+                    <div className="space-y-3">
+                      {rows.map((c, index) => {
+                        const percent =
+                          total > 0
+                            ? (((c.votes ?? 0) / total) * 100).toFixed(1)
+                            : "0.0";
+                        return (
+                          <div
+                            key={c.id}
+                            className="flex items-center justify-between p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8]"
+                          >
+                            <div className="flex items-center gap-4">
+                              <div
+                                className={`w-9 h-9 rounded-xl flex items-center justify-center font-heading font-bold text-sm ${
+                                  index === 0 && total > 0
+                                    ? "bg-[#EAB338] text-[#11131C]"
+                                    : "bg-white text-[#575B70] border border-[#E2E0D8]"
+                                }`}
+                              >
+                                {index + 1}
                               </div>
-                              <div className="w-32 sm:w-48 bg-[#E2E0D8] h-2 rounded-full overflow-hidden mt-1.5">
-                                <div
-                                  className="bg-[#2E269E] h-full rounded-full"
-                                  style={{ width: cat.liveVisibility === "ranks_only" ? "100%" : `${percent}%` }}
-                                />
+                              <Portrait
+                                name={c.name}
+                                photoUrl={c.photoUrl}
+                                className="w-14 h-14 rounded-xl text-sm shrink-0"
+                              />
+                              <div>
+                                <div className="flex items-center gap-2">
+                                  <span className="font-mono text-xs font-bold text-[#2E269E]">
+                                    {c.code}
+                                  </span>
+                                  <p className="font-heading font-bold text-sm text-[#11131C]">
+                                    {c.name}
+                                  </p>
+                                </div>
+                                <div className="w-32 sm:w-48 bg-[#E2E0D8] h-2 rounded-full overflow-hidden mt-1.5">
+                                  <div
+                                    className="bg-[#2E269E] h-full rounded-full"
+                                    style={{
+                                      width:
+                                        cat.liveVisibility === "ranks_only"
+                                          ? "100%"
+                                          : `${percent}%`,
+                                    }}
+                                  />
+                                </div>
                               </div>
                             </div>
-                          </div>
-                          <div className="text-right">
-                            {c.officialResult ? (
-                              <>
-                                <span className="font-heading font-extrabold text-[#2E269E] text-base block">
-                                  {c.officialResult.finalScore.toFixed(2)} pts
+                            <div className="text-right">
+                              {c.officialResult ? (
+                                <>
+                                  <span className="font-heading font-extrabold text-[#2E269E] text-base block">
+                                    {c.officialResult.finalScore.toFixed(2)} pts
+                                  </span>
+                                  <span className="text-[11px] font-medium text-[#575B70]">
+                                    Public{" "}
+                                    {c.officialResult.publicVoteScore.toFixed(
+                                      1,
+                                    )}{" "}
+                                    · Judge{" "}
+                                    {c.officialResult.judgeScore.toFixed(1)} (
+                                    {(c.votes ?? 0).toLocaleString()} votes)
+                                  </span>
+                                </>
+                              ) : cat.liveVisibility === "ranks_only" ? (
+                                <span className="text-xs font-bold text-[#2E269E]">
+                                  Rank #{index + 1}
                                 </span>
-                                <span className="text-[11px] font-medium text-[#575B70]">
-                                  Public {c.officialResult.publicVoteScore.toFixed(1)} · Judge{" "}
-                                  {c.officialResult.judgeScore.toFixed(1)} ({(c.votes ?? 0).toLocaleString()} votes)
-                                </span>
-                              </>
-                            ) : cat.liveVisibility === "ranks_only" ? (
-                              <span className="text-xs font-bold text-[#2E269E]">Rank #{index + 1}</span>
-                            ) : cat.liveVisibility === "percent" ? (
-                              <span className="font-heading font-extrabold text-[#11131C] text-base block">
-                                {percent}%
-                              </span>
-                            ) : (
-                              <>
+                              ) : cat.liveVisibility === "percent" ? (
                                 <span className="font-heading font-extrabold text-[#11131C] text-base block">
-                                  {(c.votes ?? 0).toLocaleString()}
+                                  {percent}%
                                 </span>
-                                <span className="text-xs font-medium text-[#575B70]">{percent}%</span>
-                              </>
-                            )}
+                              ) : (
+                                <>
+                                  <span className="font-heading font-extrabold text-[#11131C] text-base block">
+                                    {(c.votes ?? 0).toLocaleString()}
+                                  </span>
+                                  <span className="text-xs font-medium text-[#575B70]">
+                                    {percent}%
+                                  </span>
+                                </>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
+                        );
+                      })}
+                    </div>
+                  )}
                 </section>
               </Reveal>
             ))}
@@ -530,7 +668,9 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
               <div className="grid lg:grid-cols-12 gap-6">
                 <div className="lg:col-span-8 bg-white rounded-2xl p-6 sm:p-8 border border-[#E2E0D8] shadow-sm space-y-6">
                   <div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#2E269E]">About This Competition</span>
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#2E269E]">
+                      About This Competition
+                    </span>
                     <h2 className="font-heading font-extrabold text-2xl sm:text-3xl text-[#11131C] mt-1">
                       {event.name}
                     </h2>
@@ -539,7 +679,10 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                   <div className="rounded-2xl overflow-hidden border border-[#E2E0D8] aspect-[16/9] bg-[#11131C]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={event.bannerUrl || "/images/brand/07_TekVotes_Default_Event_Cover_Banner.jpg"}
+                      src={
+                        event.bannerUrl ||
+                        "/images/brand/07_TekVotes_Default_Event_Cover_Banner.jpg"
+                      }
                       alt={event.name}
                       className="w-full h-full object-cover"
                     />
@@ -552,8 +695,12 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                     </p>
                     {event.rulesText ? (
                       <div className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] space-y-1.5">
-                        <h3 className="font-heading font-bold text-sm text-[#11131C]">Voting Rules &amp; Guidelines</h3>
-                        <p className="text-xs text-[#575B70] whitespace-pre-line">{event.rulesText}</p>
+                        <h3 className="font-heading font-bold text-sm text-[#11131C]">
+                          Voting Rules &amp; Guidelines
+                        </h3>
+                        <p className="text-xs text-[#575B70] whitespace-pre-line">
+                          {event.rulesText}
+                        </p>
                       </div>
                     ) : null}
                   </div>
@@ -561,49 +708,71 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
 
                 <div className="lg:col-span-4 space-y-6">
                   <div className="bg-white rounded-2xl p-6 border border-[#E2E0D8] shadow-sm space-y-4">
-                    <h3 className="font-heading font-bold text-base text-[#11131C]">Event Facts &amp; Schedule</h3>
+                    <h3 className="font-heading font-bold text-base text-[#11131C]">
+                      Event Facts &amp; Schedule
+                    </h3>
                     <div className="space-y-3 text-xs">
                       <div className="flex items-center justify-between py-2 border-b border-[#E2E0D8]">
                         <span className="text-[#575B70]">Organiser</span>
-                        <strong className="text-[#11131C]">{event.organizerName}</strong>
+                        <strong className="text-[#11131C]">
+                          {event.organizerName}
+                        </strong>
                       </div>
                       {event.venue ? (
                         <div className="flex items-center justify-between py-2 border-b border-[#E2E0D8]">
                           <span className="text-[#575B70]">Venue</span>
-                          <strong className="text-[#11131C]">{event.venue}</strong>
+                          <strong className="text-[#11131C]">
+                            {event.venue}
+                          </strong>
                         </div>
                       ) : null}
                       {event.eventDate ? (
                         <div className="flex items-center justify-between py-2 border-b border-[#E2E0D8]">
-                          <span className="text-[#575B70]">Event Date &amp; Time</span>
-                          <strong className="text-[#A36E0A]">{formatDateTime(event.eventDate)}</strong>
+                          <span className="text-[#575B70]">
+                            Event Date &amp; Time
+                          </span>
+                          <strong className="text-[#A36E0A]">
+                            {formatDateTime(event.eventDate)}
+                          </strong>
                         </div>
                       ) : null}
                       <div className="flex items-center justify-between py-2 border-b border-[#E2E0D8]">
                         <span className="text-[#575B70]">Duration Mode</span>
                         <strong className="text-[#2E269E]">
-                          {event.opensAt || event.closesAt ? "Scheduled Window" : "Open-Ended / TBA"}
+                          {event.opensAt || event.closesAt
+                            ? "Scheduled Window"
+                            : "Open-Ended / TBA"}
                         </strong>
                       </div>
                       <div className="flex items-center justify-between py-2 border-b border-[#E2E0D8]">
                         <span className="text-[#575B70]">Voting Opens</span>
                         <strong className="text-[#11131C]">
-                          {formatDateTime(event.opensAt) ?? (event.votingOpen ? "Active Now" : "TBA")}
+                          {formatDateTime(event.opensAt) ??
+                            (event.votingOpen ? "Active Now" : "TBA")}
                         </strong>
                       </div>
                       <div className="flex items-center justify-between py-2 border-b border-[#E2E0D8]">
                         <span className="text-[#575B70]">Voting Closes</span>
                         <strong className="text-[#11131C]">
-                          {formatDateTime(event.closesAt) ?? (event.votingOpen ? "Open-Ended (TBA)" : formatDate(event.closesAt))}
+                          {formatDateTime(event.closesAt) ??
+                            (event.votingOpen
+                              ? "Open-Ended (TBA)"
+                              : formatDate(event.closesAt))}
                         </strong>
                       </div>
                       <div className="flex items-center justify-between py-2 border-b border-[#E2E0D8]">
                         <span className="text-[#575B70]">Categories</span>
-                        <strong className="text-[#11131C]">{event.categories.length}</strong>
+                        <strong className="text-[#11131C]">
+                          {event.categories.length}
+                        </strong>
                       </div>
                       <div className="flex items-center justify-between py-2">
-                        <span className="text-[#575B70]">Registered Nominees</span>
-                        <strong className="text-[#11131C]">{event.entries.length}</strong>
+                        <span className="text-[#575B70]">
+                          Registered Nominees
+                        </span>
+                        <strong className="text-[#11131C]">
+                          {event.entries.length}
+                        </strong>
                       </div>
                     </div>
                   </div>
@@ -616,7 +785,10 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                       Every Vote is Verified &amp; Receipted
                     </h4>
                     <p className="text-xs text-white/80 leading-relaxed">
-                      Every transaction generates a unique <code className="font-mono text-[#EAB338]">TV-...</code> reference that can be verified anytime on the public receipt verifier.
+                      Every transaction generates a unique{" "}
+                      <code className="font-mono text-[#EAB338]">TV-...</code>{" "}
+                      reference that can be verified anytime on the public
+                      receipt verifier.
                     </p>
                     <Link
                       href="/verify"
@@ -639,13 +811,17 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                   {event.name} — Photo Gallery
                 </h2>
                 <p className="text-xs text-[#575B70]">
-                  Official event highlights and contestant portraits. Click any photo to view full screen.
+                  Official event highlights and contestant portraits. Click any
+                  photo to view full screen.
                 </p>
               </div>
               <div className="flex items-center gap-2">
                 {(
                   [
-                    { id: "all", label: `All Photos (${event.galleryPhotos.length})` },
+                    {
+                      id: "all",
+                      label: `All Photos (${event.galleryPhotos.length})`,
+                    },
                     {
                       id: "event",
                       label: `Event Photos (${event.galleryPhotos.filter((g) => g.source === "event").length})`,
@@ -697,7 +873,9 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                             : "bg-[#EAB338] text-[#11131C]"
                         }`}
                       >
-                        {photo.source === "event" ? "Event Photo" : `Nominee · ${photo.contestantCode}`}
+                        {photo.source === "event"
+                          ? "Event Photo"
+                          : `Nominee · ${photo.contestantCode}`}
                       </span>
                       <div className="absolute bottom-4 left-4 right-4">
                         {photo.categoryName ? (
@@ -746,15 +924,21 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
             <div className="p-4 flex items-center justify-between gap-4 text-white">
               <div>
                 <span className="text-[11px] font-bold uppercase text-[#EAB338]">
-                  {lightboxPhoto.source === "event" ? "Event Highlight" : `Contestant · ${lightboxPhoto.contestantCode}`}
+                  {lightboxPhoto.source === "event"
+                    ? "Event Highlight"
+                    : `Contestant · ${lightboxPhoto.contestantCode}`}
                 </span>
-                <p className="font-heading font-bold text-base text-white">{lightboxPhoto.caption}</p>
+                <p className="font-heading font-bold text-base text-white">
+                  {lightboxPhoto.caption}
+                </p>
               </div>
               {lightboxPhoto.contestantCode ? (
                 <button
                   type="button"
                   onClick={() => {
-                    const entry = event.entries.find((e) => e.code === lightboxPhoto.contestantCode);
+                    const entry = event.entries.find(
+                      (e) => e.code === lightboxPhoto.contestantCode,
+                    );
                     setLightboxPhoto(null);
                     if (entry && event.votingOpen) {
                       setSelected(entry);
@@ -764,7 +948,9 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
                   }}
                   className="px-4 py-2 rounded-xl bg-[#EAB338] text-[#11131C] font-bold text-xs hover:bg-[#D49C1F] cursor-pointer shrink-0"
                 >
-                  {event.votingOpen ? "Vote This Contestant" : "View Contestant"}
+                  {event.votingOpen
+                    ? "Vote This Contestant"
+                    : "View Contestant"}
                 </button>
               ) : null}
             </div>
@@ -777,7 +963,9 @@ export function EventClient({ event, initialCode }: { event: PublicEventDetail; 
           contestant={drawerContestant}
           eventName={event.name}
           unitPriceGhs={selected.unitPriceMinor / 100}
-          packages={event.categories.find((c) => c.id === selected.categoryId)?.packages}
+          packages={
+            event.categories.find((c) => c.id === selected.categoryId)?.packages
+          }
           onClose={() => setSelected(null)}
           onSuccess={() => setSelected(null)}
         />
