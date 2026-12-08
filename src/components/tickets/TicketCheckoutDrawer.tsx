@@ -50,8 +50,8 @@ export function TicketCheckoutDrawer({
     remaining != null ? Math.min(activeTier.maxPerOrder, remaining) : activeTier.maxPerOrder;
 
   const baseAmountMinor = activeTier.priceMinor * quantity;
-  const surchargeMinor = Math.floor((baseAmountMinor * 195 + 5000) / 10000);
-  const totalAmountMinor = baseAmountMinor + surchargeMinor;
+  const surchargeMinor = 0;
+  const totalAmountMinor = baseAmountMinor;
   const fmt = (minor: number) => `${activeTier.currency} ${(minor / 100).toFixed(2)}`;
 
   const handleCheckout = async (e: React.FormEvent) => {
@@ -324,8 +324,8 @@ export function TicketCheckoutDrawer({
               <span className="font-mono">{fmt(baseAmountMinor)}</span>
             </div>
             <div className="flex justify-between text-white/75">
-              <span>Processing Fee Surcharge (~1.95%)</span>
-              <span className="font-mono">{fmt(surchargeMinor)}</span>
+              <span>Processing Fee</span>
+              <span className="font-mono text-[#0D8A5B]">{fmt(surchargeMinor)} (Covered)</span>
             </div>
             <div className="pt-2 border-t border-white/15 flex justify-between items-center">
               <span className="font-bold text-sm">Total Due</span>

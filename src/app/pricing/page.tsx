@@ -56,11 +56,11 @@ export default async function PricingPage() {
                       Payment Processing Fee
                     </h2>
                     <p className="text-xs text-[#575B70] mt-1 max-w-md leading-relaxed">
-                      Standard Paystack Ghana processing fee (1.95%) is shown separately and paid by the voter or ticket buyer at checkout. It is never deducted from your base revenue.
+                      Standard Paystack Ghana processing fee (1.95%) is absorbed by the TekVotes platform. Voters and ticket buyers pay zero extra checkout surcharge, and it is never deducted from your organiser base revenue.
                     </p>
                   </div>
-                  <div className="font-mono font-bold text-xl text-[#11131C] shrink-0 tabular">
-                    1.95% voter
+                  <div className="font-mono font-bold text-xl text-[#0D8A5B] shrink-0 tabular">
+                    GHS 0.00 voter
                   </div>
                 </div>
 

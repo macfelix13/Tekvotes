@@ -77,8 +77,8 @@ export function TicketEventPurchaseClient({
     : 0;
 
   const baseAmountMinor = activeTier ? activeTier.priceMinor * quantity : 0;
-  const surchargeMinor = Math.floor((baseAmountMinor * 195 + 5000) / 10000);
-  const totalAmountMinor = baseAmountMinor + surchargeMinor;
+  const surchargeMinor = 0;
+  const totalAmountMinor = baseAmountMinor;
   const currency = activeTier?.currency ?? "GHS";
   const fmt = (minor: number) => `${currency} ${(minor / 100).toFixed(2)}`;
 
@@ -489,8 +489,8 @@ export function TicketEventPurchaseClient({
                       <span className="font-mono">{fmt(baseAmountMinor)}</span>
                     </div>
                     <div className="flex justify-between text-white/80">
-                      <span>Processing Fee Surcharge (~1.95%)</span>
-                      <span className="font-mono">{fmt(surchargeMinor)}</span>
+                      <span>Processing Fee</span>
+                      <span className="font-mono text-[#0D8A5B]">{fmt(surchargeMinor)} (Covered)</span>
                     </div>
                     <div className="pt-2.5 border-t border-white/15 flex justify-between items-center">
                       <span className="font-bold text-sm">

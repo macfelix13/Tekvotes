@@ -190,8 +190,8 @@ export async function POST(req: NextRequest) {
       baseAmountMinor = voteQuantity * Number(cat.unit_price_minor);
     }
 
-    // Paystack Ghana surcharge (~1.95% Half-Up integer rounding, OD-01 / OD-02)
-    const surchargeMinor = Math.floor((baseAmountMinor * 195 + 5000) / 10000);
+    // Paystack 1.95% processing fee is absorbed by platform Super Admin
+    const surchargeMinor = 0;
 
     // 2. Find or create guest voter row by phone_e164 or email
     const { data: existingVoter, error: voterLookupErr } = phoneE164

@@ -625,7 +625,7 @@ export function AdminConsoleClient({
                 {fmtGhs(totals.grossCollectedMinor)}
               </div>
               <span className="text-[11px] text-[#575B70] mt-1 block">
-                Base votes + voter fee surcharges
+                Gross collected (1.95% Paystack fee absorbed by platform)
               </span>
             </div>
 

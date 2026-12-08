@@ -258,8 +258,9 @@ export async function POST(req: NextRequest) {
   }
 
   const baseAmountMinor = votes * match.unitPriceMinor;
-  const surchargeMinor = Math.floor((baseAmountMinor * 195 + 5000) / 10000);
-  const totalMinor = baseAmountMinor + surchargeMinor;
+  // Paystack 1.95% processing fee is absorbed by platform Super Admin
+  const surchargeMinor = 0;
+  const totalMinor = baseAmountMinor;
   const totalDisplay = `${match.currency} ${(totalMinor / 100).toFixed(2)}`;
   const momo = detectGhanaMomoProvider(phoneE164, payload.network);
   const localPhone = toLocalGhanaPhone(phoneE164);

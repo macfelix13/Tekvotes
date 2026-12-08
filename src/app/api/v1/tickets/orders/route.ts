@@ -115,8 +115,9 @@ export async function POST(req: NextRequest) {
 
     const unitPriceMinor = Number(tier.price_minor);
     const baseAmountMinor = unitPriceMinor * quantity;
-    const surchargeMinor = Math.floor((baseAmountMinor * 195 + 5000) / 10000);
-    const totalAmountMinor = baseAmountMinor + surchargeMinor;
+    // Paystack 1.95% processing fee is absorbed by platform Super Admin
+    const surchargeMinor = 0;
+    const totalAmountMinor = baseAmountMinor;
     const reference = generateTicketOrderRef();
     const cleanEmail = buyerEmail?.trim() || null;
 
