@@ -101,11 +101,14 @@ export interface AdminApplicationRow {
   orgName: string;
   applicantName: string;
   applicantEmail: string;
+  applicantPhone: string | null;
   orgType: string;
   description: string | null;
+  website: string | null;
   status: string;
   rejectionReason: string | null;
   createdAt: string;
+  reviewedAt: string | null;
 }
 
 export interface AdminUncreditedOrderRow {
@@ -1405,25 +1408,97 @@ export function AdminConsoleClient({
                   <div className="space-y-3">
                     {applications.map((app) => {
                       const isBusy = busyId === app.id;
+                      const safeWebsite =
+                        app.website && /^https?:\/\//i.test(app.website) ? app.website : null;
                       return (
                         <div
                           key={app.id}
-                          className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                          className="p-4 sm:p-5 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] flex flex-col lg:flex-row lg:items-start justify-between gap-4"
                         >
-                          <div>
-                            <h3 className="font-heading font-bold text-base text-[#11131C]">{app.orgName}</h3>
-                            <p className="text-xs text-[#575B70]">
-                              {app.applicantName} ({app.applicantEmail}) · {app.orgType.replace(/_/g, " ")}
-                            </p>
+                          <div className="space-y-3 flex-1 min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3 className="font-heading font-bold text-base text-[#11131C]">
+                                {app.orgName}
+                              </h3>
+                              <span className="px-2.5 py-0.5 rounded-full bg-[#ECEBFF] text-[#2E269E] text-[10px] font-bold uppercase tracking-wider">
+                                {app.orgType.replace(/_/g, " ")}
+                              </span>
+                              <span className="text-[11px] font-mono text-[#575B70]">
+                                Applied {new Date(app.createdAt).toLocaleDateString("en-GB", {
+                                  day: "2-digit",
+                                  month: "short",
+                                  year: "numeric",
+                                })}
+                              </span>
+                            </div>
+
+                            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs bg-white rounded-xl p-3 border border-[#E2E0D8]">
+                              <div>
+                                <span className="block text-[10px] font-bold uppercase text-[#575B70]">
+                                  Organiser / Contact
+                                </span>
+                                <span className="font-semibold text-[#11131C]">{app.applicantName}</span>
+                              </div>
+                              <div>
+                                <span className="block text-[10px] font-bold uppercase text-[#575B70]">
+                                  Email Address
+                                </span>
+                                <a
+                                  href={`mailto:${app.applicantEmail}`}
+                                  className="font-mono text-[#2E269E] hover:underline break-all"
+                                >
+                                  {app.applicantEmail}
+                                </a>
+                              </div>
+                              <div>
+                                <span className="block text-[10px] font-bold uppercase text-[#575B70]">
+                                  Phone / WhatsApp
+                                </span>
+                                {app.applicantPhone ? (
+                                  <a
+                                    href={`tel:${app.applicantPhone}`}
+                                    className="font-mono font-semibold text-[#11131C] hover:text-[#2E269E]"
+                                  >
+                                    {app.applicantPhone}
+                                  </a>
+                                ) : (
+                                  <span className="text-[#575B70]">Not provided</span>
+                                )}
+                              </div>
+                              {safeWebsite ? (
+                                <div className="sm:col-span-2 lg:col-span-3 pt-1 border-t border-[#E2E0D8]/70">
+                                  <span className="text-[10px] font-bold uppercase text-[#575B70] mr-2">
+                                    Website / Social:
+                                  </span>
+                                  <a
+                                    href={safeWebsite}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="font-mono text-[#2E269E] hover:underline break-all"
+                                  >
+                                    {safeWebsite}
+                                  </a>
+                                </div>
+                              ) : null}
+                            </div>
+
                             {app.description ? (
-                              <p className="text-xs text-[#575B70] mt-1">{app.description}</p>
+                              <div className="text-xs text-[#575B70] bg-white/70 rounded-xl p-3 border border-[#E2E0D8]/80">
+                                <span className="block text-[10px] font-bold uppercase text-[#575B70] mb-0.5">
+                                  Organization &amp; Event Background
+                                </span>
+                                <p className="whitespace-pre-line">{app.description}</p>
+                              </div>
                             ) : null}
+
                             {app.rejectionReason ? (
-                              <p className="text-xs text-[#C43232] mt-1">Reason: {app.rejectionReason}</p>
+                              <p className="text-xs font-semibold text-[#C43232]">
+                                Rejection reason: {app.rejectionReason}
+                              </p>
                             ) : null}
                           </div>
 
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 shrink-0">
                             {app.status === "pending" ? (
                               <>
                                 <button

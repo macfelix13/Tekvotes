@@ -104,7 +104,9 @@ export default async function SuperAdminPage() {
       .limit(1000),
     admin
       .from("organization_applications")
-      .select("id, org_name, applicant_name, applicant_email, org_type, description, status, rejection_reason, created_at")
+      .select(
+        "id, org_name, applicant_name, applicant_email, applicant_phone, org_type, description, website, status, rejection_reason, created_at, reviewed_at"
+      )
       .order("created_at", { ascending: false }),
     admin
       .from("voting_orders")
@@ -226,11 +228,14 @@ export default async function SuperAdminPage() {
     orgName: a.org_name,
     applicantName: a.applicant_name,
     applicantEmail: a.applicant_email,
+    applicantPhone: (a.applicant_phone as string | null) ?? null,
     orgType: a.org_type || "other",
     description: a.description,
+    website: (a.website as string | null) ?? null,
     status: a.status,
     rejectionReason: a.rejection_reason,
     createdAt: a.created_at,
+    reviewedAt: (a.reviewed_at as string | null) ?? null,
   }));
 
   type EvEmbed = { name: string } | { name: string }[] | null;

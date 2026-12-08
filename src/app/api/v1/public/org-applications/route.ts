@@ -227,6 +227,46 @@ export async function POST(req: NextRequest) {
       throw appErr;
     }
 
+    const resendKey = process.env.RESEND_API_KEY;
+    const adminAlertEmail =
+      process.env.ADMIN_ALERT_EMAIL?.trim() ||
+      process.env.SUPPORT_EMAIL?.trim() ||
+      "frametek93@gmail.com";
+    if (resendKey && adminAlertEmail) {
+      const fromEmail = process.env.NOTIFICATIONS_FROM_EMAIL || "onboarding@resend.dev";
+      const appOrigin = (process.env.NEXT_PUBLIC_APP_URL || "https://tekvotes-macfelix13.vercel.app").replace(/\/$/, "");
+      const esc = (s: string) => s.replace(/[<>&"]/g, "");
+      void fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: fromEmail,
+          to: [adminAlertEmail],
+          subject: `New Organiser Application: ${orgName} (${applicantName})`,
+          html: `
+            <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 20px; border: 1px solid #E2E0D8; border-radius: 12px;">
+              <h2 style="color: #11131C; margin-top: 0;">New Organiser Application</h2>
+              <table style="width: 100%; font-size: 13px; border-collapse: collapse;">
+                <tr><td style="padding: 6px 0; color: #575B70;">Organization</td><td style="font-weight: bold;">${esc(orgName)}</td></tr>
+                <tr><td style="padding: 6px 0; color: #575B70;">Competition Type</td><td>${esc((orgType || "beauty_pageant").replace(/_/g, " "))}</td></tr>
+                <tr><td style="padding: 6px 0; color: #575B70;">Website / Social</td><td>${website ? esc(website) : "Not provided"}</td></tr>
+                <tr><td style="padding: 6px 0; color: #575B70;">Organiser Name</td><td style="font-weight: bold;">${esc(applicantName)}</td></tr>
+                <tr><td style="padding: 6px 0; color: #575B70;">Email</td><td>${esc(normalizedEmail)}</td></tr>
+                <tr><td style="padding: 6px 0; color: #575B70;">Phone / WhatsApp</td><td>${phoneE164 ? esc(phoneE164) : "Not provided"}</td></tr>
+                <tr><td style="padding: 6px 0; color: #575B70; vertical-align: top;">Background</td><td>${description ? esc(description) : "Not provided"}</td></tr>
+              </table>
+              <div style="margin-top: 18px;">
+                <a href="${appOrigin}/admin" style="display: inline-block; background: #2E269E; color: #FFFFFF; text-decoration: none; font-weight: bold; font-size: 13px; padding: 10px 18px; border-radius: 8px;">Review in Super Admin Console</a>
+              </div>
+            </div>
+          `,
+        }),
+      }).catch(() => null);
+    }
+
     return NextResponse.json({ success: true, data: appData }, { status: 201 });
   } catch (err: unknown) {
     console.error("org-application persist failed:", err instanceof Error ? err.message : err);
