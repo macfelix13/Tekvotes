@@ -17,6 +17,7 @@ import {
   type AdminContestantRow,
   type AdminEventFundRow,
   type AdminOrgFundRow,
+  type AdminOrganizationRecord,
   type AdminSettlementRow,
   type AdminTicketOrderRow,
   type AdminUncreditedOrderRow,
@@ -88,6 +89,7 @@ export default async function SuperAdminPage() {
     { data: issuedTicketRows },
     { data: auditLogRows },
     { data: profileRows },
+    { data: orgRows },
   ] = await Promise.all([
     admin.from("v_event_funds").select("*"),
     admin
@@ -139,6 +141,12 @@ export default async function SuperAdminPage() {
       .order("at", { ascending: false })
       .limit(250),
     admin.from("profiles").select("id, email, display_name").limit(500),
+    admin
+      .from("organizations")
+      .select(
+        "id, application_id, slug, name, status, owner_user_id, default_currency, contact_email, contact_phone, bio, created_at"
+      )
+      .order("created_at", { ascending: false }),
   ]);
 
   const creditedOrders = (allVoteOrders ?? []).filter((o) => o.status === "credited");
@@ -220,6 +228,35 @@ export default async function SuperAdminPage() {
       totalCommissionMinor: ord.comm,
       pendingEscrowMinor: Number(of.total_earned_pending_minor ?? 0),
       availablePostCloseMinor: Number(of.available_to_settle_minor ?? 0),
+    };
+  });
+
+  const appById = new Map((appRows ?? []).map((a) => [a.id as string, a]));
+  const profileById = new Map((profileRows ?? []).map((p) => [p.id as string, p]));
+
+  const orgRecords: AdminOrganizationRecord[] = (orgRows ?? []).map((o) => {
+    const app = o.application_id ? appById.get(o.application_id as string) : undefined;
+    const ownerProfile = o.owner_user_id ? profileById.get(o.owner_user_id as string) : undefined;
+    return {
+      id: o.id as string,
+      slug: String(o.slug),
+      name: String(o.name),
+      status: String(o.status ?? "approved"),
+      orgType: String(app?.org_type ?? "other"),
+      ownerName: String(app?.applicant_name ?? ownerProfile?.display_name ?? "Organization Owner"),
+      contactEmail:
+        (app?.applicant_email as string | null) ??
+        (o.contact_email as string | null) ??
+        (ownerProfile?.email as string | null) ??
+        null,
+      contactPhone:
+        (app?.applicant_phone as string | null) ??
+        (o.contact_phone as string | null) ??
+        null,
+      website: (app?.website as string | null) ?? null,
+      bio: (o.bio as string | null) ?? (app?.description as string | null) ?? null,
+      eventsCount: eventCountByOrg.get(o.id as string) ?? 0,
+      createdAt: String(o.created_at),
     };
   });
 
@@ -478,6 +515,7 @@ export default async function SuperAdminPage() {
       adminEmail={user.email ?? "super_admin"}
       eventFunds={eventFunds}
       orgFunds={orgFunds}
+      orgRecords={orgRecords}
       applications={applications}
       uncreditedOrders={uncreditedOrders}
       categories={categories}

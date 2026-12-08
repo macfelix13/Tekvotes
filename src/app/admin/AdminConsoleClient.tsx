@@ -96,6 +96,21 @@ export interface AdminOrgFundRow {
   availablePostCloseMinor: number;
 }
 
+export interface AdminOrganizationRecord {
+  id: string;
+  slug: string;
+  name: string;
+  status: string;
+  orgType: string;
+  ownerName: string;
+  contactEmail: string | null;
+  contactPhone: string | null;
+  website: string | null;
+  bio: string | null;
+  eventsCount: number;
+  createdAt: string;
+}
+
 export interface AdminApplicationRow {
   id: string;
   orgName: string;
@@ -177,6 +192,7 @@ interface AdminConsoleProps {
   adminEmail: string;
   eventFunds: AdminEventFundRow[];
   orgFunds: AdminOrgFundRow[];
+  orgRecords?: AdminOrganizationRecord[];
   applications: AdminApplicationRow[];
   uncreditedOrders: AdminUncreditedOrderRow[];
   categories: AdminCategoryRow[];
@@ -202,6 +218,7 @@ export function AdminConsoleClient({
   adminEmail,
   eventFunds,
   orgFunds,
+  orgRecords = [],
   applications,
   uncreditedOrders,
   categories,
@@ -216,7 +233,7 @@ export function AdminConsoleClient({
 }: AdminConsoleProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<
-    "treasury" | "analytics" | "tickets" | "contestants" | "approvals" | "refunds" | "audit" | "cms"
+    "treasury" | "analytics" | "tickets" | "contestants" | "orgs" | "approvals" | "refunds" | "audit" | "cms"
   >("treasury");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
@@ -655,6 +672,7 @@ export function AdminConsoleClient({
                     { id: "analytics", label: "Platform Analytics", Icon: BarChart3 },
                     { id: "tickets", label: `Ticket Sales Ledger (${ticketOrders.length})`, Icon: Ticket },
                     { id: "contestants", label: `Contestants & Profiles (${contestants.length})`, Icon: Users },
+                    { id: "orgs", label: `Organisers & Records (${orgRecords.length})`, Icon: Building2 },
                     {
                       id: "approvals",
                       label: `Approvals (${pendingApps.length + eventsNeedingAttention.length})`,
@@ -1070,25 +1088,37 @@ export function AdminConsoleClient({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#E2E0D8]">
-                      {orgFunds.map((of) => (
-                        <tr key={of.organizationId} className="hover:bg-[#F7F6F2]">
-                          <td className="py-3.5 px-4 font-bold text-[#11131C] flex items-center gap-2">
-                            <Building2 className="w-4 h-4 text-[#2E269E]" />
-                            {of.orgName}
-                          </td>
-                          <td className="py-3.5 px-4">{of.eventsCount}</td>
-                          <td className="py-3.5 px-4 font-mono">{fmtGhs(of.totalBaseVotesMinor, of.currency)}</td>
-                          <td className="py-3.5 px-4 font-mono text-[#2E269E] font-semibold">
-                            {fmtGhs(of.totalCommissionMinor, of.currency)}
-                          </td>
-                          <td className="py-3.5 px-4 font-mono text-[#A36E0A] font-semibold">
-                            {fmtGhs(of.pendingEscrowMinor, of.currency)}
-                          </td>
-                          <td className="py-3.5 px-4 text-right font-mono font-extrabold text-[#0D8A5B]">
-                            {fmtGhs(of.availablePostCloseMinor, of.currency)}
-                          </td>
-                        </tr>
-                      ))}
+                      {orgFunds.map((of) => {
+                        const rec = orgRecords.find((r) => r.id === of.organizationId);
+                        return (
+                          <tr key={of.organizationId} className="hover:bg-[#F7F6F2]">
+                            <td className="py-3.5 px-4">
+                              <div className="font-bold text-[#11131C] flex items-center gap-2">
+                                <Building2 className="w-4 h-4 text-[#2E269E] shrink-0" />
+                                <span>{of.orgName}</span>
+                              </div>
+                              {rec ? (
+                                <div className="text-[11px] text-[#575B70] mt-0.5 pl-6">
+                                  {rec.ownerName}
+                                  {rec.contactEmail ? ` · ${rec.contactEmail}` : ""}
+                                  {rec.contactPhone ? ` · ${rec.contactPhone}` : ""}
+                                </div>
+                              ) : null}
+                            </td>
+                            <td className="py-3.5 px-4">{of.eventsCount}</td>
+                            <td className="py-3.5 px-4 font-mono">{fmtGhs(of.totalBaseVotesMinor, of.currency)}</td>
+                            <td className="py-3.5 px-4 font-mono text-[#2E269E] font-semibold">
+                              {fmtGhs(of.totalCommissionMinor, of.currency)}
+                            </td>
+                            <td className="py-3.5 px-4 font-mono text-[#A36E0A] font-semibold">
+                              {fmtGhs(of.pendingEscrowMinor, of.currency)}
+                            </td>
+                            <td className="py-3.5 px-4 text-right font-mono font-extrabold text-[#0D8A5B]">
+                              {fmtGhs(of.availablePostCloseMinor, of.currency)}
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -1389,6 +1419,140 @@ export function AdminConsoleClient({
                 </table>
               </div>
             </div>
+            </div>
+          )}
+
+          {activeTab === "orgs" && (
+            <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-5 shadow-xs">
+              <div className="border-b border-[#E2E0D8] pb-4">
+                <span className="text-xs font-bold uppercase text-[#2E269E] flex items-center gap-1.5">
+                  <Building2 className="w-4 h-4" /> Tenant Directory (public.organizations)
+                </span>
+                <h2 className="font-heading font-bold text-lg text-[#11131C] mt-0.5">
+                  Organizations &amp; Organiser Records ({orgRecords.length})
+                </h2>
+              </div>
+
+              {orgRecords.length === 0 ? (
+                <p className="text-sm text-[#575B70]">No organizations registered yet.</p>
+              ) : (
+                <div className="space-y-3">
+                  {orgRecords.map((orgRec) => {
+                    const safeWebsite =
+                      orgRec.website && /^https?:\/\//i.test(orgRec.website) ? orgRec.website : null;
+                    return (
+                      <div
+                        key={orgRec.id}
+                        className="p-4 sm:p-5 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] space-y-3"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="font-heading font-bold text-base text-[#11131C]">
+                              {orgRec.name}
+                            </h3>
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#ECEBFF] text-[#2E269E] text-[10px] font-bold uppercase tracking-wider">
+                              {orgRec.orgType.replace(/_/g, " ")}
+                            </span>
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                orgRec.status === "approved"
+                                  ? "bg-[#E6F6EF] text-[#0D8A5B]"
+                                  : "bg-[#FDF5E2] text-[#A36E0A]"
+                              }`}
+                            >
+                              {orgRec.status}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-3 text-xs">
+                            <span className="font-mono text-[#575B70]">
+                              {orgRec.eventsCount} event{orgRec.eventsCount === 1 ? "" : "s"}
+                            </span>
+                            <Link
+                              href={`/organisers/${orgRec.slug}`}
+                              target="_blank"
+                              className="font-semibold text-[#2E269E] hover:underline"
+                            >
+                              Public Page →
+                            </Link>
+                          </div>
+                        </div>
+
+                        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs bg-white rounded-xl p-3 border border-[#E2E0D8]">
+                          <div>
+                            <span className="block text-[10px] font-bold uppercase text-[#575B70]">
+                              Organiser / Owner
+                            </span>
+                            <span className="font-semibold text-[#11131C]">{orgRec.ownerName}</span>
+                          </div>
+                          <div>
+                            <span className="block text-[10px] font-bold uppercase text-[#575B70]">
+                              Email Address
+                            </span>
+                            {orgRec.contactEmail ? (
+                              <a
+                                href={`mailto:${orgRec.contactEmail}`}
+                                className="font-mono text-[#2E269E] hover:underline break-all"
+                              >
+                                {orgRec.contactEmail}
+                              </a>
+                            ) : (
+                              <span className="text-[#575B70]">Not set</span>
+                            )}
+                          </div>
+                          <div>
+                            <span className="block text-[10px] font-bold uppercase text-[#575B70]">
+                              Phone / WhatsApp
+                            </span>
+                            {orgRec.contactPhone ? (
+                              <a
+                                href={`tel:${orgRec.contactPhone}`}
+                                className="font-mono font-semibold text-[#11131C] hover:text-[#2E269E]"
+                              >
+                                {orgRec.contactPhone}
+                              </a>
+                            ) : (
+                              <span className="text-[#575B70]">Not set</span>
+                            )}
+                          </div>
+                          <div>
+                            <span className="block text-[10px] font-bold uppercase text-[#575B70]">
+                              Registered
+                            </span>
+                            <span className="font-mono text-[#11131C]">
+                              {new Date(orgRec.createdAt).toLocaleDateString("en-GB", {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric",
+                              })}
+                            </span>
+                          </div>
+                          {safeWebsite ? (
+                            <div className="sm:col-span-2 lg:col-span-4 pt-1 border-t border-[#E2E0D8]/70">
+                              <span className="text-[10px] font-bold uppercase text-[#575B70] mr-2">
+                                Website / Social:
+                              </span>
+                              <a
+                                href={safeWebsite}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-mono text-[#2E269E] hover:underline break-all"
+                              >
+                                {safeWebsite}
+                              </a>
+                            </div>
+                          ) : null}
+                        </div>
+
+                        {orgRec.bio ? (
+                          <p className="text-xs text-[#575B70] bg-white/70 rounded-xl p-3 border border-[#E2E0D8]/80 whitespace-pre-line">
+                            {orgRec.bio}
+                          </p>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
 
