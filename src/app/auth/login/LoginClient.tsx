@@ -151,17 +151,22 @@ function LoginFormContent() {
   };
 
   return (
-    <div className="w-full max-w-md mx-auto bg-white rounded-2xl p-6 sm:p-8 border border-[#E2E0D8] shadow-sm space-y-6">
-      <div className="space-y-1.5">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-[#2E269E]">
-          Account Access
-        </span>
-        <h1 className="font-heading font-extrabold text-2xl text-[#11131C]">
-          Sign in to TekVotes
-        </h1>
-        <p className="text-xs text-[#575B70]">
-          Organisers, Judges, and Platform Administrators
-        </p>
+    <div className="w-full space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E2E0D8]">
+        <div>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#2E269E]">
+            Account Access
+          </span>
+          <h1 className="font-heading font-extrabold text-2xl text-[#11131C]">
+            Sign in to TekVotes
+          </h1>
+          <p className="text-xs text-[#575B70]">
+            Organisers, Judges, and Platform Administrators
+          </p>
+        </div>
+        <Link href="/apply" className="text-xs font-semibold text-[#2E269E] hover:underline">
+          New Organiser? Sign Up →
+        </Link>
       </div>
 
       <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8]">
@@ -306,12 +311,12 @@ function LoginFormContent() {
         </form>
       )}
 
-      <div className="pt-5 border-t border-[#E2E0D8] flex items-center justify-between text-xs text-[#575B70]">
+      <div className="pt-4 border-t border-[#E2E0D8] flex flex-wrap items-center justify-between gap-2 text-xs text-[#575B70]">
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck className="w-4 h-4 text-[#0D8A5B]" /> Encrypted Session
         </span>
-        <Link href="/apply" className="font-semibold text-[#2E269E] hover:underline">
-          New Organiser? Sign Up →
+        <Link href="/competitions" className="font-semibold text-[#575B70] hover:text-[#11131C]">
+          Browse Competitions →
         </Link>
       </div>
     </div>
@@ -322,42 +327,42 @@ export function LoginClient({ authLoginImageUrl }: { authLoginImageUrl: string }
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F6F2]">
       <Navbar />
-      <main className="flex-1 grid lg:grid-cols-12">
-        <section className="lg:col-span-6 relative bg-[#11131C] text-white overflow-hidden min-h-[240px] lg:min-h-[calc(100vh-4rem)] flex flex-col justify-end p-6 sm:p-10 lg:p-12">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={authLoginImageUrl}
-            alt="TekVotes Ghana events and live awards"
-            className="absolute inset-0 w-full h-full object-cover opacity-55"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#11131C] via-[#11131C]/70 to-[#11131C]/30" />
-
-          <div className="relative z-10 max-w-lg space-y-4">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] font-bold uppercase tracking-wider text-[#EAB338]">
-              TekVotes Operations Portal
-            </span>
-            <h2 className="font-heading font-extrabold text-2xl sm:text-4xl leading-tight text-white">
-              Manage live votes, QR box office, and post-close payouts.
-            </h2>
-            <p className="text-sm text-[#D9DBEA] leading-relaxed hidden sm:block">
-              Sign in with your password or one-time email link to access your organiser workspace, judge scorecard, or Super Admin console.
-            </p>
-            <div className="hidden sm:flex flex-wrap gap-4 pt-2 text-xs text-[#D9DBEA]">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#0D8A5B]" /> Audited Paystack Ledger
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#0D8A5B]" /> Role-Based Team Access
-              </span>
+      <main className="flex-1 flex items-center justify-center py-6 sm:py-10 px-4 sm:px-6">
+        <div className="w-full max-w-4xl bg-white rounded-3xl border border-[#E2E0D8] shadow-xl overflow-hidden grid md:grid-cols-12">
+          <section className="md:col-span-5 bg-[#11131C] text-white p-5 sm:p-6 flex flex-col justify-between gap-4">
+            <div className="rounded-2xl overflow-hidden border border-white/10 bg-[#181B28] aspect-[16/10] md:aspect-square">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={authLoginImageUrl}
+                alt="TekVotes Ghana events and live awards"
+                className="w-full h-full object-cover"
+              />
             </div>
-          </div>
-        </section>
 
-        <section className="lg:col-span-6 flex items-center justify-center py-10 px-4 sm:px-8">
-          <Suspense fallback={<div className="text-sm text-[#575B70]">Loading sign-in form...</div>}>
-            <LoginFormContent />
-          </Suspense>
-        </section>
+            <div className="space-y-2.5">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-bold uppercase tracking-wider text-[#EAB338]">
+                TekVotes Operations Portal
+              </span>
+              <h2 className="font-heading font-extrabold text-lg sm:text-xl leading-snug text-white">
+                Manage live votes, QR box office &amp; post-close payouts.
+              </h2>
+              <div className="hidden sm:flex flex-wrap gap-3 pt-1 text-[11px] text-[#D9DBEA]">
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#0D8A5B]" /> Audited Ledger
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#0D8A5B]" /> Role-Based Access
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <section className="md:col-span-7 p-6 sm:p-8 flex items-center">
+            <Suspense fallback={<div className="text-sm text-[#575B70]">Loading sign-in form...</div>}>
+              <LoginFormContent />
+            </Suspense>
+          </section>
+        </div>
       </main>
     </div>
   );

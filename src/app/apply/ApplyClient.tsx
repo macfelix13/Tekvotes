@@ -74,39 +74,41 @@ export function ApplyClient({ authSignupImageUrl }: { authSignupImageUrl: string
     <div className="min-h-screen flex flex-col bg-[#F7F6F2]">
       <Navbar />
 
-      <main className="flex-1 grid lg:grid-cols-12">
-        <section className="lg:col-span-5 relative bg-[#11131C] text-white overflow-hidden min-h-[240px] lg:min-h-[calc(100vh-4rem)] flex flex-col justify-end p-6 sm:p-10 lg:p-12">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={authSignupImageUrl}
-            alt="Host verified voting competitions and ticketed events on TekVotes"
-            className="absolute inset-0 w-full h-full object-cover opacity-55"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#11131C] via-[#11131C]/75 to-[#11131C]/30" />
-
-          <div className="relative z-10 max-w-md space-y-4">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] font-bold uppercase tracking-wider text-[#EAB338]">
-              Organiser Sign Up
-            </span>
-            <h1 className="font-heading text-2xl sm:text-4xl font-extrabold leading-tight text-white">
-              Apply to host events on TekVotes
-            </h1>
-            <p className="text-sm text-[#D9DBEA] leading-relaxed hidden sm:block">
-              Account setup and event creation are free. TekVotes deducts a percentage commission only from paid votes and tickets collected.
-            </p>
-            <div className="hidden sm:flex flex-wrap gap-4 pt-2 text-xs text-[#D9DBEA]">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#0D8A5B]" /> MoMo, Card &amp; USSD Rails
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#0D8A5B]" /> QR Gate Check-In Included
-              </span>
+      <main className="flex-1 flex items-center justify-center py-6 sm:py-10 px-4 sm:px-6">
+        <div className="w-full max-w-5xl bg-white rounded-3xl border border-[#E2E0D8] shadow-xl overflow-hidden grid lg:grid-cols-12">
+          <section className="lg:col-span-5 bg-[#11131C] text-white p-5 sm:p-7 flex flex-col justify-between gap-5">
+            <div className="rounded-2xl overflow-hidden border border-white/10 bg-[#181B28] aspect-[16/10] lg:aspect-square">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={authSignupImageUrl}
+                alt="Host verified voting competitions and ticketed events on TekVotes"
+                className="w-full h-full object-cover"
+              />
             </div>
-          </div>
-        </section>
 
-        <section className="lg:col-span-7 flex items-center justify-center py-8 sm:py-12 px-4 sm:px-8 lg:px-12">
-          <div className="w-full max-w-2xl bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-[#E2E0D8]">
+            <div className="space-y-3">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-bold uppercase tracking-wider text-[#EAB338]">
+                Organiser Sign Up
+              </span>
+              <h1 className="font-heading text-xl sm:text-2xl font-extrabold leading-snug text-white">
+                Apply to host events on TekVotes
+              </h1>
+              <p className="text-xs sm:text-sm text-[#D9DBEA] leading-relaxed">
+                Account setup and event creation are free. TekVotes deducts commission only from paid votes and tickets collected.
+              </p>
+              <div className="hidden sm:flex flex-wrap gap-3 pt-1 text-[11px] text-[#D9DBEA]">
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#0D8A5B]" /> MoMo, Card &amp; USSD
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#0D8A5B]" /> QR Gate Check-In
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <section className="lg:col-span-7 p-6 sm:p-8 flex items-center">
+            <div className="w-full">
             {status === "success" ? (
               <div className="text-center py-8 space-y-4">
                 <div className="w-14 h-14 rounded-full bg-[#0D8A5B]/10 text-[#0D8A5B] flex items-center justify-center mx-auto">
@@ -325,8 +327,9 @@ export function ApplyClient({ authSignupImageUrl }: { authSignupImageUrl: string
                 </button>
               </form>
             )}
-          </div>
-        </section>
+            </div>
+          </section>
+        </div>
       </main>
     </div>
   );
