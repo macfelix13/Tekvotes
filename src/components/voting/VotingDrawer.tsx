@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { NativeMomoPromptCard } from "@/components/payments/NativeMomoPromptCard";
+import { openPaystackInlineCheckout } from "@/lib/paystack-inline";
 import {
   X,
   ShieldCheck,
@@ -146,16 +147,31 @@ export function VotingDrawer({
         return;
       }
 
-      if (!data.authorizationUrl) {
+      if (!data.accessCode && !data.authorizationUrl) {
         setErrorMsg(
           data?.message || "Unable to start checkout. No payment was taken.",
         );
         return;
       }
 
-      setOrderRef(data.reference);
-      setCheckoutUrl(data.authorizationUrl);
-      window.location.assign(data.authorizationUrl);
+      setOrderRef(String(data.reference));
+      const openedInline = await openPaystackInlineCheckout({
+        accessCode: data.accessCode ? String(data.accessCode) : null,
+        authorizationUrl: data.authorizationUrl ? String(data.authorizationUrl) : null,
+        reference: String(data.reference),
+        onSuccess: (verifiedRef) => {
+          window.location.assign(`/verify?ref=${encodeURIComponent(verifiedRef)}`);
+        },
+        onCancel: () => {
+          setErrorMsg("Card payment window was closed before completing payment.");
+        },
+        onError: (msg) => {
+          setErrorMsg(msg || "Unable to complete card payment.");
+        },
+      });
+      if (!openedInline && data.authorizationUrl) {
+        setCheckoutUrl(String(data.authorizationUrl));
+      }
     } catch {
       setErrorMsg(
         "Network error starting checkout. No payment was taken. Please try again.",

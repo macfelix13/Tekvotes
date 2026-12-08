@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { PublicTicketTier } from "@/lib/public-events";
 import { NativeMomoPromptCard } from "@/components/payments/NativeMomoPromptCard";
+import { openPaystackInlineCheckout } from "@/lib/paystack-inline";
 import { X, Ticket, ShieldCheck, Smartphone, CreditCard, Loader2, Minus, Plus } from "lucide-react";
 
 interface TicketCheckoutDrawerProps {
@@ -83,12 +84,28 @@ export function TicketCheckoutDrawer({
         setSubmitting(false);
         return;
       }
-      if (!data?.authorizationUrl) {
+      if (!data?.accessCode && !data?.authorizationUrl) {
         setErrorMsg(data?.message || "Unable to initialize ticket checkout.");
         setSubmitting(false);
         return;
       }
-      window.location.href = data.authorizationUrl as string;
+      await openPaystackInlineCheckout({
+        accessCode: data.accessCode ? String(data.accessCode) : null,
+        authorizationUrl: data.authorizationUrl ? String(data.authorizationUrl) : null,
+        reference: String(data.reference),
+        onSuccess: (verifiedRef) => {
+          window.location.assign(`/verify?ref=${encodeURIComponent(verifiedRef)}`);
+        },
+        onCancel: () => {
+          setErrorMsg("Card payment window was closed before completing payment.");
+          setSubmitting(false);
+        },
+        onError: (msg) => {
+          setErrorMsg(msg || "Unable to complete card payment.");
+          setSubmitting(false);
+        },
+      });
+      setSubmitting(false);
     } catch {
       setErrorMsg("Network error connecting to payment service.");
       setSubmitting(false);
