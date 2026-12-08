@@ -45,8 +45,21 @@ export function AdminCmsPanel({
   );
   const [savingSettings, setSavingSettings] = useState(false);
   const [uploadingHero, setUploadingHero] = useState(false);
+  const [uploadingAuthLogin, setUploadingAuthLogin] = useState(false);
+  const [uploadingAuthSignup, setUploadingAuthSignup] = useState(false);
   const [heroCheck, setHeroCheck] = useState<ImageInspectionResult | null>(null);
   const [logoCheck, setLogoCheck] = useState<ImageInspectionResult | null>(null);
+
+  const AUTH_ASSET_PRESETS = [
+    { label: "Awards Gala", url: "/images/hero-awards.jpg" },
+    { label: "Pageant Crown", url: "/images/hero-pageant.jpg" },
+    { label: "Voter App", url: "/images/hero-voter.jpg" },
+    { label: "Live Tickets", url: "/images/hero-tickets.jpg" },
+    { label: "B2B Organiser Pitch", url: "/images/brand/10_TekVotes_B2B_Organizer_Pitch_Flyer.jpg" },
+    { label: "Default Cover", url: "/images/brand/07_TekVotes_Default_Event_Cover_Banner.jpg" },
+    { label: "Tickets Flyer", url: "/images/brand/19_TekVotes_Event_Tickets_Promo_Flyer.jpg" },
+    { label: "Master Promo", url: "/images/brand/TekVotes_Master_B2C_Promo_Flyer.jpg" },
+  ];
 
   // Marquee new/edit state
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
@@ -454,6 +467,131 @@ export function AdminCmsPanel({
                   ) : null}
                 </div>
               ))}
+            </div>
+          </div>
+
+          {/* Split-Screen Auth Pages (Log In & Sign Up) */}
+          <div className="pt-4 border-t border-[#E2E0D8] space-y-4">
+            <div>
+              <span className="text-xs font-bold uppercase text-[#2E269E]">Split-Screen Auth Visuals</span>
+              <h3 className="font-heading font-bold text-base text-[#11131C]">
+                Log In (/auth/login) &amp; Organiser Sign Up (/apply) Split-Screen Images
+              </h3>
+              <p className="text-[11px] text-[#575B70]">
+                Pick from built-in TekVotes assets or upload a custom photo for the left visual panel on both Log In and Sign Up pages.
+              </p>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-5">
+              {/* Log In Image */}
+              <div className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-xs text-[#11131C] uppercase">Log In Page Image</span>
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2E269E] text-white font-bold text-[11px] hover:bg-[#221B7A] cursor-pointer">
+                    {uploadingAuthLogin ? <Loader2 className="w-3 h-3 animate-spin" /> : <Upload className="w-3 h-3" />}
+                    <span>{uploadingAuthLogin ? "Uploading..." : "Upload"}</span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      disabled={uploadingAuthLogin}
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) {
+                          void handleUploadImage(
+                            f,
+                            "heroSlide",
+                            setHeroCheck,
+                            (url) => updateField("authLoginImageUrl", url),
+                            setUploadingAuthLogin
+                          );
+                        }
+                        e.target.value = "";
+                      }}
+                      className="sr-only"
+                    />
+                  </label>
+                </div>
+                <div className="rounded-xl overflow-hidden border border-[#E2E0D8] bg-[#11131C] aspect-[16/10]">
+                  <img
+                    src={form.authLoginImageUrl}
+                    alt="Log in split-screen preview"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <select
+                  value={
+                    AUTH_ASSET_PRESETS.some((p) => p.url === form.authLoginImageUrl)
+                      ? form.authLoginImageUrl
+                      : ""
+                  }
+                  onChange={(e) => {
+                    if (e.target.value) updateField("authLoginImageUrl", e.target.value);
+                  }}
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E0D8] text-xs font-medium text-[#11131C]"
+                >
+                  <option value="">Custom uploaded image</option>
+                  {AUTH_ASSET_PRESETS.map((p) => (
+                    <option key={`login-${p.url}`} value={p.url}>
+                      Asset: {p.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Sign Up Image */}
+              <div className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-xs text-[#11131C] uppercase">Sign Up Page Image</span>
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2E269E] text-white font-bold text-[11px] hover:bg-[#221B7A] cursor-pointer">
+                    {uploadingAuthSignup ? <Loader2 className="w-3 h-3 animate-spin" /> : <Upload className="w-3 h-3" />}
+                    <span>{uploadingAuthSignup ? "Uploading..." : "Upload"}</span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      disabled={uploadingAuthSignup}
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) {
+                          void handleUploadImage(
+                            f,
+                            "heroSlide",
+                            setHeroCheck,
+                            (url) => updateField("authSignupImageUrl", url),
+                            setUploadingAuthSignup
+                          );
+                        }
+                        e.target.value = "";
+                      }}
+                      className="sr-only"
+                    />
+                  </label>
+                </div>
+                <div className="rounded-xl overflow-hidden border border-[#E2E0D8] bg-[#11131C] aspect-[16/10]">
+                  <img
+                    src={form.authSignupImageUrl}
+                    alt="Sign up split-screen preview"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <select
+                  value={
+                    AUTH_ASSET_PRESETS.some((p) => p.url === form.authSignupImageUrl)
+                      ? form.authSignupImageUrl
+                      : ""
+                  }
+                  onChange={(e) => {
+                    if (e.target.value) updateField("authSignupImageUrl", e.target.value);
+                  }}
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#E2E0D8] text-xs font-medium text-[#11131C]"
+                >
+                  <option value="">Custom uploaded image</option>
+                  {AUTH_ASSET_PRESETS.map((p) => (
+                    <option key={`signup-${p.url}`} value={p.url}>
+                      Asset: {p.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
         </div>

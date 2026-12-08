@@ -26,6 +26,8 @@ export interface PlatformCmsSettings {
   supportAddress: string;
   footerTagline: string;
   footerCopyright: string;
+  authLoginImageUrl: string;
+  authSignupImageUrl: string;
 }
 
 export interface PlatformMarqueeItemRow {
@@ -74,6 +76,8 @@ export const DEFAULT_CMS_SETTINGS: PlatformCmsSettings = {
   footerTagline:
     "Digital voting, event ticketing, and awards management for Ghana.",
   footerCopyright: "© 2026 TekVotes Ghana Ltd. All rights reserved.",
+  authLoginImageUrl: "/images/hero-awards.jpg",
+  authSignupImageUrl: "/images/brand/10_TekVotes_B2B_Organizer_Pitch_Flyer.jpg",
 };
 
 function anonClient() {
@@ -136,6 +140,12 @@ export function mapCmsRow(row: Record<string, unknown> | null | undefined): Plat
     supportAddress: String(row.support_address ?? DEFAULT_CMS_SETTINGS.supportAddress),
     footerTagline: String(row.footer_tagline ?? DEFAULT_CMS_SETTINGS.footerTagline),
     footerCopyright: String(row.footer_copyright ?? DEFAULT_CMS_SETTINGS.footerCopyright),
+    authLoginImageUrl: String(
+      row.auth_login_image_url || DEFAULT_CMS_SETTINGS.authLoginImageUrl
+    ).trim(),
+    authSignupImageUrl: String(
+      row.auth_signup_image_url || DEFAULT_CMS_SETTINGS.authSignupImageUrl
+    ).trim(),
   };
 }
 

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireApiSuperAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -43,6 +44,8 @@ const CmsPatchSchema = z.object({
   supportAddress: z.string().trim().min(2).max(240).optional(),
   footerTagline: z.string().trim().min(2).max(300).optional(),
   footerCopyright: z.string().trim().min(2).max(200).optional(),
+  authLoginImageUrl: safeMediaUrlSchema.optional(),
+  authSignupImageUrl: safeMediaUrlSchema.optional(),
 });
 
 export async function GET() {
@@ -100,6 +103,8 @@ export async function PATCH(req: NextRequest) {
   if (d.supportAddress !== undefined) updates.support_address = d.supportAddress;
   if (d.footerTagline !== undefined) updates.footer_tagline = d.footerTagline;
   if (d.footerCopyright !== undefined) updates.footer_copyright = d.footerCopyright;
+  if (d.authLoginImageUrl !== undefined) updates.auth_login_image_url = d.authLoginImageUrl;
+  if (d.authSignupImageUrl !== undefined) updates.auth_signup_image_url = d.authSignupImageUrl;
 
   const admin = createAdminClient();
   const { data: saved, error } = await admin
@@ -112,6 +117,10 @@ export async function PATCH(req: NextRequest) {
     console.error("CMS update failed:", error.message);
     return NextResponse.json({ error: "CMS_UPDATE_FAILED", message: "Failed to save CMS settings." }, { status: 500 });
   }
+
+  revalidatePath("/");
+  revalidatePath("/auth/login");
+  revalidatePath("/apply");
 
   return NextResponse.json({ settings: mapCmsRow(saved as Record<string, unknown>) });
 }
