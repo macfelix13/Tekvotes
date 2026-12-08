@@ -15,7 +15,7 @@ declare global {
 
 let inlineScriptPromise: Promise<void> | null = null;
 
-function loadPaystackInlineScript(): Promise<void> {
+export function preloadPaystackInlineScript(): Promise<void> {
   if (typeof window === "undefined") {
     return Promise.reject(new Error("Window unavailable"));
   }
@@ -35,10 +35,22 @@ function loadPaystackInlineScript(): Promise<void> {
         resolve();
         return;
       }
-      existing.addEventListener("load", () => resolve(), { once: true });
-      existing.addEventListener("error", () => reject(new Error("Failed to load Paystack script")), {
-        once: true,
-      });
+      existing.addEventListener(
+        "load",
+        () => {
+          existing.dataset.loaded = "true";
+          resolve();
+        },
+        { once: true },
+      );
+      existing.addEventListener(
+        "error",
+        () => {
+          inlineScriptPromise = null;
+          reject(new Error("Failed to load Paystack script"));
+        },
+        { once: true },
+      );
       return;
     }
 
@@ -61,41 +73,45 @@ function loadPaystackInlineScript(): Promise<void> {
 
 export async function openPaystackInlineCheckout(params: {
   accessCode?: string | null;
-  authorizationUrl?: string | null;
   reference: string;
   onSuccess: (verifiedRef: string) => void;
   onCancel?: () => void;
   onError?: (message: string) => void;
 }): Promise<boolean> {
   const accessCode = params.accessCode?.trim();
-  if (accessCode) {
-    try {
-      await loadPaystackInlineScript();
-      if (window.PaystackPop) {
-        const popup = new window.PaystackPop();
-        popup.resumeTransaction(accessCode, {
-          onSuccess: (tx) => {
-            params.onSuccess(tx?.reference || params.reference);
-          },
-          onCancel: () => {
-            params.onCancel?.();
-          },
-          onError: (err) => {
-            params.onError?.(err?.message || "Payment could not be completed.");
-          },
-        });
-        return true;
-      }
-    } catch {
-      // Fall through to authorizationUrl fallback if inline script is blocked
-    }
-  }
-
-  if (params.authorizationUrl) {
-    window.location.assign(params.authorizationUrl);
+  if (!accessCode) {
+    params.onError?.("Missing payment access code. Please try again.");
     return false;
   }
 
-  params.onError?.("Unable to open card checkout.");
-  return false;
+  try {
+    await preloadPaystackInlineScript();
+    if (!window.PaystackPop) {
+      params.onError?.(
+        "Card payment modal could not load (js.paystack.co may be blocked by an adblocker). Please allow it or use Mobile Money.",
+      );
+      return false;
+    }
+
+    const popup = new window.PaystackPop();
+    popup.resumeTransaction(accessCode, {
+      onSuccess: (tx) => {
+        params.onSuccess(tx?.reference || params.reference);
+      },
+      onCancel: () => {
+        params.onCancel?.();
+      },
+      onError: (err) => {
+        params.onError?.(err?.message || "Card payment could not be completed.");
+      },
+    });
+    return true;
+  } catch (err) {
+    params.onError?.(
+      err instanceof Error
+        ? err.message
+        : "Card payment modal could not open. Please disable adblockers or use Mobile Money.",
+    );
+    return false;
+  }
 }

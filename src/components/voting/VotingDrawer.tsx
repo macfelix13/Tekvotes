@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NativeMomoPromptCard } from "@/components/payments/NativeMomoPromptCard";
-import { openPaystackInlineCheckout } from "@/lib/paystack-inline";
+import { openPaystackInlineCheckout, preloadPaystackInlineScript } from "@/lib/paystack-inline";
 import {
   X,
   ShieldCheck,
@@ -68,6 +68,10 @@ export function VotingDrawer({
     chargeStatus: string;
     displayText: string;
   } | null>(null);
+
+  useEffect(() => {
+    void preloadPaystackInlineScript().catch(() => null);
+  }, []);
 
   if (!contestant) return null;
 
@@ -147,17 +151,16 @@ export function VotingDrawer({
         return;
       }
 
-      if (!data.accessCode && !data.authorizationUrl) {
+      if (!data.accessCode) {
         setErrorMsg(
-          data?.message || "Unable to start checkout. No payment was taken.",
+          data?.message || "Unable to start card checkout. No payment was taken.",
         );
         return;
       }
 
       setOrderRef(String(data.reference));
-      const openedInline = await openPaystackInlineCheckout({
-        accessCode: data.accessCode ? String(data.accessCode) : null,
-        authorizationUrl: data.authorizationUrl ? String(data.authorizationUrl) : null,
+      await openPaystackInlineCheckout({
+        accessCode: String(data.accessCode),
         reference: String(data.reference),
         onSuccess: (verifiedRef) => {
           window.location.assign(`/verify?ref=${encodeURIComponent(verifiedRef)}`);
@@ -169,9 +172,6 @@ export function VotingDrawer({
           setErrorMsg(msg || "Unable to complete card payment.");
         },
       });
-      if (!openedInline && data.authorizationUrl) {
-        setCheckoutUrl(String(data.authorizationUrl));
-      }
     } catch {
       setErrorMsg(
         "Network error starting checkout. No payment was taken. Please try again.",
@@ -581,7 +581,11 @@ export function VotingDrawer({
                     </span>
                   </>
                 ) : (
-                  <span>Pay GHS {totalAmount.toFixed(2)}</span>
+                  <span>
+                    {paymentMode === "card"
+                      ? `Enter Card Details & Pay GHS ${totalAmount.toFixed(2)}`
+                      : `Pay GHS ${totalAmount.toFixed(2)}`}
+                  </span>
                 )}
               </button>
             </>

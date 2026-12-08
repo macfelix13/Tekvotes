@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { PublicTicketTier } from "@/lib/public-events";
 import { NativeMomoPromptCard } from "@/components/payments/NativeMomoPromptCard";
-import { openPaystackInlineCheckout } from "@/lib/paystack-inline";
+import { openPaystackInlineCheckout, preloadPaystackInlineScript } from "@/lib/paystack-inline";
 import { X, Ticket, ShieldCheck, Smartphone, CreditCard, Loader2, Minus, Plus } from "lucide-react";
 
 interface TicketCheckoutDrawerProps {
@@ -36,6 +36,10 @@ export function TicketCheckoutDrawer({
     chargeStatus: string;
     displayText: string;
   } | null>(null);
+
+  useEffect(() => {
+    void preloadPaystackInlineScript().catch(() => null);
+  }, []);
 
   const activeTier = tiers.find((t) => t.id === selectedTierId) ?? tiers[0];
   if (!activeTier) return null;
@@ -84,14 +88,13 @@ export function TicketCheckoutDrawer({
         setSubmitting(false);
         return;
       }
-      if (!data?.accessCode && !data?.authorizationUrl) {
-        setErrorMsg(data?.message || "Unable to initialize ticket checkout.");
+      if (!data?.accessCode) {
+        setErrorMsg(data?.message || "Unable to initialize card checkout.");
         setSubmitting(false);
         return;
       }
       await openPaystackInlineCheckout({
-        accessCode: data.accessCode ? String(data.accessCode) : null,
-        authorizationUrl: data.authorizationUrl ? String(data.authorizationUrl) : null,
+        accessCode: String(data.accessCode),
         reference: String(data.reference),
         onSuccess: (verifiedRef) => {
           window.location.assign(`/verify?ref=${encodeURIComponent(verifiedRef)}`);
@@ -340,7 +343,9 @@ export function TicketCheckoutDrawer({
               {submitting
                 ? paymentMode === "mobile_money"
                   ? "Sending MoMo Prompt..."
-                  : "Preparing Checkout..."
+                  : "Opening Card Form..."
+                : paymentMode === "card"
+                ? `Enter Card Details & Pay ${fmt(totalAmountMinor)}`
                 : `Pay ${fmt(totalAmountMinor)} & Get E-Ticket`}
             </span>
           </button>

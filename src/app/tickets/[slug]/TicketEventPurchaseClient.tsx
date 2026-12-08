@@ -1,11 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/navigation/Navbar";
 import type { PublicEventDetail } from "@/lib/public-events";
 import { NativeMomoPromptCard } from "@/components/payments/NativeMomoPromptCard";
-import { openPaystackInlineCheckout } from "@/lib/paystack-inline";
+import {
+  openPaystackInlineCheckout,
+  preloadPaystackInlineScript,
+} from "@/lib/paystack-inline";
 import {
   Ticket,
   Calendar,
@@ -33,14 +36,20 @@ const formatOfficialDate = (iso: string | null) =>
       })
     : "Date TBA";
 
-export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail }) {
+export function TicketEventPurchaseClient({
+  event,
+}: {
+  event: PublicEventDetail;
+}) {
   const tiers = event.ticketTiers ?? [];
   const [selectedTierId, setSelectedTierId] = useState(tiers[0]?.id ?? "");
   const [quantity, setQuantity] = useState(1);
   const [buyerName, setBuyerName] = useState("");
   const [buyerPhone, setBuyerPhone] = useState("");
   const [buyerEmail, setBuyerEmail] = useState("");
-  const [paymentMode, setPaymentMode] = useState<"mobile_money" | "card">("mobile_money");
+  const [paymentMode, setPaymentMode] = useState<"mobile_money" | "card">(
+    "mobile_money",
+  );
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [momoPrompt, setMomoPrompt] = useState<{
@@ -51,7 +60,12 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
     displayText: string;
   } | null>(null);
 
-  const activeTier = tiers.find((t) => t.id === selectedTierId) ?? tiers[0] ?? null;
+  useEffect(() => {
+    void preloadPaystackInlineScript().catch(() => null);
+  }, []);
+
+  const activeTier =
+    tiers.find((t) => t.id === selectedTierId) ?? tiers[0] ?? null;
   const remaining =
     activeTier && activeTier.capacity != null
       ? Math.max(0, activeTier.capacity - activeTier.soldCount)
@@ -103,20 +117,23 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
         setSubmitting(false);
         return;
       }
-      if (!data?.accessCode && !data?.authorizationUrl) {
-        setErrorMsg(data?.message || "Unable to initialize ticket checkout.");
+      if (!data?.accessCode) {
+        setErrorMsg(data?.message || "Unable to initialize card checkout.");
         setSubmitting(false);
         return;
       }
       await openPaystackInlineCheckout({
-        accessCode: data.accessCode ? String(data.accessCode) : null,
-        authorizationUrl: data.authorizationUrl ? String(data.authorizationUrl) : null,
+        accessCode: String(data.accessCode),
         reference: String(data.reference),
         onSuccess: (verifiedRef) => {
-          window.location.assign(`/verify?ref=${encodeURIComponent(verifiedRef)}`);
+          window.location.assign(
+            `/verify?ref=${encodeURIComponent(verifiedRef)}`,
+          );
         },
         onCancel: () => {
-          setErrorMsg("Card payment window was closed before completing payment.");
+          setErrorMsg(
+            "Card payment window was closed before completing payment.",
+          );
           setSubmitting(false);
         },
         onError: (msg) => {
@@ -150,7 +167,10 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
               <div className="relative rounded-2xl overflow-hidden bg-[#11131C] border border-[#E2E0D8] shadow-xl aspect-[4/5]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={event.ticketFlyerUrl || "/images/brand/19_TekVotes_Event_Tickets_Promo_Flyer.jpg"}
+                  src={
+                    event.ticketFlyerUrl ||
+                    "/images/brand/19_TekVotes_Event_Tickets_Promo_Flyer.jpg"
+                  }
                   alt={event.name}
                   className="w-full h-full object-cover"
                 />
@@ -159,7 +179,9 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#EAB338]">
                       <Ticket className="w-3.5 h-3.5" /> Official Event Pass
                     </span>
-                    <p className="font-heading font-extrabold text-xl leading-tight mt-1">{event.name}</p>
+                    <p className="font-heading font-extrabold text-xl leading-tight mt-1">
+                      {event.name}
+                    </p>
                   </div>
                 ) : null}
               </div>
@@ -170,7 +192,9 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                   Official Event Date: {formatOfficialDate(event.eventDate)}
                 </span>
 
-                <h1 className="font-heading font-extrabold text-2xl text-[#11131C]">{event.name}</h1>
+                <h1 className="font-heading font-extrabold text-2xl text-[#11131C]">
+                  {event.name}
+                </h1>
 
                 <div className="space-y-2 text-xs text-[#575B70]">
                   <div className="flex items-center gap-2">
@@ -185,7 +209,9 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                           {event.organizerName}
                         </Link>
                       ) : (
-                        <strong className="text-[#11131C]">{event.organizerName}</strong>
+                        <strong className="text-[#11131C]">
+                          {event.organizerName}
+                        </strong>
                       )}
                     </span>
                   </div>
@@ -215,7 +241,11 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                   Select Tickets &amp; Purchase Pass
                 </h2>
                 <p className="text-xs text-[#575B70] mt-0.5">
-                  Instant digital pass codes (<code className="font-mono font-bold text-[#11131C]">TT-...</code>) issued immediately after Mobile Money or Card payment.
+                  Instant digital pass codes (
+                  <code className="font-mono font-bold text-[#11131C]">
+                    TT-...
+                  </code>
+                  ) issued immediately after Mobile Money or Card payment.
                 </p>
               </div>
 
@@ -225,7 +255,8 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                     Ticket Tiers Coming Soon
                   </p>
                   <p className="text-xs text-[#575B70]">
-                    The organiser has not published ticket tiers for this event yet. Please check back shortly.
+                    The organiser has not published ticket tiers for this event
+                    yet. Please check back shortly.
                   </p>
                 </div>
               ) : momoPrompt ? (
@@ -248,10 +279,13 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                   ) : null}
 
                   <div className="space-y-2.5">
-                    <label className="block font-bold text-[#575B70] uppercase">1 · Choose Ticket Tier</label>
+                    <label className="block font-bold text-[#575B70] uppercase">
+                      1 · Choose Ticket Tier
+                    </label>
                     <div className="grid sm:grid-cols-2 gap-3">
                       {tiers.map((t) => {
-                        const isSoldOut = t.capacity != null && t.soldCount >= t.capacity;
+                        const isSoldOut =
+                          t.capacity != null && t.soldCount >= t.capacity;
                         const isSelected = t.id === activeTier.id;
                         return (
                           <button
@@ -269,13 +303,19 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                             } ${isSoldOut ? "opacity-50 cursor-not-allowed" : ""}`}
                           >
                             <div>
-                              <div className="font-heading font-bold text-sm text-[#11131C]">{t.name}</div>
+                              <div className="font-heading font-bold text-sm text-[#11131C]">
+                                {t.name}
+                              </div>
                               {t.description ? (
-                                <p className="text-[11px] text-[#575B70] mt-0.5">{t.description}</p>
+                                <p className="text-[11px] text-[#575B70] mt-0.5">
+                                  {t.description}
+                                </p>
                               ) : null}
                               {t.capacity != null ? (
                                 <span className="text-[10px] font-bold text-[#2E269E] block mt-1">
-                                  {isSoldOut ? "SOLD OUT" : `${Math.max(0, t.capacity - t.soldCount)} left`}
+                                  {isSoldOut
+                                    ? "SOLD OUT"
+                                    : `${Math.max(0, t.capacity - t.soldCount)} left`}
                                 </span>
                               ) : null}
                             </div>
@@ -292,9 +332,12 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
 
                   <div className="flex items-center justify-between p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8]">
                     <div>
-                      <span className="block font-bold text-[#11131C] text-sm">2 · Ticket Quantity</span>
+                      <span className="block font-bold text-[#11131C] text-sm">
+                        2 · Ticket Quantity
+                      </span>
                       <span className="text-[11px] text-[#575B70]">
-                        Each ticket gets its own unique entrance verification code
+                        Each ticket gets its own unique entrance verification
+                        code
                       </span>
                     </div>
                     <div className="flex items-center gap-3">
@@ -310,7 +353,11 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                       </span>
                       <button
                         type="button"
-                        onClick={() => setQuantity((q) => Math.min(Math.max(1, maxAllowed), q + 1))}
+                        onClick={() =>
+                          setQuantity((q) =>
+                            Math.min(Math.max(1, maxAllowed), q + 1),
+                          )
+                        }
                         className="w-9 h-9 rounded-xl bg-white border border-[#E2E0D8] flex items-center justify-center hover:border-[#2E269E] cursor-pointer"
                       >
                         <Plus className="w-4 h-4" />
@@ -319,7 +366,9 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                   </div>
 
                   <div className="space-y-2.5">
-                    <label className="block font-bold text-[#575B70] uppercase">3 · Payment Mode</label>
+                    <label className="block font-bold text-[#575B70] uppercase">
+                      3 · Payment Mode
+                    </label>
                     <div className="grid grid-cols-2 gap-3">
                       <button
                         type="button"
@@ -330,10 +379,16 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                             : "bg-[#F7F6F2] border-[#E2E0D8] hover:border-[#2E269E]/40"
                         }`}
                       >
-                        <Smartphone className={`w-4 h-4 shrink-0 ${paymentMode === "mobile_money" ? "text-[#2E269E]" : "text-[#575B70]"}`} />
+                        <Smartphone
+                          className={`w-4 h-4 shrink-0 ${paymentMode === "mobile_money" ? "text-[#2E269E]" : "text-[#575B70]"}`}
+                        />
                         <div>
-                          <div className="font-bold text-xs text-[#11131C]">Mobile Money</div>
-                          <div className="text-[11px] text-[#575B70]">MTN · Telecel · AT Money</div>
+                          <div className="font-bold text-xs text-[#11131C]">
+                            Mobile Money
+                          </div>
+                          <div className="text-[11px] text-[#575B70]">
+                            MTN · Telecel · AT Money
+                          </div>
                         </div>
                       </button>
                       <button
@@ -345,19 +400,29 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                             : "bg-[#F7F6F2] border-[#E2E0D8] hover:border-[#2E269E]/40"
                         }`}
                       >
-                        <CreditCard className={`w-4 h-4 shrink-0 ${paymentMode === "card" ? "text-[#2E269E]" : "text-[#575B70]"}`} />
+                        <CreditCard
+                          className={`w-4 h-4 shrink-0 ${paymentMode === "card" ? "text-[#2E269E]" : "text-[#575B70]"}`}
+                        />
                         <div>
-                          <div className="font-bold text-xs text-[#11131C]">Card</div>
-                          <div className="text-[11px] text-[#575B70]">Visa / Mastercard</div>
+                          <div className="font-bold text-xs text-[#11131C]">
+                            Card
+                          </div>
+                          <div className="text-[11px] text-[#575B70]">
+                            Visa / Mastercard
+                          </div>
                         </div>
                       </button>
                     </div>
                   </div>
 
                   <div className="space-y-3">
-                    <label className="block font-bold text-[#575B70] uppercase">4 · Attendee Information</label>
+                    <label className="block font-bold text-[#575B70] uppercase">
+                      4 · Attendee Information
+                    </label>
                     <div>
-                      <label className="block font-semibold text-[#11131C] mb-1">Full Name *</label>
+                      <label className="block font-semibold text-[#11131C] mb-1">
+                        Full Name *
+                      </label>
                       <input
                         type="text"
                         required
@@ -371,9 +436,13 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                       <div className="p-3.5 rounded-2xl bg-[#ECEBFF]/50 border border-[#2E269E]/25 flex items-start gap-3 text-xs">
                         <CreditCard className="w-4 h-4 text-[#2E269E] shrink-0 mt-0.5" />
                         <div>
-                          <p className="font-bold text-[#11131C]">Visa / Mastercard In-Page Checkout</p>
+                          <p className="font-bold text-[#11131C]">
+                            Visa / Mastercard In-Page Checkout
+                          </p>
                           <p className="text-[#575B70] mt-0.5">
-                            Click Pay below to enter your Card Number, Expiry &amp; CVV securely right on this page without redirecting.
+                            Click Pay below to enter your Card Number, Expiry
+                            &amp; CVV securely right on this page without
+                            redirecting.
                           </p>
                         </div>
                       </div>
@@ -424,7 +493,9 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                       <span className="font-mono">{fmt(surchargeMinor)}</span>
                     </div>
                     <div className="pt-2.5 border-t border-white/15 flex justify-between items-center">
-                      <span className="font-bold text-sm">Total Amount Due</span>
+                      <span className="font-bold text-sm">
+                        Total Amount Due
+                      </span>
                       <span className="font-heading font-extrabold text-xl text-[#EAB338]">
                         {fmt(totalAmountMinor)}
                       </span>
@@ -436,25 +507,34 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                     disabled={submitting || maxAllowed <= 0}
                     className="w-full py-4 rounded-xl bg-[#2E269E] text-white font-bold text-sm hover:bg-[#221B7A] disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-[#2E269E]/25"
                   >
-                    {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Ticket className="w-4 h-4" />}
+                    {submitting ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Ticket className="w-4 h-4" />
+                    )}
                     <span>
                       {submitting
                         ? paymentMode === "mobile_money"
                           ? "Sending MoMo Prompt..."
-                          : "Preparing Checkout..."
-                        : `Pay ${fmt(totalAmountMinor)} & Get Digital Ticket`}
+                          : "Opening Card Form..."
+                        : paymentMode === "card"
+                          ? `Enter Card Details & Pay ${fmt(totalAmountMinor)}`
+                          : `Pay ${fmt(totalAmountMinor)} & Get Digital Ticket`}
                     </span>
                   </button>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#575B70] pt-1">
                     <span className="inline-flex items-center gap-1">
-                      <Smartphone className="w-3.5 h-3.5 text-[#2E269E]" /> MTN · Telecel · AT Money
+                      <Smartphone className="w-3.5 h-3.5 text-[#2E269E]" /> MTN
+                      · Telecel · AT Money
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <CreditCard className="w-3.5 h-3.5 text-[#0D8A5B]" /> Visa / Mastercard
+                      <CreditCard className="w-3.5 h-3.5 text-[#0D8A5B]" /> Visa
+                      / Mastercard
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#0D8A5B]" /> Verified Gate Pass
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#0D8A5B]" />{" "}
+                      Verified Gate Pass
                     </span>
                   </div>
                 </form>
