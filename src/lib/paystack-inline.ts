@@ -31,6 +31,10 @@ function loadPaystackInlineScript(): Promise<void> {
       'script[src="https://js.paystack.co/v2/inline.js"]',
     );
     if (existing) {
+      if (existing.dataset.loaded === "true" && window.PaystackPop) {
+        resolve();
+        return;
+      }
       existing.addEventListener("load", () => resolve(), { once: true });
       existing.addEventListener("error", () => reject(new Error("Failed to load Paystack script")), {
         once: true,
@@ -41,7 +45,10 @@ function loadPaystackInlineScript(): Promise<void> {
     const script = document.createElement("script");
     script.src = "https://js.paystack.co/v2/inline.js";
     script.async = true;
-    script.onload = () => resolve();
+    script.onload = () => {
+      script.dataset.loaded = "true";
+      resolve();
+    };
     script.onerror = () => {
       inlineScriptPromise = null;
       reject(new Error("Failed to load Paystack inline checkout"));

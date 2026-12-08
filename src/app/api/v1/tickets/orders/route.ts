@@ -22,7 +22,7 @@ const CreateTicketOrderSchema = z.object({
   quantity: z.number().int().min(1).max(20),
   paymentMode: z.enum(["mobile_money", "card", "all"]).default("all"),
   buyerName: z.string().trim().min(2, "Enter your full name").max(120),
-  buyerPhone: z.string().min(9, "Enter a valid mobile number").max(20),
+  buyerPhone: z.string().trim().max(20).optional().or(z.literal("")),
   buyerEmail: z.string().email("Enter a valid email address").optional().or(z.literal("")),
 });
 
@@ -56,10 +56,23 @@ export async function POST(req: NextRequest) {
     }
 
     const { tierId, quantity, paymentMode, buyerName, buyerPhone, buyerEmail } = parsed.data;
-    const phoneE164 = normalizeGhanaPhone(buyerPhone);
-    if (!phoneE164) {
+    const rawPhone = (buyerPhone || "").trim();
+    const phoneE164 = rawPhone ? normalizeGhanaPhone(rawPhone) : null;
+    if (paymentMode === "mobile_money" && !phoneE164) {
       return NextResponse.json(
         { error: "INVALID_PHONE", message: "Please enter a valid 10-digit Ghanaian mobile number (e.g. 0241234567)." },
+        { status: 400 }
+      );
+    }
+    if (rawPhone && !phoneE164) {
+      return NextResponse.json(
+        { error: "INVALID_PHONE", message: "Please enter a valid 10-digit Ghanaian mobile number (e.g. 0241234567)." },
+        { status: 400 }
+      );
+    }
+    if (!phoneE164 && !(buyerEmail || "").trim()) {
+      return NextResponse.json(
+        { error: "MISSING_CONTACT", message: "Please enter your email address for your e-ticket receipt." },
         { status: 400 }
       );
     }
@@ -135,9 +148,10 @@ export async function POST(req: NextRequest) {
 
     const origin = getCanonicalAppOrigin(req);
     const callbackUrl = `${origin}/verify?ref=${encodeURIComponent(order.reference)}`;
-    const paystackEmail = cleanEmail || `ticket-${phoneE164.replace(/\D/g, "")}@voters.tekvotes.app`;
+    const paystackEmail =
+      cleanEmail || `ticket-${(phoneE164 || "guest").replace(/\D/g, "")}@voters.tekvotes.app`;
 
-    if (paymentMode === "mobile_money") {
+    if (paymentMode === "mobile_money" && phoneE164) {
       const momo = detectGhanaMomoProvider(phoneE164);
       const localPhone = toLocalGhanaPhone(phoneE164);
       try {

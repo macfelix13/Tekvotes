@@ -367,12 +367,27 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                         className="w-full px-4 py-3 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
                       />
                     </div>
+                    {paymentMode === "card" ? (
+                      <div className="p-3.5 rounded-2xl bg-[#ECEBFF]/50 border border-[#2E269E]/25 flex items-start gap-3 text-xs">
+                        <CreditCard className="w-4 h-4 text-[#2E269E] shrink-0 mt-0.5" />
+                        <div>
+                          <p className="font-bold text-[#11131C]">Visa / Mastercard In-Page Checkout</p>
+                          <p className="text-[#575B70] mt-0.5">
+                            Click Pay below to enter your Card Number, Expiry &amp; CVV securely right on this page without redirecting.
+                          </p>
+                        </div>
+                      </div>
+                    ) : null}
                     <div className="grid sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block font-semibold text-[#11131C] mb-1">Mobile Number (MoMo) *</label>
+                        <label className="block font-semibold text-[#11131C] mb-1">
+                          {paymentMode === "mobile_money"
+                            ? "Mobile Number (MoMo) *"
+                            : "Phone Number (For SMS Pass)"}
+                        </label>
                         <input
                           type="tel"
-                          required
+                          required={paymentMode === "mobile_money"}
                           value={buyerPhone}
                           onChange={(e) => setBuyerPhone(e.target.value)}
                           placeholder="024 123 4567"
@@ -381,10 +396,13 @@ export function TicketEventPurchaseClient({ event }: { event: PublicEventDetail 
                       </div>
                       <div>
                         <label className="block font-semibold text-[#11131C] mb-1">
-                          Email Address (For E-Ticket Pass Delivery)
+                          {paymentMode === "card"
+                            ? "Email Address (Card Receipt & E-Ticket) *"
+                            : "Email Address (For E-Ticket Pass Delivery)"}
                         </label>
                         <input
                           type="email"
+                          required={paymentMode === "card"}
                           value={buyerEmail}
                           onChange={(e) => setBuyerEmail(e.target.value)}
                           placeholder="you@example.com"

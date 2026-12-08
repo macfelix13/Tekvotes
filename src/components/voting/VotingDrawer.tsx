@@ -437,40 +437,50 @@ export function VotingDrawer({
                 </div>
               </div>
 
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#575B70]">
-                    {paymentMode === "mobile_money"
-                      ? "Mobile Money Number *"
-                      : "Mobile Number (Optional)"}
-                  </label>
-                  {paymentMode === "mobile_money" ? (
+              {paymentMode === "mobile_money" ? (
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-[#575B70]">
+                      Mobile Money Number *
+                    </label>
                     <span className="text-[11px] font-semibold text-[#2E269E] bg-[#ECEBFF] px-2 py-0.5 rounded-md">
                       {network}
                     </span>
-                  ) : null}
+                  </div>
+                  <div className="relative">
+                    <input
+                      type="tel"
+                      required
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="e.g. 024 123 4567"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C] focus:outline-none focus:ring-2 focus:ring-[#2E269E]"
+                    />
+                    <Smartphone className="w-4 h-4 text-[#575B70] absolute left-3.5 top-3" />
+                  </div>
                 </div>
-                <div className="relative">
-                  <input
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="e.g. 024 123 4567"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C] focus:outline-none focus:ring-2 focus:ring-[#2E269E]"
-                  />
-                  <Smartphone className="w-4 h-4 text-[#575B70] absolute left-3.5 top-3" />
+              ) : (
+                <div className="p-3.5 rounded-2xl bg-[#ECEBFF]/50 border border-[#2E269E]/25 flex items-start gap-3 text-xs">
+                  <CreditCard className="w-4 h-4 text-[#2E269E] shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-bold text-[#11131C]">Visa / Mastercard In-Page Checkout</p>
+                    <p className="text-[#575B70] mt-0.5">
+                      Enter your email below, then click Pay to enter your Card Number, Expiry &amp; CVV securely right inside this window.
+                    </p>
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#575B70] mb-1.5">
                   {paymentMode === "card"
-                    ? "Email (for receipt) *"
+                    ? "Email Address (For Card Checkout & Receipt) *"
                     : "Email (Optional for receipt)"}
                 </label>
                 <div className="relative">
                   <input
                     type="email"
+                    required={paymentMode === "card"}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
@@ -479,6 +489,24 @@ export function VotingDrawer({
                   <Mail className="w-4 h-4 text-[#575B70] absolute left-3.5 top-3" />
                 </div>
               </div>
+
+              {paymentMode === "card" ? (
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#575B70] mb-1.5">
+                    Phone Number (Optional for SMS receipt)
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="e.g. 024 123 4567"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C] focus:outline-none focus:ring-2 focus:ring-[#2E269E]"
+                    />
+                    <Smartphone className="w-4 h-4 text-[#575B70] absolute left-3.5 top-3" />
+                  </div>
+                </div>
+              ) : null}
 
               {errorMsg ? (
                 <p className="text-xs font-semibold text-[#C43232] bg-[#C43232]/10 border border-[#C43232]/20 rounded-xl px-3.5 py-2.5">
