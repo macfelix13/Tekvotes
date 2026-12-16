@@ -5,6 +5,8 @@ import { withIdempotency } from "@/lib/idempotency";
 import { createAdminClient } from "@/lib/supabase/server";
 import { getPaystackSecretKey } from "@/lib/paystack";
 
+export const maxDuration = 30;
+
 const ExecuteRefundSchema = z.object({
   orderId: z.string().uuid("Invalid voting order ID"),
   reason: z.string().trim().max(240).optional(),

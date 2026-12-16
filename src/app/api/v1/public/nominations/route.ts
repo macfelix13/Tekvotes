@@ -11,6 +11,8 @@ import { withIdempotency } from "@/lib/idempotency";
 import { isSafeHttpUrl } from "@/lib/security";
 import { createAdminClient } from "@/lib/supabase/server";
 
+export const maxDuration = 30;
+
 const NominationSchema = z.object({
   eventId: z.string().uuid("Invalid event ID"),
   categoryId: z.string().uuid("Select a valid category"),

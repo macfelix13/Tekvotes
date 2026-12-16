@@ -3,6 +3,8 @@ import { createHash } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/server";
 import { fulfillPaystackOrderByReference, verifyPaystackSignature } from "@/lib/paystack";
 
+export const maxDuration = 30;
+
 export async function POST(req: NextRequest) {
   const signature = req.headers.get("x-paystack-signature");
   const rawBody = await req.text();

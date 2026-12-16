@@ -2,7 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { NativeMomoPromptCard } from "@/components/payments/NativeMomoPromptCard";
-import { getIdempotencyKeyForPayload } from "@/lib/client-idempotency";
+import {
+  fetchWithTimeout,
+  getIdempotencyKeyForPayload,
+  isTimeoutError,
+} from "@/lib/client-idempotency";
 import { openPaystackInlineCheckout, preloadPaystackInlineScript } from "@/lib/paystack-inline";
 import {
   X,
@@ -130,14 +134,18 @@ export function VotingDrawer({
       });
       const idempotencyKey = getIdempotencyKeyForPayload(idempotencyRef, bodyStr);
 
-      const res = await fetch("/api/v1/voting/orders", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Idempotency-Key": idempotencyKey,
+      const res = await fetchWithTimeout(
+        "/api/v1/voting/orders",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Idempotency-Key": idempotencyKey,
+          },
+          body: bodyStr,
         },
-        body: bodyStr,
-      });
+        25000,
+      );
 
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.reference) {
@@ -180,9 +188,11 @@ export function VotingDrawer({
           setErrorMsg(msg || "Unable to complete card payment.");
         },
       });
-    } catch {
+    } catch (err) {
       setErrorMsg(
-        "Network error starting checkout. No payment was taken. Please try again.",
+        isTimeoutError(err)
+          ? "Connection timed out. Tap Pay again to retry — you will not be charged twice."
+          : "Network error starting checkout. No payment was taken. Please try again.",
       );
     } finally {
       setIsSubmitting(false);
@@ -222,6 +232,10 @@ export function VotingDrawer({
               summaryLine={`${currentVotes} vote${currentVotes === 1 ? "" : "s"} for ${contestant.name}`}
               initialStatus={momoPrompt.chargeStatus}
               initialDisplayText={momoPrompt.displayText}
+              onRetry={() => {
+                idempotencyRef.current = null;
+                setMomoPrompt(null);
+              }}
             />
           ) : checkoutUrl ? (
             <div className="py-6 text-center space-y-4">

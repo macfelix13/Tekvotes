@@ -9,6 +9,8 @@ import {
   toLocalGhanaPhone,
 } from "@/lib/phone";
 
+export const maxDuration = 30;
+
 interface UssdPayload {
   sessionId: string;
   serviceCode: string;

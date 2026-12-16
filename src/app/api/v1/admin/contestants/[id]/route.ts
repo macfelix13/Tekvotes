@@ -61,7 +61,7 @@ export async function DELETE(
         .from("voting_orders")
         .select("id", { count: "exact", head: true })
         .in("category_entry_id", categoryEntryIds)
-        .in("status", ["paid_credited", "paid_uncredited", "refunded"]),
+        .in("status", ["credited", "paid_uncredited", "reversed"]),
     ]);
 
     if ((batchCount ?? 0) > 0 || (paidOrderCount ?? 0) > 0) {
@@ -80,7 +80,7 @@ export async function DELETE(
       .from("voting_orders")
       .delete()
       .in("category_entry_id", categoryEntryIds)
-      .in("status", ["created", "payment_initiated", "failed", "cancelled", "expired"]);
+      .in("status", ["pending", "payment_initiated", "failed", "expired"]);
 
     const { error: ceDelErr } = await admin
       .from("category_entries")

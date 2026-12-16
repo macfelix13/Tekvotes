@@ -1,7 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { getIdempotencyKeyForPayload } from "@/lib/client-idempotency";
+import {
+  fetchWithTimeout,
+  getIdempotencyKeyForPayload,
+  isTimeoutError,
+} from "@/lib/client-idempotency";
 import {
   Award,
   CheckCircle2,
@@ -88,14 +92,18 @@ export function NominationFormCard({
       });
       const idempotencyKey = getIdempotencyKeyForPayload(idempotencyRef, bodyStr);
 
-      const res = await fetch("/api/v1/public/nominations", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Idempotency-Key": idempotencyKey,
+      const res = await fetchWithTimeout(
+        "/api/v1/public/nominations",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Idempotency-Key": idempotencyKey,
+          },
+          body: bodyStr,
         },
-        body: bodyStr,
-      });
+        25000,
+      );
       const data = await res.json().catch(() => null);
       if (!res.ok) {
         setErrorMsg(data?.message || "Could not submit nomination.");
@@ -111,8 +119,12 @@ export function NominationFormCard({
       setNomineePhone("");
       setNomineeSocialUrl("");
       onSubmitted?.();
-    } catch {
-      setErrorMsg("Network error submitting nomination. Please try again.");
+    } catch (err) {
+      setErrorMsg(
+        isTimeoutError(err)
+          ? "Connection timed out. Tap Submit Nomination again to retry — duplicate entries are prevented."
+          : "Network error submitting nomination. Please try again.",
+      );
     } finally {
       setSubmitting(false);
     }

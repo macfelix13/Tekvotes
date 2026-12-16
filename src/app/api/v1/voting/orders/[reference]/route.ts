@@ -7,6 +7,8 @@ import {
   type ReceiptRecord,
 } from "@/lib/paystack";
 
+export const maxDuration = 30;
+
 const REF_PATTERN = /^[A-Z0-9-]{4,64}$/;
 
 export async function GET(

@@ -3,6 +3,8 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { fulfillTicketOrderByReference } from "@/lib/paystack";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 
+export const maxDuration = 30;
+
 const SAFE_TICKET_REF_RE = /^TT-[0-9A-Z]{4,12}-[0-9A-Z]{4,16}(?:-[0-9]{2,4})?$/;
 
 const ORDER_SELECT =

@@ -18,6 +18,8 @@ import { withIdempotency } from "@/lib/idempotency";
 import { getCanonicalAppOrigin } from "@/lib/security";
 import { createAdminClient } from "@/lib/supabase/server";
 
+export const maxDuration = 30;
+
 const CreateTicketOrderSchema = z.object({
   tierId: z.string().uuid("Invalid ticket tier ID"),
   quantity: z.number().int().min(1).max(20),

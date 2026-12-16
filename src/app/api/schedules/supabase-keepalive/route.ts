@@ -28,9 +28,17 @@ export const POST = handleSchedule(async (metadata) => {
     throw new Error(readErr?.message || writeErr?.message || "Keepalive failed");
   }
 
-  const { closedCount, releasedMinor } = await syncAndReleaseExpiredEvents(admin);
+  const [{ closedCount, releasedMinor }, { data: cleanupStats, error: cleanupErr }] =
+    await Promise.all([
+      syncAndReleaseExpiredEvents(admin),
+      admin.rpc("app_cleanup_expired_timeouts", { p_stale_hours: 24 }),
+    ]);
+
+  if (cleanupErr) {
+    console.warn("[supabase-keepalive] timeout cleanup warning:", cleanupErr.message);
+  }
 
   console.info(
-    `[supabase-keepalive] ok executionId=${metadata.executionId} scheduledAt=${metadata.scheduledAt.toISOString()} autoClosed=${closedCount} releasedMinor=${releasedMinor}`
+    `[supabase-keepalive] ok executionId=${metadata.executionId} scheduledAt=${metadata.scheduledAt.toISOString()} autoClosed=${closedCount} releasedMinor=${releasedMinor} cleanup=${JSON.stringify(cleanupStats ?? {})}`
   );
 });

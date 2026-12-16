@@ -3,7 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { PublicTicketTier } from "@/lib/public-events";
 import { NativeMomoPromptCard } from "@/components/payments/NativeMomoPromptCard";
-import { getIdempotencyKeyForPayload } from "@/lib/client-idempotency";
+import {
+  fetchWithTimeout,
+  getIdempotencyKeyForPayload,
+  isTimeoutError,
+} from "@/lib/client-idempotency";
 import { openPaystackInlineCheckout, preloadPaystackInlineScript } from "@/lib/paystack-inline";
 import { X, Ticket, ShieldCheck, Smartphone, CreditCard, Loader2, Minus, Plus } from "lucide-react";
 
@@ -71,14 +75,18 @@ export function TicketCheckoutDrawer({
       });
       const idempotencyKey = getIdempotencyKeyForPayload(idempotencyRef, bodyStr);
 
-      const res = await fetch("/api/v1/tickets/orders", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Idempotency-Key": idempotencyKey,
+      const res = await fetchWithTimeout(
+        "/api/v1/tickets/orders",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Idempotency-Key": idempotencyKey,
+          },
+          body: bodyStr,
         },
-        body: bodyStr,
-      });
+        25000,
+      );
       const data = await res.json().catch(() => null);
       if (!res.ok) {
         setErrorMsg(data?.message || "Unable to initialize ticket checkout.");
@@ -117,8 +125,12 @@ export function TicketCheckoutDrawer({
         },
       });
       setSubmitting(false);
-    } catch {
-      setErrorMsg("Network error connecting to payment service.");
+    } catch (err) {
+      setErrorMsg(
+        isTimeoutError(err)
+          ? "Connection timed out. Tap Pay again to retry — you will not be charged twice."
+          : "Network error connecting to payment service.",
+      );
       setSubmitting(false);
     }
   };
@@ -154,6 +166,10 @@ export function TicketCheckoutDrawer({
             summaryLine={`${activeTier.name} × ${quantity}`}
             initialStatus={momoPrompt.chargeStatus}
             initialDisplayText={momoPrompt.displayText}
+            onRetry={() => {
+              idempotencyRef.current = null;
+              setMomoPrompt(null);
+            }}
           />
         ) : (
         <form onSubmit={handleCheckout} className="space-y-4 text-xs">

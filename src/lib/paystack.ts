@@ -266,7 +266,7 @@ export async function fulfillPaystackOrderByReference(reference: string): Promis
   const credited = Boolean(ok);
 
   if (credited) {
-    void sendVoterReceiptEmail(supabase, order.id, order.reference).catch((err) => {
+    await sendVoterReceiptEmail(supabase, order.id, order.reference).catch((err) => {
       console.warn("Voter receipt email failed:", err instanceof Error ? err.message : err);
     });
   }
@@ -332,7 +332,7 @@ export async function fulfillTicketOrderByReference(reference: string): Promise<
   const paid = Boolean(ok);
 
   if (paid) {
-    void sendTicketPassesEmail(supabase, order.id, order.reference).catch((err) => {
+    await sendTicketPassesEmail(supabase, order.id, order.reference).catch((err) => {
       console.warn("Ticket passes email failed:", err instanceof Error ? err.message : err);
     });
   }
@@ -513,6 +513,9 @@ async function sendTicketPassesEmail(
         </div>
       `,
     }),
+        signal: AbortSignal.timeout(8000),
+      }).catch((err) => {
+        console.warn("Ticket pass email failed:", err instanceof Error ? err.message : err);
       })
     );
   }
@@ -612,6 +615,9 @@ async function sendVoterReceiptEmail(
         </div>
       `,
     }),
+        signal: AbortSignal.timeout(8000),
+      }).catch((err) => {
+        console.warn("Voter receipt email failed:", err instanceof Error ? err.message : err);
       })
     );
   }

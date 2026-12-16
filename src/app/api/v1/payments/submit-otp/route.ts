@@ -3,6 +3,8 @@ import { z } from "zod";
 import { fulfillPaystackOrderByReference, submitPaystackOtp } from "@/lib/paystack";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 
+export const maxDuration = 30;
+
 const SubmitOtpSchema = z.object({
   reference: z
     .string()

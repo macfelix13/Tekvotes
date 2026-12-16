@@ -3,7 +3,20 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Smartphone, Loader2, CheckCircle2, ShieldCheck, KeyRound } from "lucide-react";
+import {
+  Smartphone,
+  Loader2,
+  CheckCircle2,
+  ShieldCheck,
+  KeyRound,
+  Clock,
+  AlertCircle,
+  RotateCcw,
+} from "lucide-react";
+import { fetchWithTimeout, isTimeoutError } from "@/lib/client-idempotency";
+
+const AUTO_POLL_TIMEOUT_MS = 3 * 60 * 1000; // 3 minutes
+const POLL_INTERVAL_MS = 2500;
 
 interface NativeMomoPromptCardProps {
   kind: "vote" | "ticket";
@@ -14,6 +27,7 @@ interface NativeMomoPromptCardProps {
   summaryLine: string;
   initialStatus: string;
   initialDisplayText: string;
+  onRetry?: () => void;
 }
 
 export function NativeMomoPromptCard({
@@ -25,6 +39,7 @@ export function NativeMomoPromptCard({
   summaryLine,
   initialStatus,
   initialDisplayText,
+  onRetry,
 }: NativeMomoPromptCardProps) {
   const router = useRouter();
   const [chargeStatus, setChargeStatus] = useState(initialStatus);
@@ -34,6 +49,8 @@ export function NativeMomoPromptCard({
   const [otpError, setOtpError] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [checkingNow, setCheckingNow] = useState(false);
+  const [timedOut, setTimedOut] = useState(false);
+  const [terminalFailure, setTerminalFailure] = useState<string | null>(null);
 
   const verifyUrl = `/verify?ref=${encodeURIComponent(reference)}`;
 
@@ -43,19 +60,33 @@ export function NativeMomoPromptCard({
         kind === "vote"
           ? `/api/v1/voting/orders/${encodeURIComponent(reference)}`
           : `/api/v1/tickets/orders/${encodeURIComponent(reference)}`;
-      const res = await fetch(endpoint, { cache: "no-store" });
+      const res = await fetchWithTimeout(endpoint, { cache: "no-store" }, 10000);
       if (!res.ok) return false;
       const data = await res.json().catch(() => null);
-      const status =
-        kind === "vote" ? data?.receipt?.status : data?.ticketReceipt?.status;
+      const status = String(
+        (kind === "vote" ? data?.receipt?.status : data?.ticketReceipt?.status) ?? "",
+      ).toLowerCase();
 
-      if (status === "credited" || status === "paid") {
+      if (status === "credited" || status === "paid" || status === "paid_uncredited") {
         setConfirmed(true);
+        setTimedOut(false);
+        setTerminalFailure(null);
         setTimeout(() => {
           router.push(verifyUrl);
         }, 700);
         return true;
       }
+
+      if (
+        status === "failed" ||
+        status === "expired" ||
+        status === "cancelled" ||
+        status === "reversed"
+      ) {
+        setTerminalFailure(status);
+        return true;
+      }
+
       return false;
     } catch {
       return false;
@@ -63,22 +94,30 @@ export function NativeMomoPromptCard({
   }, [kind, reference, router, verifyUrl]);
 
   useEffect(() => {
-    if (confirmed) return;
+    if (confirmed || timedOut || terminalFailure) return;
     let cancelled = false;
+    const startedAt = Date.now();
+
     const initialKick = setTimeout(() => {
       if (!cancelled) void checkOrderStatus();
     }, 350);
+
     const timer = setInterval(() => {
-      if (!cancelled) {
-        void checkOrderStatus();
+      if (cancelled) return;
+      if (Date.now() - startedAt >= AUTO_POLL_TIMEOUT_MS) {
+        setTimedOut(true);
+        clearInterval(timer);
+        return;
       }
-    }, 2500);
+      void checkOrderStatus();
+    }, POLL_INTERVAL_MS);
+
     return () => {
       cancelled = true;
       clearTimeout(initialKick);
       clearInterval(timer);
     };
-  }, [confirmed, checkOrderStatus]);
+  }, [confirmed, timedOut, terminalFailure, checkOrderStatus]);
 
   const handleSubmitOtp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,11 +125,15 @@ export function NativeMomoPromptCard({
     setOtpSubmitting(true);
     setOtpError("");
     try {
-      const res = await fetch("/api/v1/payments/submit-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reference, otp: otp.trim() }),
-      });
+      const res = await fetchWithTimeout(
+        "/api/v1/payments/submit-otp",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reference, otp: otp.trim() }),
+        },
+        25000,
+      );
       const data = await res.json().catch(() => null);
       if (!res.ok) {
         setOtpError(data?.message || "Invalid OTP. Please check the SMS and try again.");
@@ -98,12 +141,20 @@ export function NativeMomoPromptCard({
       }
       setChargeStatus(String(data?.status ?? "pending"));
       setDisplayText(
-        String(data?.displayText ?? "OTP verified. Approve the MoMo prompt on your phone if requested.")
+        String(
+          data?.displayText ??
+            "OTP verified. Approve the MoMo prompt on your phone if requested.",
+        ),
       );
       setOtp("");
+      setTimedOut(false);
       await checkOrderStatus();
-    } catch {
-      setOtpError("Network error verifying OTP. Try again.");
+    } catch (err) {
+      setOtpError(
+        isTimeoutError(err)
+          ? "Connection timed out verifying OTP. Tap Submit OTP to try again."
+          : "Network error verifying OTP. Try again.",
+      );
     } finally {
       setOtpSubmitting(false);
     }
@@ -137,8 +188,22 @@ export function NativeMomoPromptCard({
 
   return (
     <div className="py-4 text-center space-y-4">
-      <div className="w-14 h-14 rounded-full bg-[#ECEBFF] text-[#2E269E] flex items-center justify-center mx-auto">
-        <Smartphone className="w-7 h-7" />
+      <div
+        className={`w-14 h-14 rounded-full flex items-center justify-center mx-auto ${
+          terminalFailure
+            ? "bg-[#FDECEC] text-[#C43232]"
+            : timedOut
+              ? "bg-[#FDF5E2] text-[#A36E0A]"
+              : "bg-[#ECEBFF] text-[#2E269E]"
+        }`}
+      >
+        {terminalFailure ? (
+          <AlertCircle className="w-7 h-7" />
+        ) : timedOut ? (
+          <Clock className="w-7 h-7" />
+        ) : (
+          <Smartphone className="w-7 h-7" />
+        )}
       </div>
 
       <div className="space-y-1">
@@ -146,10 +211,19 @@ export function NativeMomoPromptCard({
           {providerLabel} · {phone}
         </span>
         <h3 className="font-heading font-extrabold text-xl text-[#11131C]">
-          Approve Payment on Your Phone
+          {terminalFailure
+            ? "Mobile Money Prompt Declined or Expired"
+            : timedOut
+              ? "Still Waiting for MoMo Approval?"
+              : "Approve Payment on Your Phone"}
         </h3>
         <p className="text-xs sm:text-sm text-[#575B70] max-w-sm mx-auto leading-relaxed">
-          {displayText || `A Mobile Money prompt for ${amountFormatted} has been sent to ${phone}. Enter your MoMo PIN to confirm.`}
+          {terminalFailure
+            ? "This payment attempt did not complete. No votes or tickets were charged — you can start a fresh prompt below."
+            : timedOut
+              ? "Automatic checking paused after 3 minutes. If you already entered your PIN, tap Check Now — late approvals are still credited automatically via webhook & SMS/email receipt."
+              : displayText ||
+                `A Mobile Money prompt for ${amountFormatted} has been sent to ${phone}. Enter your MoMo PIN to confirm.`}
         </p>
       </div>
 
@@ -168,7 +242,7 @@ export function NativeMomoPromptCard({
         </div>
       </div>
 
-      {chargeStatus === "send_otp" ? (
+      {chargeStatus === "send_otp" && !terminalFailure ? (
         <form onSubmit={handleSubmitOtp} className="max-w-sm mx-auto space-y-2.5 text-left">
           <label className="block text-xs font-bold uppercase text-[#575B70]">
             Enter SMS / Voucher OTP
@@ -203,22 +277,44 @@ export function NativeMomoPromptCard({
       ) : null}
 
       <div className="flex flex-col items-center gap-2.5 pt-1">
-        <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#2E269E]">
-          <Loader2 className="w-4 h-4 animate-spin" />
-          <span>Waiting for confirmation...</span>
+        {!timedOut && !terminalFailure ? (
+          <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#2E269E]">
+            <Loader2 className="w-4 h-4 animate-spin" />
+            <span>Waiting for confirmation...</span>
+          </div>
+        ) : null}
+
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {!terminalFailure ? (
+            <button
+              type="button"
+              disabled={checkingNow}
+              onClick={async () => {
+                setCheckingNow(true);
+                const done = await checkOrderStatus();
+                setCheckingNow(false);
+                if (!done && timedOut) {
+                  // Resume another 3-minute polling window if user requested re-check
+                  setTimedOut(false);
+                }
+              }}
+              className="px-5 py-2.5 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A] disabled:opacity-50 cursor-pointer"
+            >
+              {checkingNow ? "Checking..." : "I Have Approved — Check Now"}
+            </button>
+          ) : null}
+
+          {(timedOut || terminalFailure) && onRetry ? (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#E2E0D8] bg-white text-[#11131C] text-xs font-bold hover:border-[#2E269E] hover:text-[#2E269E] cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Try Again / New Prompt</span>
+            </button>
+          ) : null}
         </div>
-        <button
-          type="button"
-          disabled={checkingNow}
-          onClick={async () => {
-            setCheckingNow(true);
-            await checkOrderStatus();
-            setCheckingNow(false);
-          }}
-          className="px-5 py-2.5 rounded-xl bg-[#2E269E] text-white text-xs font-bold hover:bg-[#221B7A] disabled:opacity-50 cursor-pointer"
-        >
-          {checkingNow ? "Checking..." : "I Have Approved — Check Now"}
-        </button>
       </div>
 
       <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#575B70]">

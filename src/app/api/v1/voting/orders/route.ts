@@ -17,6 +17,8 @@ import { withIdempotency } from "@/lib/idempotency";
 import { escapeIlikePattern, getCanonicalAppOrigin } from "@/lib/security";
 import { createAdminClient } from "@/lib/supabase/server";
 
+export const maxDuration = 30;
+
 const CreateOrderSchema = z
   .object({
     categoryEntryId: z.string().uuid("Invalid contestant entry ID"),
