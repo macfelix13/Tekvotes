@@ -22,6 +22,7 @@ import {
   PlusCircle,
   MessageCircle,
   LayoutDashboard,
+  Award,
 } from "lucide-react";
 
 const PASS_LINKS = [
@@ -42,6 +43,12 @@ const PASS_LINKS = [
     label: "Saved Favourites",
     desc: "Bookmarked nominees for quick voting",
     Icon: Heart,
+  },
+  {
+    href: "/nominate",
+    label: "Nominate",
+    desc: "Submit a nominee for open events",
+    Icon: Award,
   },
 ] as const;
 
@@ -197,7 +204,10 @@ export function Navbar() {
     }
   };
 
-  const isPassesActive = pathname.startsWith("/verify") || pathname.startsWith("/me");
+  const isPassesActive =
+    pathname.startsWith("/verify") ||
+    pathname.startsWith("/me") ||
+    pathname.startsWith("/nominate");
   const isOrganisersActive =
     pathname.startsWith("/pricing") ||
     pathname.startsWith("/apply") ||
