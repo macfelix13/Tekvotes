@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireApiSuperAdmin } from "@/lib/auth";
+import { withIdempotency } from "@/lib/idempotency";
 import { createAdminClient } from "@/lib/supabase/server";
 import { getPaystackSecretKey } from "@/lib/paystack";
 
@@ -25,7 +26,15 @@ export async function POST(req: NextRequest) {
   const { orderId, reason } = parsed.data;
   const cleanReason = reason?.trim() || "Post-close uncredited late payment refund (ND-01)";
 
-  const admin = createAdminClient();
+  return withIdempotency(
+    req,
+    {
+      scope: "admin_refund",
+      payload: { orderId, reason: cleanReason },
+      fallbackKey: orderId,
+    },
+    async () => {
+      const admin = createAdminClient();
   const { data: order, error: ordErr } = await admin
     .from("voting_orders")
     .select("id, reference, status, snapshot_amount_minor, snapshot_currency")
@@ -112,4 +121,6 @@ export async function POST(req: NextRequest) {
     providerRefundId: paystackRefundId,
     result: recorded,
   });
+    },
+  );
 }

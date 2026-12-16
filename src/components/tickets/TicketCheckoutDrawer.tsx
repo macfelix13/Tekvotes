@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PublicTicketTier } from "@/lib/public-events";
 import { NativeMomoPromptCard } from "@/components/payments/NativeMomoPromptCard";
+import { getIdempotencyKeyForPayload } from "@/lib/client-idempotency";
 import { openPaystackInlineCheckout, preloadPaystackInlineScript } from "@/lib/paystack-inline";
 import { X, Ticket, ShieldCheck, Smartphone, CreditCard, Loader2, Minus, Plus } from "lucide-react";
 
@@ -23,6 +24,7 @@ export function TicketCheckoutDrawer({
 }: TicketCheckoutDrawerProps) {
   const [selectedTierId, setSelectedTierId] = useState(initialTierId || tiers[0]?.id || "");
   const [quantity, setQuantity] = useState(1);
+  const idempotencyRef = useRef<{ payload: string; key: string } | null>(null);
   const [buyerName, setBuyerName] = useState("");
   const [buyerPhone, setBuyerPhone] = useState("");
   const [buyerEmail, setBuyerEmail] = useState("");
@@ -59,17 +61,23 @@ export function TicketCheckoutDrawer({
     setErrorMsg("");
     setSubmitting(true);
     try {
+      const bodyStr = JSON.stringify({
+        tierId: activeTier.id,
+        quantity,
+        paymentMode,
+        buyerName: buyerName.trim(),
+        buyerPhone: buyerPhone.trim(),
+        buyerEmail: buyerEmail.trim(),
+      });
+      const idempotencyKey = getIdempotencyKeyForPayload(idempotencyRef, bodyStr);
+
       const res = await fetch("/api/v1/tickets/orders", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          tierId: activeTier.id,
-          quantity,
-          paymentMode,
-          buyerName: buyerName.trim(),
-          buyerPhone: buyerPhone.trim(),
-          buyerEmail: buyerEmail.trim(),
-        }),
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": idempotencyKey,
+        },
+        body: bodyStr,
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) {

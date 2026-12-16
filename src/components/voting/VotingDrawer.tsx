@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NativeMomoPromptCard } from "@/components/payments/NativeMomoPromptCard";
+import { getIdempotencyKeyForPayload } from "@/lib/client-idempotency";
 import { openPaystackInlineCheckout, preloadPaystackInlineScript } from "@/lib/paystack-inline";
 import {
   X,
@@ -58,6 +59,7 @@ export function VotingDrawer({
   const [phone, setPhone] = useState<string>("");
   const [email, setEmail] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const idempotencyRef = useRef<{ payload: string; key: string } | null>(null);
   const [errorMsg, setErrorMsg] = useState<string>("");
   const [checkoutUrl, setCheckoutUrl] = useState<string>("");
   const [orderRef, setOrderRef] = useState<string>("");
@@ -117,18 +119,24 @@ export function VotingDrawer({
     setIsSubmitting(true);
 
     try {
+      const bodyStr = JSON.stringify({
+        categoryEntryId: contestant.id,
+        ...(activePackage
+          ? { packageId: activePackage.id }
+          : { voteQuantity: currentVotes }),
+        paymentMode,
+        voterPhone: cleanPhone,
+        voterEmail: email.trim(),
+      });
+      const idempotencyKey = getIdempotencyKeyForPayload(idempotencyRef, bodyStr);
+
       const res = await fetch("/api/v1/voting/orders", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          categoryEntryId: contestant.id,
-          ...(activePackage
-            ? { packageId: activePackage.id }
-            : { voteQuantity: currentVotes }),
-          paymentMode,
-          voterPhone: cleanPhone,
-          voterEmail: email.trim(),
-        }),
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": idempotencyKey,
+        },
+        body: bodyStr,
       });
 
       const data = await res.json().catch(() => null);

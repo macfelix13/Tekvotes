@@ -7,6 +7,7 @@ import {
 } from "@/lib/nominations";
 import { normalizeGhanaPhone } from "@/lib/phone";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import { withIdempotency } from "@/lib/idempotency";
 import { isSafeHttpUrl } from "@/lib/security";
 import { createAdminClient } from "@/lib/supabase/server";
 
@@ -73,7 +74,11 @@ export async function POST(req: NextRequest) {
       return rateLimitResponse(limit.retryAfterSeconds, "Too many nominations submitted. Please try again later.");
     }
 
-    const d = parsed.data;
+    return withIdempotency(
+      req,
+      { scope: "public_nomination", payload: parsed.data },
+      async () => {
+        const d = parsed.data;
     const nomineePhoneClean = normalizeGhanaPhone(d.nomineePhone)!;
     const nominatorPhoneClean = normalizeGhanaPhone(d.nominatorPhone)!;
 
@@ -155,6 +160,8 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ ok: true, nomination: inserted }, { status: 201 });
+      },
+    );
   } catch (err) {
     console.error("Nomination submit error:", err instanceof Error ? err.message : err);
     return NextResponse.json(

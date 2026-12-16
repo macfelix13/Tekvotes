@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { CookieNotice } from "@/components/legal/CookieNotice";
 import { PwaClient } from "@/components/pwa/PwaClient";
 import "./globals.css";
 
@@ -93,6 +94,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col font-sans bg-[#F7F6F2] text-[#11131C] selection:bg-[#2E269E] selection:text-white">
         {children}
         <PwaClient />
+        <CookieNotice />
       </body>
     </html>
   );

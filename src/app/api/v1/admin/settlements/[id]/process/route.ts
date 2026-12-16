@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireApiSuperAdmin } from "@/lib/auth";
+import { withIdempotency } from "@/lib/idempotency";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const ProcessSettlementSchema = z.object({
@@ -31,22 +32,32 @@ export async function POST(
   }
 
   const { action, transferRef, comment } = parsed.data;
-  const admin = createAdminClient();
+  return withIdempotency(
+    req,
+    {
+      scope: "settlement_process",
+      payload: { id, action, transferRef, comment },
+      fallbackKey: `${id}:${action}`,
+    },
+    async () => {
+      const admin = createAdminClient();
 
-  const { data: settlementId, error } = await admin.rpc("app_process_settlement_payout", {
-    p_request_id: id,
-    p_actor: auth.user.id,
-    p_action: action,
-    p_transfer_ref: transferRef || null,
-    p_comment: comment || null,
-  });
+      const { data: settlementId, error } = await admin.rpc("app_process_settlement_payout", {
+        p_request_id: id,
+        p_actor: auth.user.id,
+        p_action: action,
+        p_transfer_ref: transferRef || null,
+        p_comment: comment || null,
+      });
 
-  if (error) {
-    return NextResponse.json(
-      { error: "SETTLEMENT_PROCESS_FAILED", message: error.message || "Could not process payout request." },
-      { status: 400 }
-    );
-  }
+      if (error) {
+        return NextResponse.json(
+          { error: "SETTLEMENT_PROCESS_FAILED", message: error.message || "Could not process payout request." },
+          { status: 400 }
+        );
+      }
 
-  return NextResponse.json({ ok: true, action, settlementId });
+      return NextResponse.json({ ok: true, action, settlementId });
+    },
+  );
 }

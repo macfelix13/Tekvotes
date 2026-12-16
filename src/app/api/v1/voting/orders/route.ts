@@ -13,6 +13,7 @@ import {
   toLocalGhanaPhone,
 } from "@/lib/phone";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import { withIdempotency } from "@/lib/idempotency";
 import { escapeIlikePattern, getCanonicalAppOrigin } from "@/lib/security";
 import { createAdminClient } from "@/lib/supabase/server";
 
@@ -76,7 +77,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { categoryEntryId, voteQuantity, packageId, paymentMode, voterPhone, voterEmail } = parsed.data;
+    return withIdempotency(
+      req,
+      { scope: "voting_order", payload: parsed.data },
+      async () => {
+        const { categoryEntryId, voteQuantity, packageId, paymentMode, voterPhone, voterEmail } = parsed.data;
     const rawPhone = (voterPhone ?? "").trim();
     const cleanEmail = voterEmail?.trim().toLowerCase() || null;
     const phoneE164 = rawPhone ? normalizeGhanaPhone(rawPhone) : null;
@@ -375,6 +380,8 @@ export async function POST(req: NextRequest) {
         currency: order.snapshot_currency,
       },
       { status: 201 }
+    );
+      },
     );
   } catch (err) {
     console.error("Unexpected checkout error:", err instanceof Error ? err.message : err);

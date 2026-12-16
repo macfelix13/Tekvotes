@@ -14,6 +14,7 @@ import {
   toLocalGhanaPhone,
 } from "@/lib/phone";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import { withIdempotency } from "@/lib/idempotency";
 import { getCanonicalAppOrigin } from "@/lib/security";
 import { createAdminClient } from "@/lib/supabase/server";
 
@@ -55,7 +56,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { tierId, quantity, paymentMode, buyerName, buyerPhone, buyerEmail } = parsed.data;
+    return withIdempotency(
+      req,
+      { scope: "ticket_order", payload: parsed.data },
+      async () => {
+        const { tierId, quantity, paymentMode, buyerName, buyerPhone, buyerEmail } = parsed.data;
     const rawPhone = (buyerPhone || "").trim();
     const phoneE164 = rawPhone ? normalizeGhanaPhone(rawPhone) : null;
     if (paymentMode === "mobile_money" && !phoneE164) {
@@ -243,6 +248,8 @@ export async function POST(req: NextRequest) {
         currency: order.currency,
       },
       { status: 201 }
+    );
+      },
     );
   } catch (err) {
     console.error("Create ticket order error:", err);

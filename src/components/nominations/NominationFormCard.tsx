@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { getIdempotencyKeyForPayload } from "@/lib/client-idempotency";
 import {
   Award,
   CheckCircle2,
@@ -40,6 +41,7 @@ export function NominationFormCard({
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+  const idempotencyRef = useRef<{ payload: string; key: string } | null>(null);
 
   const handlePhotoUpload = async (file: File) => {
     setErrorMsg("");
@@ -71,22 +73,28 @@ export function NominationFormCard({
     setSubmitting(true);
 
     try {
+      const bodyStr = JSON.stringify({
+        eventId,
+        categoryId,
+        nomineeName,
+        nomineeBio,
+        nomineePhotoUrl,
+        nomineePhone,
+        nomineeSocialUrl,
+        nominatorName,
+        nominatorEmail,
+        nominatorPhone,
+        _hp: hp,
+      });
+      const idempotencyKey = getIdempotencyKeyForPayload(idempotencyRef, bodyStr);
+
       const res = await fetch("/api/v1/public/nominations", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          eventId,
-          categoryId,
-          nomineeName,
-          nomineeBio,
-          nomineePhotoUrl,
-          nomineePhone,
-          nomineeSocialUrl,
-          nominatorName,
-          nominatorEmail,
-          nominatorPhone,
-          _hp: hp,
-        }),
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": idempotencyKey,
+        },
+        body: bodyStr,
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) {

@@ -97,6 +97,37 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/api/v1/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "private, no-store, no-cache, must-revalidate",
+          },
+          {
+            key: "Pragma",
+            value: "no-cache",
+          },
+        ],
+      },
+      {
+        source: "/api/v1/public/poster",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=300, s-maxage=900, stale-while-revalidate=3600",
+          },
+        ],
+      },
+      {
+        source: "/(admin|org|judge|gate|passes|auth)/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "private, no-store, no-cache, must-revalidate",
+          },
+        ],
+      },
+      {
         source: "/(.*)",
         headers: securityHeaders,
       },
