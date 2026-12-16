@@ -29,6 +29,13 @@ export async function resolveOrganiserNotificationEmail(
     if (typeof prof?.email === "string" && prof.email.trim()) {
       return prof.email.trim();
     }
+
+    const { data: authData } = await admin.auth.admin
+      .getUserById(String(org.owner_user_id))
+      .catch(() => ({ data: null }));
+    if (authData?.user?.email?.trim()) {
+      return authData.user.email.trim();
+    }
   }
 
   if (org.application_id) {
@@ -39,6 +46,23 @@ export async function resolveOrganiserNotificationEmail(
       .maybeSingle();
     if (typeof app?.applicant_email === "string" && app.applicant_email.trim()) {
       return app.applicant_email.trim();
+    }
+  }
+
+  const { data: member } = await admin
+    .from("organization_members")
+    .select("user_id")
+    .eq("organization_id", organizationId)
+    .in("role", ["owner", "admin"])
+    .limit(1)
+    .maybeSingle();
+
+  if (member?.user_id) {
+    const { data: memberAuth } = await admin.auth.admin
+      .getUserById(String(member.user_id))
+      .catch(() => ({ data: null }));
+    if (memberAuth?.user?.email?.trim()) {
+      return memberAuth.user.email.trim();
     }
   }
 
@@ -56,47 +80,71 @@ export async function sendOrganiserNominationEmail(params: {
   nominatorName: string;
   nominatorEmail: string;
   nominatorPhone: string | null;
-}): Promise<void> {
-  const resendKey = process.env.RESEND_API_KEY;
-  if (!resendKey || !params.toEmail) return;
+}): Promise<{ sent: boolean; error?: string }> {
+  const resendKey = process.env.RESEND_API_KEY?.trim();
+  if (!resendKey) {
+    console.warn("Nomination email skipped: RESEND_API_KEY is not configured.");
+    return { sent: false, error: "RESEND_API_KEY_MISSING" };
+  }
+  if (!params.toEmail) {
+    console.warn("Nomination email skipped: organiser email is empty.");
+    return { sent: false, error: "RECIPIENT_MISSING" };
+  }
 
-  const fromEmail = process.env.NOTIFICATIONS_FROM_EMAIL || "onboarding@resend.dev";
+  const fromEmail = process.env.NOTIFICATIONS_FROM_EMAIL?.trim() || "onboarding@resend.dev";
   const appOrigin = (process.env.NEXT_PUBLIC_APP_URL || "https://www.tekvotes.com").replace(/\/$/, "");
 
-  await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${resendKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: fromEmail,
-      to: [params.toEmail],
-      subject: `New Nomination: ${params.nomineeName} for ${params.eventName}`,
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 20px; border: 1px solid #E2E0D8; border-radius: 12px;">
-          <div style="font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.08em; color: #2E269E;">
-            TekVotes Nominations Channel
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${resendKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: fromEmail,
+        to: [params.toEmail],
+        subject: `New Nomination: ${params.nomineeName} for ${params.eventName}`,
+        html: `
+          <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 20px; border: 1px solid #E2E0D8; border-radius: 12px;">
+            <div style="font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.08em; color: #2E269E;">
+              TekVotes Nominations Channel
+            </div>
+            <h2 style="color: #11131C; margin: 6px 0 12px;">New Event Nomination Received</h2>
+            <table style="width: 100%; font-size: 13px; border-collapse: collapse;">
+              <tr><td style="padding: 6px 0; color: #575B70;">Event</td><td style="font-weight: bold;">${escHtml(params.eventName)}</td></tr>
+              <tr><td style="padding: 6px 0; color: #575B70;">Category</td><td style="font-weight: bold;">${escHtml(params.categoryName)}</td></tr>
+              <tr><td style="padding: 6px 0; color: #575B70;">Nominee</td><td style="font-weight: bold;">${escHtml(params.nomineeName)}</td></tr>
+              ${params.nomineePhone ? `<tr><td style="padding: 6px 0; color: #575B70;">Nominee Phone</td><td>${escHtml(params.nomineePhone)}</td></tr>` : ""}
+              ${params.nomineeSocialUrl ? `<tr><td style="padding: 6px 0; color: #575B70;">Social Link</td><td>${escHtml(params.nomineeSocialUrl)}</td></tr>` : ""}
+              ${params.nomineeBio ? `<tr><td style="padding: 6px 0; color: #575B70; vertical-align: top;">Pitch / Bio</td><td>${escHtml(params.nomineeBio)}</td></tr>` : ""}
+              <tr><td style="padding: 6px 0; color: #575B70;">Nominated By</td><td>${escHtml(params.nominatorName)} (${escHtml(params.nominatorEmail)}${params.nominatorPhone ? ` · ${escHtml(params.nominatorPhone)}` : ""})</td></tr>
+            </table>
+            <div style="margin-top: 18px;">
+              <a href="${appOrigin}/org" style="display: inline-block; background: #2E269E; color: #FFFFFF; text-decoration: none; font-weight: bold; font-size: 13px; padding: 10px 18px; border-radius: 8px;">
+                Review &amp; Approve in Organiser Portal
+              </a>
+            </div>
           </div>
-          <h2 style="color: #11131C; margin: 6px 0 12px;">New Event Nomination Received</h2>
-          <table style="width: 100%; font-size: 13px; border-collapse: collapse;">
-            <tr><td style="padding: 6px 0; color: #575B70;">Event</td><td style="font-weight: bold;">${escHtml(params.eventName)}</td></tr>
-            <tr><td style="padding: 6px 0; color: #575B70;">Category</td><td style="font-weight: bold;">${escHtml(params.categoryName)}</td></tr>
-            <tr><td style="padding: 6px 0; color: #575B70;">Nominee</td><td style="font-weight: bold;">${escHtml(params.nomineeName)}</td></tr>
-            ${params.nomineePhone ? `<tr><td style="padding: 6px 0; color: #575B70;">Nominee Phone</td><td>${escHtml(params.nomineePhone)}</td></tr>` : ""}
-            ${params.nomineeSocialUrl ? `<tr><td style="padding: 6px 0; color: #575B70;">Social Link</td><td>${escHtml(params.nomineeSocialUrl)}</td></tr>` : ""}
-            ${params.nomineeBio ? `<tr><td style="padding: 6px 0; color: #575B70; vertical-align: top;">Pitch / Bio</td><td>${escHtml(params.nomineeBio)}</td></tr>` : ""}
-            <tr><td style="padding: 6px 0; color: #575B70;">Nominated By</td><td>${escHtml(params.nominatorName)} (${escHtml(params.nominatorEmail)}${params.nominatorPhone ? ` · ${escHtml(params.nominatorPhone)}` : ""})</td></tr>
-          </table>
-          <div style="margin-top: 18px;">
-            <a href="${appOrigin}/org" style="display: inline-block; background: #2E269E; color: #FFFFFF; text-decoration: none; font-weight: bold; font-size: 13px; padding: 10px 18px; border-radius: 8px;">
-              Review &amp; Approve in Organiser Portal
-            </a>
-          </div>
-        </div>
-      `,
-    }),
-  }).catch(() => null);
+        `,
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      console.error(`Resend nomination email failed (${res.status}):`, errText);
+      return { sent: false, error: `RESEND_${res.status}` };
+    }
+
+    return { sent: true };
+  } catch (err) {
+    console.error(
+      "Resend nomination email error:",
+      err instanceof Error ? err.message : err,
+    );
+    return { sent: false, error: "NETWORK_ERROR" };
+  }
 }
 
 export async function approveAndProvisionNomination(

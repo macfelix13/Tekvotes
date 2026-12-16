@@ -142,22 +142,26 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Email Event Organiser only (Super Admin reviews in /admin)
-    const orgEmail = await resolveOrganiserNotificationEmail(admin, String(ev.organization_id));
-    if (orgEmail) {
-      void sendOrganiserNominationEmail({
-        toEmail: orgEmail,
-        eventName: String(ev.name),
-        categoryName: String(cat.name),
-        nomineeName: d.nomineeName,
-        nomineeBio: d.nomineeBio?.trim() || null,
-        nomineePhone: nomineePhoneClean,
-        nomineeSocialUrl: d.nomineeSocialUrl?.trim() || null,
-        nominatorName: d.nominatorName,
-        nominatorEmail: d.nominatorEmail.toLowerCase(),
-        nominatorPhone: nominatorPhoneClean,
-      });
-    }
+        // Email Event Organiser (awaited so Vercel serverless does not terminate before Resend finishes)
+        const orgEmail = await resolveOrganiserNotificationEmail(admin, String(ev.organization_id));
+        if (orgEmail) {
+          await sendOrganiserNominationEmail({
+            toEmail: orgEmail,
+            eventName: String(ev.name),
+            categoryName: String(cat.name),
+            nomineeName: d.nomineeName,
+            nomineeBio: d.nomineeBio?.trim() || null,
+            nomineePhone: nomineePhoneClean,
+            nomineeSocialUrl: d.nomineeSocialUrl?.trim() || null,
+            nominatorName: d.nominatorName,
+            nominatorEmail: d.nominatorEmail.toLowerCase(),
+            nominatorPhone: nominatorPhoneClean,
+          });
+        } else {
+          console.warn(
+            `Nomination ${inserted.id}: no organiser notification email found for organization ${ev.organization_id}`,
+          );
+        }
 
     return NextResponse.json({ ok: true, nomination: inserted }, { status: 201 });
       },
