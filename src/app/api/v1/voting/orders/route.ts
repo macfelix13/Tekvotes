@@ -14,7 +14,7 @@ import {
 } from "@/lib/phone";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 import { withIdempotency } from "@/lib/idempotency";
-import { escapeIlikePattern, getCanonicalAppOrigin } from "@/lib/security";
+import { getCanonicalAppOrigin } from "@/lib/security";
 import { createAdminClient } from "@/lib/supabase/server";
 
 export const maxDuration = 30;
@@ -221,7 +221,7 @@ export async function POST(req: NextRequest) {
       : await supabase
           .from("voters")
           .select("id, email")
-          .ilike("email", escapeIlikePattern(cleanEmail!))
+          .eq("email", cleanEmail!)
           .limit(1)
           .maybeSingle();
 

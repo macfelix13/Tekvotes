@@ -94,6 +94,7 @@ export default async function SuperAdminPage() {
     { data: orgRows },
     { data: paymentFeeRows },
     { data: nominationRows },
+    { data: revenueRollupRows },
   ] = await Promise.all([
     admin.from("v_event_funds").select("*"),
     admin
@@ -159,9 +160,20 @@ export default async function SuperAdminPage() {
       )
       .order("created_at", { ascending: false })
       .limit(200),
+    admin.rpc("app_get_event_revenue_rollups", { p_org_id: null }),
   ]);
 
-  const creditedOrders = (allVoteOrders ?? []).filter((o) => o.status === "credited");
+  type RevenueRollupRow = {
+    event_id: string;
+    organization_id: string;
+    credited_votes: number | string;
+    gross_vote_minor: number | string;
+    base_vote_minor: number | string;
+    vote_commission_minor: number | string;
+    paid_tickets_qty: number | string;
+    gross_ticket_minor: number | string;
+    ticket_commission_minor: number | string;
+  };
 
   const bannerByEventId = new Map((brandingRows ?? []).map((b) => [b.event_id as string, (b.banner_public_id as string | null) ?? ""]));
   const ticketFlyerByEventId = new Map((brandingRows ?? []).map((b) => [b.event_id as string, (b.ticket_flyer_public_id as string | null) ?? ""]));
@@ -171,22 +183,18 @@ export default async function SuperAdminPage() {
   const orderTotalsByEvent = new Map<string, { gross: number; base: number; comm: number }>();
   const orderTotalsByOrg = new Map<string, { base: number; comm: number }>();
 
-  for (const ord of creditedOrders ?? []) {
-    const base = Number(ord.snapshot_base_amount_minor ?? 0);
-    const gross = Number(ord.snapshot_amount_minor ?? 0);
-    const bps = Number(ord.commission_bps ?? 1000);
-    const comm = Math.floor((base * bps + 5000) / 10000);
+  for (const row of ((revenueRollupRows as RevenueRollupRow[] | null) ?? [])) {
+    const base = Number(row.base_vote_minor ?? 0);
+    const gross = Number(row.gross_vote_minor ?? 0);
+    const comm = Number(row.vote_commission_minor ?? 0);
 
-    const evAgg = orderTotalsByEvent.get(ord.event_id) ?? { gross: 0, base: 0, comm: 0 };
-    evAgg.gross += gross;
-    evAgg.base += base;
-    evAgg.comm += comm;
-    orderTotalsByEvent.set(ord.event_id, evAgg);
+    orderTotalsByEvent.set(String(row.event_id), { gross, base, comm });
 
-    const orgAgg = orderTotalsByOrg.get(ord.organization_id) ?? { base: 0, comm: 0 };
+    const orgId = String(row.organization_id);
+    const orgAgg = orderTotalsByOrg.get(orgId) ?? { base: 0, comm: 0 };
     orgAgg.base += base;
     orgAgg.comm += comm;
-    orderTotalsByOrg.set(ord.organization_id, orgAgg);
+    orderTotalsByOrg.set(orgId, orgAgg);
   }
 
   type OrgNameEmbed = { name: string } | { name: string }[] | null;

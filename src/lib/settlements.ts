@@ -30,6 +30,33 @@ async function resolveAuditActorId(
 }
 
 /**
+ * Fast in-memory check over already-loaded event & fund rows to determine
+ * whether `syncAndReleaseExpiredEvents` needs to run.
+ */
+export function needsPostCloseEscrowSync(
+  events: Array<{ voting_status?: unknown; voting_closes_at?: unknown }> | null | undefined,
+  eventFunds:
+    | Array<{ voting_status?: unknown; total_earned_pending_minor?: unknown }>
+    | null
+    | undefined,
+): boolean {
+  const nowMs = Date.now();
+  const hasExpiredWindow = (events ?? []).some((e) => {
+    const st = String(e.voting_status ?? "");
+    if (st !== "active" && st !== "paused") return false;
+    if (!e.voting_closes_at) return false;
+    return new Date(String(e.voting_closes_at)).getTime() <= nowMs;
+  });
+  if (hasExpiredWindow) return true;
+
+  return (eventFunds ?? []).some(
+    (f) =>
+      String(f.voting_status ?? "") === "closed" &&
+      Number(f.total_earned_pending_minor ?? 0) > 0,
+  );
+}
+
+/**
  * Automatically closes events whose scheduled voting_closes_at has passed
  * and releases any pending net organizer escrow (L-ORG-PEND -> L-ORG-AVAIL)
  * for closed events so post-commission payable funds are immediately available.

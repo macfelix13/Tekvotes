@@ -3,7 +3,6 @@ import { z } from "zod";
 import { checkBotProtection } from "@/lib/bot-protection";
 import { normalizeGhanaPhone } from "@/lib/phone";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
-import { escapeIlikePattern } from "@/lib/security";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 
 const HistoryLookupSchema = z.object({
@@ -147,7 +146,7 @@ export async function POST(req: NextRequest) {
       const { data: voters } = await admin
         .from("voters")
         .select("id")
-        .ilike("email", escapeIlikePattern(emailLower))
+        .eq("email", emailLower)
         .limit(20);
       voterIds = (voters ?? []).map((v) => String(v.id));
     } else if (matchedBy === "account" && user) {
@@ -157,7 +156,7 @@ export async function POST(req: NextRequest) {
           ? admin
               .from("voters")
               .select("id")
-              .ilike("email", escapeIlikePattern(emailLower))
+              .eq("email", emailLower)
               .limit(20)
           : Promise.resolve({ data: [] as { id: string }[] }),
       ]);
@@ -196,7 +195,7 @@ export async function POST(req: NextRequest) {
               .select(
                 "id, reference, status, quantity, total_amount_minor, currency, created_at, paid_at, events(name, slug, venue, event_date), event_ticket_tiers(name)"
               )
-              .ilike("buyer_email", escapeIlikePattern(emailLower))
+              .eq("buyer_email", emailLower)
               .order("created_at", { ascending: false })
               .limit(50)
           : Promise.resolve({ data: [] as never[], error: null });

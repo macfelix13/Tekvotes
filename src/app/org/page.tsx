@@ -7,7 +7,10 @@ export const metadata: Metadata = {
 };
 import { connection } from "next/server";
 import { getOrgRoleContext, requireOrgPage } from "@/lib/auth";
-import { syncAndReleaseExpiredEvents } from "@/lib/settlements";
+import {
+  needsPostCloseEscrowSync,
+  syncAndReleaseExpiredEvents,
+} from "@/lib/settlements";
 import { createAdminClient } from "@/lib/supabase/server";
 import { Navbar } from "@/components/navigation/Navbar";
 import {
@@ -111,16 +114,11 @@ export default async function OrganiserPortalPage({
       </div>
     );
   }
-  await syncAndReleaseExpiredEvents(admin, {
-    organizationId: activeOrg.id,
-    actorId: user.id,
-  });
-
   const [
-    { data: evRows },
+    { data: initialEvRows },
     { data: catRows },
-    { data: fundRows },
-    { data: orgFundRow },
+    { data: initialFundRows },
+    { data: initialOrgFundRow },
     { data: ceRows },
     { data: socialRows },
     { data: settleReqRows },
@@ -216,6 +214,35 @@ export default async function OrganiserPortalPage({
       .limit(200),
     getOrgRoleContext(user.id, activeOrg.id, access),
   ]);
+
+  let evRows = initialEvRows;
+  let fundRows = initialFundRows;
+  let orgFundRow = initialOrgFundRow;
+
+  if (needsPostCloseEscrowSync(evRows, fundRows)) {
+    await syncAndReleaseExpiredEvents(admin, {
+      organizationId: activeOrg.id,
+      actorId: user.id,
+    });
+    const [refreshedEvents, refreshedFunds, refreshedOrgFund] = await Promise.all([
+      admin
+        .from("events")
+        .select(
+          "id, slug, public_code, name, description, venue, event_date, event_type, approval_status, voting_status, voting_opens_at, voting_closes_at, nominations_enabled, currency",
+        )
+        .eq("organization_id", activeOrg.id)
+        .order("created_at", { ascending: false }),
+      admin.from("v_event_funds").select("*").eq("organization_id", activeOrg.id),
+      admin
+        .from("v_org_funds")
+        .select("*")
+        .eq("organization_id", activeOrg.id)
+        .maybeSingle(),
+    ]);
+    if (refreshedEvents.data) evRows = refreshedEvents.data;
+    if (refreshedFunds.data) fundRows = refreshedFunds.data;
+    if (refreshedOrgFund.data) orgFundRow = refreshedOrgFund.data;
+  }
 
   const bannerByEvent = new Map(
     (brandingRows ?? []).map((b) => [
