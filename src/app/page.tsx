@@ -919,7 +919,15 @@ export default async function HomePage() {
                     href="/terms"
                     className="hover:text-[#EAB338] transition-colors"
                   >
-                    Terms &amp; Privacy
+                    Terms of Service
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/privacy"
+                    className="hover:text-[#EAB338] transition-colors"
+                  >
+                    Privacy Policy
                   </Link>
                 </li>
               </ul>

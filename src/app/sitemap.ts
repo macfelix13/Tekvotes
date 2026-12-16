@@ -19,6 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${APP_ORIGIN}/verify`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${APP_ORIGIN}/contact`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
     { url: `${APP_ORIGIN}/terms`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${APP_ORIGIN}/privacy`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
   ];
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
