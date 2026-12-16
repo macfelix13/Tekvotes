@@ -7,7 +7,6 @@ export const revalidate = 20;
 
 interface PageProps {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ code?: string }>;
 }
 
 export async function generateMetadata({
@@ -51,9 +50,8 @@ export async function generateMetadata({
 
 export default async function CompetitionDetailPage({
   params,
-  searchParams,
 }: PageProps) {
-  const [{ slug }, query] = await Promise.all([params, searchParams]);
+  const { slug } = await params;
   const event = await getPublicEvent(slug);
   if (!event) notFound();
   if (event.eventType === "ticketed_event") {
@@ -97,7 +95,7 @@ export default async function CompetitionDetailPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <EventClient event={event} initialCode={query.code} />
+      <EventClient event={event} />
     </>
   );
 }

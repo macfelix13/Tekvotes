@@ -15,12 +15,6 @@ export async function GET(
   req: NextRequest,
   context: { params: Promise<{ reference: string }> }
 ) {
-  const ip = getClientIp(req);
-  const limit = await checkRateLimit(`vote-lookup:ip:${ip}`, 30, 60);
-  if (!limit.allowed) {
-    return rateLimitResponse(limit.retryAfterSeconds);
-  }
-
   const { reference } = await context.params;
   const cleaned = reference.trim().toUpperCase();
 
@@ -29,6 +23,24 @@ export async function GET(
       { error: "INVALID_REFERENCE", message: "Invalid receipt reference format." },
       { status: 400 }
     );
+  }
+
+  const ip = getClientIp(req);
+  const isPollOnly = req.nextUrl.searchParams.get("poll") === "1";
+
+  if (isPollOnly) {
+    // DB-only lightweight poll: allow shared auditorium Wi-Fi / mobile CGNAT IPs cleanly
+    const [refLimit, ipCeiling] = await Promise.all([
+      checkRateLimit(`vote-poll:${ip}:${cleaned}`, 40, 60),
+      checkRateLimit(`vote-poll-ip:${ip}`, 600, 60),
+    ]);
+    if (!refLimit.allowed) return rateLimitResponse(refLimit.retryAfterSeconds);
+    if (!ipCeiling.allowed) return rateLimitResponse(ipCeiling.retryAfterSeconds);
+  } else {
+    const limit = await checkRateLimit(`vote-lookup:ip:${ip}`, 120, 60);
+    if (!limit.allowed) {
+      return rateLimitResponse(limit.retryAfterSeconds);
+    }
   }
 
   const supabase = createAdminClient();
@@ -49,19 +61,26 @@ export async function GET(
     );
   }
 
-  // If the order is still awaiting webhook/verification, verify authoritatively with Paystack
-  if (receipt.status === "pending" || receipt.status === "payment_initiated") {
-    try {
-      await fulfillPaystackOrderByReference(receipt.reference);
-      const { data: refreshed } = await supabase.rpc("app_get_receipt_by_reference", {
-        p_reference: receipt.reference,
-      });
-      if (refreshed) {
-        receipt = refreshed as ReceiptRecord;
+  // Only call outbound Paystack /transaction/verify when not a routine DB-only poll,
+  // and throttle live Paystack verifies per reference to prevent Paystack 429 storms at peak hour.
+  if (
+    !isPollOnly &&
+    (receipt.status === "pending" || receipt.status === "payment_initiated")
+  ) {
+    const verifyBudget = await checkRateLimit(`paystack-verify:${receipt.reference}`, 8, 60);
+    if (verifyBudget.allowed) {
+      try {
+        await fulfillPaystackOrderByReference(receipt.reference);
+        const { data: refreshed } = await supabase.rpc("app_get_receipt_by_reference", {
+          p_reference: receipt.reference,
+        });
+        if (refreshed) {
+          receipt = refreshed as ReceiptRecord;
+        }
+      } catch (err) {
+        // Transient Paystack error or amount mismatch — keep returning current DB state safely
+        console.warn("Paystack verify on receipt lookup:", err instanceof Error ? err.message : err);
       }
-    } catch (err) {
-      // Transient Paystack error or amount mismatch — keep returning current DB state safely
-      console.warn("Paystack verify on receipt lookup:", err instanceof Error ? err.message : err);
     }
   }
 

@@ -16,7 +16,12 @@ import {
 import { fetchWithTimeout, isTimeoutError } from "@/lib/client-idempotency";
 
 const AUTO_POLL_TIMEOUT_MS = 3 * 60 * 1000; // 3 minutes
-const POLL_INTERVAL_MS = 2500;
+
+function getNextPollDelayMs(elapsedMs: number): number {
+  if (elapsedMs < 30_000) return 3000; // Fast 3s checks during first 30s
+  if (elapsedMs < 90_000) return 5000; // 5s checks up to 90s
+  return 8000; // 8s checks up to 3m cap
+}
 
 interface NativeMomoPromptCardProps {
   kind: "vote" | "ticket";
@@ -54,13 +59,19 @@ export function NativeMomoPromptCard({
 
   const verifyUrl = `/verify?ref=${encodeURIComponent(reference)}`;
 
-  const checkOrderStatus = useCallback(async () => {
-    try {
-      const endpoint =
-        kind === "vote"
-          ? `/api/v1/voting/orders/${encodeURIComponent(reference)}`
-          : `/api/v1/tickets/orders/${encodeURIComponent(reference)}`;
-      const res = await fetchWithTimeout(endpoint, { cache: "no-store" }, 10000);
+  const checkOrderStatus = useCallback(
+    async (mode: "poll" | "verify" = "poll") => {
+      try {
+        const baseEndpoint =
+          kind === "vote"
+            ? `/api/v1/voting/orders/${encodeURIComponent(reference)}`
+            : `/api/v1/tickets/orders/${encodeURIComponent(reference)}`;
+        const endpoint = mode === "poll" ? `${baseEndpoint}?poll=1` : `${baseEndpoint}?verify=1`;
+        const res = await fetchWithTimeout(
+          endpoint,
+          { cache: "no-store" },
+          mode === "verify" ? 15000 : 10000,
+        );
       if (!res.ok) return false;
       const data = await res.json().catch(() => null);
       const status = String(
@@ -91,31 +102,43 @@ export function NativeMomoPromptCard({
     } catch {
       return false;
     }
-  }, [kind, reference, router, verifyUrl]);
+    },
+    [kind, reference, router, verifyUrl],
+  );
 
   useEffect(() => {
     if (confirmed || timedOut || terminalFailure) return;
     let cancelled = false;
+    let pollCount = 0;
+    let timeoutHandle: ReturnType<typeof setTimeout> | null = null;
     const startedAt = Date.now();
 
-    const initialKick = setTimeout(() => {
-      if (!cancelled) void checkOrderStatus();
-    }, 350);
-
-    const timer = setInterval(() => {
+    const scheduleNext = () => {
       if (cancelled) return;
-      if (Date.now() - startedAt >= AUTO_POLL_TIMEOUT_MS) {
+      const elapsed = Date.now() - startedAt;
+      if (elapsed >= AUTO_POLL_TIMEOUT_MS) {
         setTimedOut(true);
-        clearInterval(timer);
         return;
       }
-      void checkOrderStatus();
-    }, POLL_INTERVAL_MS);
+      const delay = pollCount === 0 ? 1500 : getNextPollDelayMs(elapsed);
+      timeoutHandle = setTimeout(async () => {
+        if (cancelled) return;
+        pollCount += 1;
+        // Every 5th background poll (~18-25s), allow a live Paystack fallback verify
+        // in case webhook delivery is delayed during peak telco traffic
+        const mode: "poll" | "verify" = pollCount % 5 === 0 ? "verify" : "poll";
+        const done = await checkOrderStatus(mode);
+        if (!done && !cancelled) {
+          scheduleNext();
+        }
+      }, delay);
+    };
+
+    scheduleNext();
 
     return () => {
       cancelled = true;
-      clearTimeout(initialKick);
-      clearInterval(timer);
+      if (timeoutHandle) clearTimeout(timeoutHandle);
     };
   }, [confirmed, timedOut, terminalFailure, checkOrderStatus]);
 
@@ -148,7 +171,7 @@ export function NativeMomoPromptCard({
       );
       setOtp("");
       setTimedOut(false);
-      await checkOrderStatus();
+      await checkOrderStatus("verify");
     } catch (err) {
       setOtpError(
         isTimeoutError(err)
@@ -291,7 +314,7 @@ export function NativeMomoPromptCard({
               disabled={checkingNow}
               onClick={async () => {
                 setCheckingNow(true);
-                const done = await checkOrderStatus();
+                const done = await checkOrderStatus("verify");
                 setCheckingNow(false);
                 if (!done && timedOut) {
                   // Resume another 3-minute polling window if user requested re-check

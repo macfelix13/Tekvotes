@@ -44,7 +44,8 @@ export async function POST(req: NextRequest) {
     if (bot.blocked && bot.response) return bot.response;
 
     const ip = getClientIp(req);
-    const limit = await checkRateLimit(`checkout:ip:${ip}`, 30, 60);
+    // Shared venue Wi-Fi / Ghana mobile CGNAT ceiling (paired with strict per-buyer contact limit below)
+    const limit = await checkRateLimit(`checkout:ip:${ip}`, 180, 60);
     if (!limit.allowed) {
       return rateLimitResponse(limit.retryAfterSeconds);
     }
@@ -77,10 +78,20 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
-    if (!phoneE164 && !(buyerEmail || "").trim()) {
+    const cleanBuyerEmail = (buyerEmail || "").trim().toLowerCase() || null;
+    if (!phoneE164 && !cleanBuyerEmail) {
       return NextResponse.json(
         { error: "MISSING_CONTACT", message: "Please enter your email address for your e-ticket receipt." },
         { status: 400 }
+      );
+    }
+
+    const contactKey = phoneE164 || cleanBuyerEmail!;
+    const contactLimit = await checkRateLimit(`checkout:contact:${contactKey}`, 10, 60);
+    if (!contactLimit.allowed) {
+      return rateLimitResponse(
+        contactLimit.retryAfterSeconds,
+        "Too many ticket payment prompts requested for this phone/email. Please wait a minute and try again.",
       );
     }
 

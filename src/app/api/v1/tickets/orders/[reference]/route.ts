@@ -14,12 +14,6 @@ export async function GET(
   req: NextRequest,
   context: { params: Promise<{ reference: string }> }
 ) {
-  const ip = getClientIp(req);
-  const limit = await checkRateLimit(`ticket-lookup:ip:${ip}`, 30, 60);
-  if (!limit.allowed) {
-    return rateLimitResponse(limit.retryAfterSeconds);
-  }
-
   const { reference } = await context.params;
   const cleaned = reference.trim().toUpperCase();
   if (!SAFE_TICKET_REF_RE.test(cleaned)) {
@@ -27,6 +21,23 @@ export async function GET(
       { error: "INVALID_REF", message: "Enter a valid ticket reference." },
       { status: 400 }
     );
+  }
+
+  const ip = getClientIp(req);
+  const isPollOnly = req.nextUrl.searchParams.get("poll") === "1";
+
+  if (isPollOnly) {
+    const [refLimit, ipCeiling] = await Promise.all([
+      checkRateLimit(`ticket-poll:${ip}:${cleaned}`, 40, 60),
+      checkRateLimit(`ticket-poll-ip:${ip}`, 600, 60),
+    ]);
+    if (!refLimit.allowed) return rateLimitResponse(refLimit.retryAfterSeconds);
+    if (!ipCeiling.allowed) return rateLimitResponse(ipCeiling.retryAfterSeconds);
+  } else {
+    const limit = await checkRateLimit(`ticket-lookup:ip:${ip}`, 120, 60);
+    if (!limit.allowed) {
+      return rateLimitResponse(limit.retryAfterSeconds);
+    }
   }
 
   const admin = createAdminClient();
@@ -84,20 +95,26 @@ export async function GET(
     );
   }
 
-  if (order.status !== "paid") {
-    try {
-      await fulfillTicketOrderByReference(String(order.reference));
-      const refreshed = await admin
+  if (
+    !isPollOnly &&
+    (order.status === "pending" || order.status === "payment_initiated")
+  ) {
+    const verifyBudget = await checkRateLimit(`paystack-verify:${order.reference}`, 8, 60);
+    if (verifyBudget.allowed) {
+      try {
+        await fulfillTicketOrderByReference(String(order.reference));
+        const refreshed = await admin
         .from("ticket_orders")
         .select(ORDER_SELECT)
         .eq("id", order.id)
         .maybeSingle();
       if (refreshed.data) order = refreshed.data;
-    } catch (err) {
-      console.warn(
-        "Paystack verify on ticket lookup:",
-        err instanceof Error ? err.message : err
-      );
+      } catch (err) {
+        console.warn(
+          "Paystack verify on ticket lookup:",
+          err instanceof Error ? err.message : err
+        );
+      }
     }
   }
 

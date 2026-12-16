@@ -57,7 +57,8 @@ export async function POST(req: NextRequest) {
     if (bot.blocked && bot.response) return bot.response;
 
     const ip = getClientIp(req);
-    const limit = await checkRateLimit(`checkout:ip:${ip}`, 30, 60);
+    // Shared venue Wi-Fi / Ghana mobile CGNAT ceiling (paired with strict per-voter contact limit below)
+    const limit = await checkRateLimit(`checkout:ip:${ip}`, 180, 60);
     if (!limit.allowed) {
       return rateLimitResponse(limit.retryAfterSeconds);
     }
@@ -118,6 +119,15 @@ export async function POST(req: NextRequest) {
               : "Please enter a valid 10-digit Ghanaian mobile number.",
         },
         { status: 400 }
+      );
+    }
+
+    const contactKey = phoneE164 || cleanEmail!;
+    const contactLimit = await checkRateLimit(`checkout:contact:${contactKey}`, 10, 60);
+    if (!contactLimit.allowed) {
+      return rateLimitResponse(
+        contactLimit.retryAfterSeconds,
+        "Too many payment prompts requested for this phone/email. Please wait a minute and try again.",
       );
     }
 

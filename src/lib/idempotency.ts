@@ -225,7 +225,7 @@ export async function withIdempotency(
 
   try {
     const res = await handler();
-    if (res.status >= 500) {
+    if (res.status >= 500 || res.status === 429) {
       await session.abort();
       return res;
     }

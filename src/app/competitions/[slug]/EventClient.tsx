@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Navbar } from "@/components/navigation/Navbar";
 import { Reveal } from "@/components/ui/Reveal";
 import { NominationFormCard } from "@/components/nominations/NominationFormCard";
@@ -112,7 +113,30 @@ function Portrait({
   );
 }
 
+function EventClientWithQuery({ event }: { event: PublicEventDetail }) {
+  const searchParams = useSearchParams();
+  const code = searchParams.get("code")?.trim() ?? "";
+  return <EventClientInner key={code || "default"} event={event} initialCode={code} />;
+}
+
 export function EventClient({
+  event,
+  initialCode,
+}: {
+  event: PublicEventDetail;
+  initialCode?: string;
+}) {
+  if (initialCode !== undefined) {
+    return <EventClientInner event={event} initialCode={initialCode} />;
+  }
+  return (
+    <Suspense fallback={<EventClientInner event={event} initialCode="" />}>
+      <EventClientWithQuery event={event} />
+    </Suspense>
+  );
+}
+
+function EventClientInner({
   event,
   initialCode,
 }: {
