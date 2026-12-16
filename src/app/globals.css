@@ -41,6 +41,7 @@
   html {
     scroll-behavior: smooth;
     color-scheme: light;
+    overflow-x: clip;
   }
 
   body {
@@ -49,6 +50,7 @@
     font-family: var(--font-body), sans-serif;
     caret-color: var(--brand-600);
     text-rendering: optimizeLegibility;
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4, h5, h6 {

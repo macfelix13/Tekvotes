@@ -1,5 +1,13 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { PwaClient } from "@/components/pwa/PwaClient";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  themeColor: "#2E269E",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 const appBaseUrl =
   process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://tekvotes.com";
@@ -60,6 +68,11 @@ export const metadata: Metadata = {
       "Cast verified votes, buy event tickets via MoMo or card, and track audited results across Ghanaian pageants, awards, and live shows.",
     images: ["/images/brand/06_TekVotes_OpenGraph_Link_Preview_1200x630.jpg"],
   },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "TekVotes",
+  },
 };
 
 export default function RootLayout({
@@ -79,6 +92,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col font-sans bg-[#F7F6F2] text-[#11131C] selection:bg-[#2E269E] selection:text-white">
         {children}
+        <PwaClient />
       </body>
     </html>
   );
