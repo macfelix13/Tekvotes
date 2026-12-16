@@ -22,17 +22,34 @@ const NominationSchema = z.object({
     .refine((v) => v === "" || isSafeHttpUrl(v), "Invalid photo URL")
     .optional()
     .or(z.literal("")),
-  nomineePhone: z.string().trim().max(24).optional().or(z.literal("")),
-  nomineeSocialUrl: z
+  nomineePhone: z
     .string()
     .trim()
-    .max(400)
-    .refine((v) => v === "" || isSafeHttpUrl(v), "Social link must use https://")
-    .optional()
-    .or(z.literal("")),
+    .min(7, "Enter a valid nominee phone number")
+    .max(24, "Nominee phone number is too long")
+    .refine(
+      (v) => normalizeGhanaPhone(v) !== null,
+      "Enter a valid nominee phone number (e.g. 0241234567 or +233241234567)",
+    ),
+  nomineeSocialUrl:
+    z
+      .string()
+      .trim()
+      .max(400)
+      .refine((v) => v === "" || isSafeHttpUrl(v), "Social link must use https://")
+      .optional()
+      .or(z.literal("")),
   nominatorName: z.string().trim().min(2, "Enter your name").max(120),
   nominatorEmail: z.string().trim().email("Enter a valid email address").max(160),
-  nominatorPhone: z.string().trim().max(24).optional().or(z.literal("")),
+  nominatorPhone: z
+    .string()
+    .trim()
+    .min(7, "Enter your phone number")
+    .max(24, "Your phone number is too long")
+    .refine(
+      (v) => normalizeGhanaPhone(v) !== null,
+      "Enter a valid phone number for yourself (e.g. 0241234567 or +233241234567)",
+    ),
   _hp: z.string().max(200).optional(),
 });
 
@@ -57,12 +74,8 @@ export async function POST(req: NextRequest) {
     }
 
     const d = parsed.data;
-    const nomineePhoneClean = d.nomineePhone?.trim()
-      ? normalizeGhanaPhone(d.nomineePhone) || d.nomineePhone.trim()
-      : null;
-    const nominatorPhoneClean = d.nominatorPhone?.trim()
-      ? normalizeGhanaPhone(d.nominatorPhone) || d.nominatorPhone.trim()
-      : null;
+    const nomineePhoneClean = normalizeGhanaPhone(d.nomineePhone)!;
+    const nominatorPhoneClean = normalizeGhanaPhone(d.nominatorPhone)!;
 
     const admin = createAdminClient();
     const [{ data: ev }, { data: cat }] = await Promise.all([

@@ -213,9 +213,10 @@ export function NominationFormCard({
 
         <div className="grid sm:grid-cols-2 gap-3.5">
           <div>
-            <label className="block font-semibold text-[#11131C] mb-1">Nominee Phone (Optional)</label>
+            <label className="block font-semibold text-[#11131C] mb-1">Nominee Phone *</label>
             <input
               type="tel"
+              required
               value={nomineePhone}
               onChange={(e) => setNomineePhone(e.target.value)}
               placeholder="024 123 4567"
@@ -299,9 +300,10 @@ export function NominationFormCard({
             />
           </div>
           <div>
-            <label className="block font-semibold text-[#11131C] mb-1">Your Phone (Optional)</label>
+            <label className="block font-semibold text-[#11131C] mb-1">Your Phone *</label>
             <input
               type="tel"
+              required
               value={nominatorPhone}
               onChange={(e) => setNominatorPhone(e.target.value)}
               placeholder="024 123 4567"
