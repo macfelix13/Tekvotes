@@ -70,6 +70,7 @@ export interface OrgEventRow {
   votingStatus: string;
   votingOpensAt: string | null;
   votingClosesAt: string | null;
+  nominationsEnabled?: boolean;
   totalVotes: number;
   pendingEscrowMinor: number;
   availableMinor: number;
@@ -138,6 +139,7 @@ interface OrgPortalProps {
   events: OrgEventRow[];
   categories: OrgCategoryRow[];
   contestants: OrgContestantRow[];
+  nominations?: OrgNominationRow[];
   settlements: OrgSettlementRow[];
   ticketTiers?: OrgTicketTierRow[];
   ticketOrders?: OrgTicketOrderRow[];
@@ -149,6 +151,25 @@ interface OrgPortalProps {
     availableMinor: number;
     inFlightMinor: number;
   };
+}
+
+export interface OrgNominationRow {
+  id: string;
+  eventId: string;
+  eventName: string;
+  categoryId: string;
+  categoryName: string;
+  nomineeName: string;
+  nomineeBio: string | null;
+  nomineePhotoUrl: string | null;
+  nomineePhone: string | null;
+  nomineeSocialUrl: string | null;
+  nominatorName: string;
+  nominatorEmail: string;
+  nominatorPhone: string | null;
+  status: "pending" | "approved" | "rejected";
+  rejectionReason: string | null;
+  createdAt: string;
 }
 
 const fmtGhs = (minor: number, currency = "GHS") =>
@@ -174,6 +195,7 @@ export function OrgPortalClient({
   events,
   categories,
   contestants,
+  nominations = [],
   settlements,
   ticketTiers = [],
   ticketOrders = [],
@@ -187,11 +209,13 @@ export function OrgPortalClient({
     | "events"
     | "analytics"
     | "contestants"
+    | "nominations"
     | "ticketing"
     | "judging"
     | "team"
     | "funds"
   >(isContestantManager ? "contestants" : "events");
+  const [nominationCodes, setNominationCodes] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{
     kind: "ok" | "err";
@@ -858,6 +882,11 @@ export function OrgPortalClient({
                         label: `Contestants & Profiles (${contestants.length})`,
                         Icon: Users,
                       },
+                      {
+                        id: "nominations" as const,
+                        label: `Nominations (${nominations.filter((n) => n.status === "pending").length})`,
+                        Icon: Trophy,
+                      },
                       ...(canManageTickets
                         ? [
                             {
@@ -1037,6 +1066,46 @@ export function OrgPortalClient({
                                     >
                                       <Users className="w-3 h-3" /> Manage
                                       Nominees
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={busyId === `nom-toggle-${ev.id}`}
+                                      onClick={async () => {
+                                        setBusyId(`nom-toggle-${ev.id}`);
+                                        try {
+                                          const nextVal = !ev.nominationsEnabled;
+                                          const res = await fetch(`/api/v1/org/events/${ev.id}`, {
+                                            method: "PATCH",
+                                            headers: { "Content-Type": "application/json" },
+                                            body: JSON.stringify({ nominationsEnabled: nextVal }),
+                                          });
+                                          const d = await res.json().catch(() => null);
+                                          if (!res.ok) {
+                                            setNotice({
+                                              kind: "err",
+                                              text: d?.message || "Could not update nominations setting.",
+                                            });
+                                            return;
+                                          }
+                                          setNotice({
+                                            kind: "ok",
+                                            text: nextVal
+                                              ? `Public nominations opened for ${ev.name}!`
+                                              : `Public nominations closed for ${ev.name}.`,
+                                          });
+                                          router.refresh();
+                                        } finally {
+                                          setBusyId(null);
+                                        }
+                                      }}
+                                      className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer disabled:opacity-50 ${
+                                        ev.nominationsEnabled
+                                          ? "bg-[#E6F6EF] border-[#0D8A5B]/40 text-[#0D8A5B]"
+                                          : "bg-white border-[#E2E0D8] text-[#575B70] hover:border-[#2E269E]"
+                                      }`}
+                                    >
+                                      <Trophy className="w-3 h-3" />
+                                      {ev.nominationsEnabled ? "Nominations Open" : "Open Nominations"}
                                     </button>
                                     <button
                                       type="button"
@@ -1452,6 +1521,171 @@ export function OrgPortalClient({
                   }))}
                   onNotice={setNotice}
                 />
+              )}
+
+              {activeTab === "nominations" && (
+                <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 space-y-5 shadow-xs">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[#E2E0D8]">
+                    <div>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#2E269E]">
+                        Public Nominations Queue
+                      </span>
+                      <h2 className="font-heading font-bold text-lg text-[#11131C]">
+                        Event Nominations ({nominations.length})
+                      </h2>
+                      <p className="text-xs text-[#575B70] mt-0.5">
+                        Approve a nomination with one click to automatically add them as an active contestant.
+                      </p>
+                    </div>
+                  </div>
+
+                  {nominations.length === 0 ? (
+                    <p className="text-sm text-[#575B70]">
+                      No nominations submitted yet. Enable &ldquo;Open Nominations&rdquo; on any event in the Events tab to start receiving public nominations.
+                    </p>
+                  ) : (
+                    <div className="space-y-3">
+                      {nominations.map((nom) => {
+                        const isBusy = busyId === nom.id;
+                        const safeSocial =
+                          nom.nomineeSocialUrl && /^https?:\/\//i.test(nom.nomineeSocialUrl)
+                            ? nom.nomineeSocialUrl
+                            : null;
+                        return (
+                          <div
+                            key={nom.id}
+                            className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] flex flex-col lg:flex-row lg:items-start justify-between gap-4 text-xs"
+                          >
+                            <div className="flex items-start gap-3.5 flex-1 min-w-0">
+                              {nom.nomineePhotoUrl ? (
+                                /* eslint-disable-next-line @next/next/no-img-element */
+                                <img
+                                  src={nom.nomineePhotoUrl}
+                                  alt={nom.nomineeName}
+                                  className="w-14 h-14 rounded-xl object-cover border border-[#E2E0D8] shrink-0"
+                                />
+                              ) : (
+                                <div className="w-14 h-14 rounded-xl bg-[#11131C] text-white font-heading font-bold flex items-center justify-center shrink-0">
+                                  {nom.nomineeName.slice(0, 2).toUpperCase()}
+                                </div>
+                              )}
+                              <div className="space-y-1.5 min-w-0 flex-1">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <strong className="text-sm text-[#11131C]">{nom.nomineeName}</strong>
+                                  <span className="px-2 py-0.5 rounded-full bg-[#ECEBFF] text-[#2E269E] text-[10px] font-bold">
+                                    {nom.eventName} · {nom.categoryName}
+                                  </span>
+                                  <span
+                                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                                      nom.status === "approved"
+                                        ? "bg-[#E6F6EF] text-[#0D8A5B]"
+                                        : nom.status === "rejected"
+                                        ? "bg-[#C43232]/10 text-[#C43232]"
+                                        : "bg-[#FDF5E2] text-[#A36E0A]"
+                                    }`}
+                                  >
+                                    {nom.status}
+                                  </span>
+                                </div>
+                                {nom.nomineeBio ? (
+                                  <p className="text-[#575B70] whitespace-pre-line">{nom.nomineeBio}</p>
+                                ) : null}
+                                <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#575B70]">
+                                  <span>
+                                    Nominated by <strong className="text-[#11131C]">{nom.nominatorName}</strong> ({nom.nominatorEmail})
+                                  </span>
+                                  {nom.nomineePhone ? <span>Nominee Tel: {nom.nomineePhone}</span> : null}
+                                  {safeSocial ? (
+                                    <a
+                                      href={safeSocial}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="text-[#2E269E] hover:underline"
+                                    >
+                                      Social Link →
+                                    </a>
+                                  ) : null}
+                                </div>
+                              </div>
+                            </div>
+
+                            {nom.status === "pending" ? (
+                              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                <input
+                                  type="text"
+                                  placeholder="Optional code (auto)"
+                                  value={nominationCodes[nom.id] ?? ""}
+                                  onChange={(e) =>
+                                    setNominationCodes((prev) => ({
+                                      ...prev,
+                                      [nom.id]: e.target.value.toUpperCase(),
+                                    }))
+                                  }
+                                  className="w-36 px-2.5 py-2 rounded-xl bg-white border border-[#E2E0D8] font-mono text-xs"
+                                />
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={async () => {
+                                    setBusyId(nom.id);
+                                    try {
+                                      const res = await fetch(`/api/v1/org/nominations/${nom.id}/decision`, {
+                                        method: "POST",
+                                        headers: { "Content-Type": "application/json" },
+                                        body: JSON.stringify({
+                                          decision: "approve",
+                                          publicCode: nominationCodes[nom.id] || undefined,
+                                        }),
+                                      });
+                                      const d = await res.json().catch(() => null);
+                                      if (!res.ok) {
+                                        setNotice({ kind: "err", text: d?.message || "Approval failed." });
+                                        return;
+                                      }
+                                      setNotice({
+                                        kind: "ok",
+                                        text: `${nom.nomineeName} approved and added as contestant (${d.publicCode})!`,
+                                      });
+                                      router.refresh();
+                                    } finally {
+                                      setBusyId(null);
+                                    }
+                                  }}
+                                  className="px-3.5 py-2 rounded-xl bg-[#0D8A5B] text-white font-bold hover:bg-[#0B744D] disabled:opacity-50 cursor-pointer"
+                                >
+                                  Approve &amp; Add
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={async () => {
+                                    setBusyId(nom.id);
+                                    try {
+                                      const res = await fetch(`/api/v1/org/nominations/${nom.id}/decision`, {
+                                        method: "POST",
+                                        headers: { "Content-Type": "application/json" },
+                                        body: JSON.stringify({ decision: "reject" }),
+                                      });
+                                      if (res.ok) {
+                                        setNotice({ kind: "ok", text: `Nomination for ${nom.nomineeName} rejected.` });
+                                        router.refresh();
+                                      }
+                                    } finally {
+                                      setBusyId(null);
+                                    }
+                                  }}
+                                  className="px-3 py-2 rounded-xl bg-white border border-[#C43232]/30 text-[#C43232] font-bold hover:bg-[#C43232]/10 disabled:opacity-50 cursor-pointer"
+                                >
+                                  Reject
+                                </button>
+                              </div>
+                            ) : null}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               )}
 
               {activeTab === "funds" && canViewFinance && (

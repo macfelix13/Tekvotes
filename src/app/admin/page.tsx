@@ -18,6 +18,7 @@ import {
   type AdminEventFundRow,
   type AdminOrgFundRow,
   type AdminOrganizationRecord,
+  type AdminNominationRow,
   type AdminPaymentFeeRecord,
   type AdminSettlementRow,
   type AdminTicketOrderRow,
@@ -92,6 +93,7 @@ export default async function SuperAdminPage() {
     { data: profileRows },
     { data: orgRows },
     { data: paymentFeeRows },
+    { data: nominationRows },
   ] = await Promise.all([
     admin.from("v_event_funds").select("*"),
     admin
@@ -150,6 +152,13 @@ export default async function SuperAdminPage() {
       )
       .order("created_at", { ascending: false }),
     admin.rpc("app_list_payment_commission_records", { p_limit: 200 }),
+    admin
+      .from("event_nominations")
+      .select(
+        "id, event_id, organization_id, category_id, nominee_name, nominee_bio, nominee_photo_url, nominee_phone, nominee_social_url, nominator_name, nominator_email, nominator_phone, status, rejection_reason, created_at",
+      )
+      .order("created_at", { ascending: false })
+      .limit(200),
   ]);
 
   const creditedOrders = (allVoteOrders ?? []).filter((o) => o.status === "credited");
@@ -304,6 +313,28 @@ export default async function SuperAdminPage() {
     organizerNetMinor: Number(r.organizer_net_minor ?? 0),
     createdAt: r.created_at,
   }));
+
+  const nomCatNameById = new Map((catRows ?? []).map((c) => [String(c.id), String(c.name)]));
+  const nominations: AdminNominationRow[] = (nominationRows ?? []).map((n) => {
+    const meta = eventMetaById.get(String(n.event_id));
+    return {
+      id: String(n.id),
+      eventName: meta?.name ?? "Event",
+      orgName: meta?.orgName ?? "Organization",
+      categoryName: nomCatNameById.get(String(n.category_id)) ?? "Category",
+      nomineeName: String(n.nominee_name),
+      nomineeBio: (n.nominee_bio as string | null) ?? null,
+      nomineePhotoUrl: (n.nominee_photo_url as string | null) ?? null,
+      nomineePhone: (n.nominee_phone as string | null) ?? null,
+      nomineeSocialUrl: (n.nominee_social_url as string | null) ?? null,
+      nominatorName: String(n.nominator_name),
+      nominatorEmail: String(n.nominator_email),
+      nominatorPhone: (n.nominator_phone as string | null) ?? null,
+      status: String(n.status) as "pending" | "approved" | "rejected",
+      rejectionReason: (n.rejection_reason as string | null) ?? null,
+      createdAt: String(n.created_at),
+    };
+  });
 
   const applications: AdminApplicationRow[] = (appRows ?? []).map((a) => ({
     id: a.id,
@@ -562,6 +593,7 @@ export default async function SuperAdminPage() {
       orgFunds={orgFunds}
       orgRecords={orgRecords}
       paymentFeeRecords={paymentFeeRecords}
+      nominations={nominations}
       applications={applications}
       uncreditedOrders={uncreditedOrders}
       categories={categories}

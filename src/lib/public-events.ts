@@ -23,6 +23,7 @@ export interface PublicEventSummary {
   opensAt: string | null;
   closesAt: string | null;
   bannerUrl: string | null;
+  nominationsEnabled?: boolean;
 }
 
 export interface PublicCategoryEntry {
@@ -300,7 +301,7 @@ const fetchCachedPublicEvents = unstable_cache(
 
   const { data: events, error } = await db
     .from("events")
-    .select("id, slug, name, event_type, voting_status, approval_status, voting_opens_at, voting_closes_at, organizations(name, slug)")
+    .select("id, slug, name, event_type, voting_status, approval_status, voting_opens_at, voting_closes_at, nominations_enabled, organizations(name, slug)")
     .neq("event_type", "ticketed_event")
     .order("created_at", { ascending: false });
   if (error) throw new Error(`Failed to load events: ${error.message}`);
@@ -360,6 +361,7 @@ const fetchCachedPublicEvents = unstable_cache(
       opensAt,
       closesAt,
       bannerUrl: bannerByEvent.get(e.id) ?? null,
+      nominationsEnabled: Boolean((e as { nominations_enabled?: boolean }).nominations_enabled),
     };
   });
   },
@@ -375,7 +377,7 @@ async function fetchPublicEventUncached(slug: string): Promise<PublicEventDetail
   const { data: event, error } = await db
     .from("events")
     .select(
-      "id, slug, name, description, rules_text, venue, event_date, event_type, voting_status, approval_status, voting_opens_at, voting_closes_at, organizations(name, slug)"
+      "id, slug, name, description, rules_text, venue, event_date, event_type, voting_status, approval_status, voting_opens_at, voting_closes_at, nominations_enabled, organizations(name, slug)"
     )
     .eq("slug", slug)
     .limit(1)
@@ -659,6 +661,7 @@ async function fetchPublicEventUncached(slug: string): Promise<PublicEventDetail
     opensAt,
     closesAt,
     bannerUrl,
+    nominationsEnabled: Boolean((event as { nominations_enabled?: boolean }).nominations_enabled),
     ticketFlyerUrl,
     galleryPhotos,
     ticketTiers,
@@ -789,6 +792,61 @@ async function fetchPublicOrganiserProfileUncached(slug: string): Promise<Public
     ticketedEvents: allTicketedEvents.filter((e) => e.organizerSlug === orgSlugStr),
   };
 }
+
+export interface PublicNominationEvent {
+  id: string;
+  slug: string;
+  name: string;
+  eventType: string;
+  organizerName: string;
+  bannerUrl: string | null;
+  categories: { id: string; name: string }[];
+}
+
+const fetchCachedNominationEvents = unstable_cache(
+  async (): Promise<PublicNominationEvent[]> => {
+    const db = anon();
+    const { data: events, error } = await db
+      .from("events")
+      .select("id, slug, name, event_type, organizations(name, slug)")
+      .eq("nominations_enabled", true)
+      .order("created_at", { ascending: false });
+    if (error || !events?.length) return [];
+
+    const ids = events.map((e) => e.id);
+    const [{ data: cats }, { data: brandings }] = await Promise.all([
+      db.from("event_categories").select("id, event_id, name, sort_order").in("event_id", ids).order("sort_order"),
+      db.from("branding_settings").select("event_id, banner_public_id").in("event_id", ids),
+    ]);
+
+    const bannerByEvent = new Map(
+      (brandings ?? []).map((b) => [b.event_id as string, (b.banner_public_id as string | null) ?? null])
+    );
+    const catsByEvent = new Map<string, { id: string; name: string }[]>();
+    for (const c of cats ?? []) {
+      const eid = c.event_id as string;
+      const list = catsByEvent.get(eid) ?? [];
+      list.push({ id: String(c.id), name: String(c.name) });
+      catsByEvent.set(eid, list);
+    }
+
+    return events
+      .map((e) => ({
+        id: String(e.id),
+        slug: String(e.slug),
+        name: String(e.name),
+        eventType: String(e.event_type),
+        organizerName: orgName(e.organizations as OrgEmbed),
+        bannerUrl: bannerByEvent.get(String(e.id)) ?? null,
+        categories: catsByEvent.get(String(e.id)) ?? [],
+      }))
+      .filter((e) => e.categories.length > 0);
+  },
+  ["public-nomination-events"],
+  { revalidate: 30, tags: ["public-events"] },
+);
+
+export const listPublicNominationEvents = cache(fetchCachedNominationEvents);
 
 export const getPublicOrganiserProfile = cache((slug: string) =>
   unstable_cache(

@@ -15,6 +15,7 @@ import {
   type OrgCategoryRow,
   type OrgContestantRow,
   type OrgEventRow,
+  type OrgNominationRow,
   type OrgSettlementRow,
 } from "./OrgPortalClient";
 import type {
@@ -129,12 +130,13 @@ export default async function OrganiserPortalPage({
     { data: issuedTicketRows },
     { data: voteOrderRows },
     { data: orgProfileRow },
+    { data: nominationRows },
     roleCtx,
   ] = await Promise.all([
     admin
       .from("events")
       .select(
-        "id, slug, public_code, name, description, venue, event_date, event_type, approval_status, voting_status, voting_opens_at, voting_closes_at, currency",
+        "id, slug, public_code, name, description, venue, event_date, event_type, approval_status, voting_status, voting_opens_at, voting_closes_at, nominations_enabled, currency",
       )
       .eq("organization_id", activeOrg.id)
       .order("created_at", { ascending: false }),
@@ -204,6 +206,14 @@ export default async function OrganiserPortalPage({
       .select("bio, logo_public_id")
       .eq("id", activeOrg.id)
       .maybeSingle(),
+    admin
+      .from("event_nominations")
+      .select(
+        "id, event_id, category_id, nominee_name, nominee_bio, nominee_photo_url, nominee_phone, nominee_social_url, nominator_name, nominator_email, nominator_phone, status, rejection_reason, created_at",
+      )
+      .eq("organization_id", activeOrg.id)
+      .order("created_at", { ascending: false })
+      .limit(200),
     getOrgRoleContext(user.id, activeOrg.id, access),
   ]);
 
@@ -370,6 +380,9 @@ export default async function OrganiserPortalPage({
       votingStatus: ev.voting_status,
       votingOpensAt: (ev.voting_opens_at as string | null) ?? null,
       votingClosesAt: (ev.voting_closes_at as string | null) ?? null,
+      nominationsEnabled: Boolean(
+        (ev as { nominations_enabled?: boolean }).nominations_enabled,
+      ),
       totalVotes: votesByEvent.get(ev.id) ?? 0,
       pendingEscrowMinor: canViewFinance
         ? Number(vf?.total_earned_pending_minor ?? 0)
@@ -561,6 +574,26 @@ export default async function OrganiserPortalPage({
     })),
   };
 
+  const nomCatNameById = new Map(categories.map((c) => [c.id, c.name]));
+  const nominations: OrgNominationRow[] = (nominationRows ?? []).map((n) => ({
+    id: String(n.id),
+    eventId: String(n.event_id),
+    eventName: eventNameById.get(String(n.event_id)) ?? "Event",
+    categoryId: String(n.category_id),
+    categoryName: nomCatNameById.get(String(n.category_id)) ?? "Category",
+    nomineeName: String(n.nominee_name),
+    nomineeBio: (n.nominee_bio as string | null) ?? null,
+    nomineePhotoUrl: (n.nominee_photo_url as string | null) ?? null,
+    nomineePhone: (n.nominee_phone as string | null) ?? null,
+    nomineeSocialUrl: (n.nominee_social_url as string | null) ?? null,
+    nominatorName: String(n.nominator_name),
+    nominatorEmail: String(n.nominator_email),
+    nominatorPhone: (n.nominator_phone as string | null) ?? null,
+    status: String(n.status) as "pending" | "approved" | "rejected",
+    rejectionReason: (n.rejection_reason as string | null) ?? null,
+    createdAt: String(n.created_at),
+  }));
+
   return (
     <OrgPortalClient
       userEmail={user.email ?? ""}
@@ -582,6 +615,7 @@ export default async function OrganiserPortalPage({
       events={events}
       categories={categories}
       contestants={contestants}
+      nominations={nominations}
       settlements={canViewFinance ? settlements : []}
       ticketTiers={ticketTiers}
       ticketOrders={ticketOrders}

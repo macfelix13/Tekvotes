@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireApiOrgPerm } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -34,6 +35,7 @@ const PatchEventSchema = z.object({
     .refine((u) => u.startsWith("https://"), "Ticket flyer URL must use HTTPS")
     .optional()
     .or(z.literal("")),
+  nominationsEnabled: z.boolean().optional(),
 });
 
 export async function PATCH(
@@ -76,9 +78,10 @@ export async function PATCH(
   );
   if (!auth.ok) return auth.response;
 
-  const { name, publicCode, eventType, description, venue, eventDate, votingOpensAt, votingClosesAt, bannerUrl, ticketFlyerUrl } = parsed.data;
+  const { name, publicCode, eventType, description, venue, eventDate, votingOpensAt, votingClosesAt, bannerUrl, ticketFlyerUrl, nominationsEnabled } = parsed.data;
   const updates: Record<string, unknown> = {};
   if (name !== undefined) updates.name = name;
+  if (nominationsEnabled !== undefined) updates.nominations_enabled = nominationsEnabled;
   if (publicCode !== undefined) updates.public_code = publicCode.toUpperCase();
   if (eventType !== undefined) updates.event_type = eventType;
   if (description !== undefined) updates.description = description.trim() || null;
@@ -118,6 +121,10 @@ export async function PATCH(
         );
       }
       return NextResponse.json({ error: "UPDATE_FAILED", message: updErr.message }, { status: 500 });
+    }
+
+    if (nominationsEnabled !== undefined) {
+      revalidatePath("/nominate");
     }
   }
 

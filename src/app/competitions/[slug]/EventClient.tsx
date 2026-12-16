@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/navigation/Navbar";
 import { Reveal } from "@/components/ui/Reveal";
+import { NominationFormCard } from "@/components/nominations/NominationFormCard";
 import {
   VotingDrawer,
   type Contestant,
@@ -28,6 +29,7 @@ import {
   Users,
   Lock,
   Share2,
+  UserPlus,
   Check,
   Info,
   Images,
@@ -128,7 +130,7 @@ export function EventClient({
     event.votingOpen && initialMatch ? initialMatch : null,
   );
   const [activeTab, setActiveTab] = useState<
-    "contestants" | "leaderboard" | "about" | "gallery"
+    "contestants" | "leaderboard" | "about" | "gallery" | "nominate"
   >("contestants");
   const [searchTerm, setSearchTerm] = useState(cleanedInitial);
   const [activeCategoryId, setActiveCategoryId] = useState<string>("all");
@@ -276,6 +278,16 @@ export function EventClient({
                       : "Coming Soon"}
                   </span>
                 )}
+                {event.nominationsEnabled ? (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("nominate")}
+                    className="px-3 py-1 rounded-full bg-[#EAB338] text-[#11131C] text-xs font-bold flex items-center gap-1.5 hover:bg-[#f2be47] cursor-pointer"
+                  >
+                    <UserPlus className="w-3.5 h-3.5" />
+                    Nominations Open
+                  </button>
+                ) : null}
               </div>
 
               <h1 className="font-heading font-extrabold text-3xl sm:text-4xl lg:text-5xl text-white leading-tight">
@@ -339,6 +351,15 @@ export function EventClient({
                     label: `Gallery (${event.galleryPhotos.length})`,
                     Icon: Images,
                   },
+                  ...(event.nominationsEnabled
+                    ? [
+                        {
+                          id: "nominate" as const,
+                          label: "Nominate Someone",
+                          Icon: UserPlus,
+                        },
+                      ]
+                    : []),
                 ] as const
               ).map(({ id, label, Icon }) => (
                 <button
@@ -895,6 +916,16 @@ export function EventClient({
                 ))}
               </div>
             )}
+          </div>
+        )}
+
+        {activeTab === "nominate" && event.nominationsEnabled && (
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+            <NominationFormCard
+              eventId={event.id}
+              eventName={event.name}
+              categories={event.categories}
+            />
           </div>
         )}
       </main>
