@@ -10,6 +10,7 @@ import { requireSuperAdminPage } from "@/lib/auth";
 import { syncAndReleaseExpiredEvents } from "@/lib/settlements";
 import { createAdminClient } from "@/lib/supabase/server";
 import { Navbar } from "@/components/navigation/Navbar";
+import { MfaChallengeGate } from "@/components/auth/MfaChallengeGate";
 import {
   AdminConsoleClient,
   type AdminApplicationRow,
@@ -37,7 +38,7 @@ function maskPhone(raw: string | null | undefined): string {
 
 export default async function SuperAdminPage() {
   await connection();
-  const { user, authorized } = await requireSuperAdminPage();
+  const { user, authorized, mfa } = await requireSuperAdminPage();
 
   if (!authorized) {
     return (
@@ -65,6 +66,20 @@ export default async function SuperAdminPage() {
               </Link>
             </div>
           </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (mfa.mfaRequired) {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#F7F6F2]">
+        <Navbar />
+        <main className="flex-1 flex items-center justify-center p-6">
+          <MfaChallengeGate
+            userEmail={user.email ?? "super_admin"}
+            portalLabel="Super Admin Console"
+          />
         </main>
       </div>
     );
@@ -597,6 +612,7 @@ export default async function SuperAdminPage() {
   return (
     <AdminConsoleClient
       adminEmail={user.email ?? "super_admin"}
+      mfaEnabled={mfa.hasVerifiedTotp}
       eventFunds={eventFunds}
       orgFunds={orgFunds}
       orgRecords={orgRecords}

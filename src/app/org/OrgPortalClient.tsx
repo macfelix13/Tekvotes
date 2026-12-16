@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/navigation/Navbar";
+import { PortalSecurityButton } from "@/components/auth/PortalSecurityButton";
 import { downloadCsv } from "@/lib/csv";
 import type { OrgMembership } from "@/lib/auth";
 import {
@@ -121,6 +122,7 @@ export interface OrgSettlementRow {
 
 interface OrgPortalProps {
   userEmail: string;
+  mfaEnabled?: boolean;
   org: OrgMembership;
   orgBio?: string;
   orgLogoUrl?: string;
@@ -177,6 +179,7 @@ const fmtGhs = (minor: number, currency = "GHS") =>
 
 export function OrgPortalClient({
   userEmail,
+  mfaEnabled = false,
   org,
   orgBio = "",
   orgLogoUrl = "",
@@ -764,6 +767,10 @@ export function OrgPortalClient({
                   <Eye className="w-4 h-4" /> Public Event Page
                 </Link>
               ) : null}
+              <PortalSecurityButton
+                initialMfaEnabled={mfaEnabled}
+                portalLabel="Organiser Portal"
+              />
               {!isContestantManager && canCreateEvents ? (
                 <button
                   type="button"

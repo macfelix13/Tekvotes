@@ -36,6 +36,7 @@ function LoginFormContent() {
   const rawRedirect = searchParams.get("redirectTo");
   const redirectTo = sanitizeRedirect(rawRedirect);
   const urlError = searchParams.get("error");
+  const urlReason = searchParams.get("reason");
 
   const [mode, setMode] = useState<"password" | "magic" | "reset">("password");
   const [email, setEmail] = useState("");
@@ -47,7 +48,11 @@ function LoginFormContent() {
       ? "Sign-in link expired or invalid. Please request a fresh link."
       : ""
   );
-  const [sentMessage, setSentMessage] = useState("");
+  const [sentMessage, setSentMessage] = useState(
+    urlReason === "idle_timeout"
+      ? "Your session was automatically locked after 30 minutes of inactivity. Please sign in again."
+      : ""
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

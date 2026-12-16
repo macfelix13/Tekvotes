@@ -18,6 +18,26 @@ export interface UserAccess {
   organizations: OrgMembership[];
 }
 
+export interface MfaAssuranceStatus {
+  hasVerifiedTotp: boolean;
+  mfaRequired: boolean;
+}
+
+export async function getMfaAssuranceStatus(): Promise<MfaAssuranceStatus> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (error || !data) {
+      return { hasVerifiedTotp: false, mfaRequired: false };
+    }
+    const hasVerifiedTotp = data.nextLevel === "aal2" || data.currentLevel === "aal2";
+    const mfaRequired = data.nextLevel === "aal2" && data.currentLevel !== "aal2";
+    return { hasVerifiedTotp, mfaRequired };
+  } catch {
+    return { hasVerifiedTotp: false, mfaRequired: false };
+  }
+}
+
 export async function getCurrentUser(): Promise<User | null> {
   const supabase = await createClient();
   const {
@@ -75,13 +95,17 @@ export async function requireSuperAdminPage(): Promise<{
   user: User;
   access: UserAccess;
   authorized: boolean;
+  mfa: MfaAssuranceStatus;
 }> {
   const user = await getCurrentUser();
   if (!user) {
     redirect("/auth/login?redirectTo=/admin");
   }
-  const access = await getUserAccess(user.id);
-  return { user, access, authorized: access.isSuperAdmin };
+  const [access, mfa] = await Promise.all([
+    getUserAccess(user.id),
+    getMfaAssuranceStatus(),
+  ]);
+  return { user, access, authorized: access.isSuperAdmin, mfa };
 }
 
 export async function requireOrgPage(requestedOrgId?: string): Promise<{
@@ -89,12 +113,16 @@ export async function requireOrgPage(requestedOrgId?: string): Promise<{
   access: UserAccess;
   activeOrg: OrgMembership | null;
   availableOrgs: OrgMembership[];
+  mfa: MfaAssuranceStatus;
 }> {
   const user = await getCurrentUser();
   if (!user) {
     redirect("/auth/login?redirectTo=/org");
   }
-  const access = await getUserAccess(user.id);
+  const [access, mfa] = await Promise.all([
+    getUserAccess(user.id),
+    getMfaAssuranceStatus(),
+  ]);
   let availableOrgs = access.organizations;
 
   if (access.isSuperAdmin) {
@@ -122,7 +150,7 @@ export async function requireOrgPage(requestedOrgId?: string): Promise<{
     availableOrgs[0] ??
     null;
 
-  return { user, access, activeOrg, availableOrgs };
+  return { user, access, activeOrg, availableOrgs, mfa };
 }
 
 export async function requireApiSuperAdmin(): Promise<
@@ -136,11 +164,26 @@ export async function requireApiSuperAdmin(): Promise<
       response: NextResponse.json({ error: "UNAUTHENTICATED", message: "Sign in required." }, { status: 401 }),
     };
   }
-  const access = await getUserAccess(user.id);
+  const [access, mfa] = await Promise.all([
+    getUserAccess(user.id),
+    getMfaAssuranceStatus(),
+  ]);
   if (!access.isSuperAdmin) {
     return {
       ok: false,
       response: NextResponse.json({ error: "FORBIDDEN", message: "Super Admin permission required." }, { status: 403 }),
+    };
+  }
+  if (mfa.mfaRequired) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        {
+          error: "MFA_REQUIRED",
+          message: "Two-factor authentication (2FA) verification is required for Super Admin actions.",
+        },
+        { status: 403 },
+      ),
     };
   }
   return { ok: true, user, access };
@@ -157,12 +200,27 @@ export async function requireApiOrgMember(organizationId: string): Promise<
       response: NextResponse.json({ error: "UNAUTHENTICATED", message: "Sign in required." }, { status: 401 }),
     };
   }
-  const access = await getUserAccess(user.id);
+  const [access, mfa] = await Promise.all([
+    getUserAccess(user.id),
+    getMfaAssuranceStatus(),
+  ]);
   const isMember = access.organizations.some((o) => o.id === organizationId && o.status === "approved");
   if (!access.isSuperAdmin && !isMember) {
     return {
       ok: false,
       response: NextResponse.json({ error: "FORBIDDEN", message: "Organization access required." }, { status: 403 }),
+    };
+  }
+  if (mfa.mfaRequired) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        {
+          error: "MFA_REQUIRED",
+          message: "Two-factor authentication (2FA) verification is required.",
+        },
+        { status: 403 },
+      ),
     };
   }
   return { ok: true, user, access };

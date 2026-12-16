@@ -13,6 +13,7 @@ import {
 } from "@/lib/settlements";
 import { createAdminClient } from "@/lib/supabase/server";
 import { Navbar } from "@/components/navigation/Navbar";
+import { MfaChallengeGate } from "@/components/auth/MfaChallengeGate";
 import {
   OrgPortalClient,
   type OrgCategoryRow,
@@ -36,9 +37,23 @@ export default async function OrganiserPortalPage({
 }) {
   await connection();
   const params = await searchParams;
-  const { user, access, activeOrg, availableOrgs } = await requireOrgPage(
+  const { user, access, activeOrg, availableOrgs, mfa } = await requireOrgPage(
     params.orgId,
   );
+
+  if (mfa.mfaRequired) {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#F7F6F2]">
+        <Navbar />
+        <main className="flex-1 flex items-center justify-center p-6">
+          <MfaChallengeGate
+            userEmail={user.email ?? ""}
+            portalLabel="Organiser Portal"
+          />
+        </main>
+      </div>
+    );
+  }
 
   const admin = createAdminClient();
 
@@ -624,6 +639,7 @@ export default async function OrganiserPortalPage({
   return (
     <OrgPortalClient
       userEmail={user.email ?? ""}
+      mfaEnabled={mfa.hasVerifiedTotp}
       org={activeOrg}
       orgBio={(orgProfileRow?.bio as string | null) ?? ""}
       orgLogoUrl={(orgProfileRow?.logo_public_id as string | null) ?? ""}

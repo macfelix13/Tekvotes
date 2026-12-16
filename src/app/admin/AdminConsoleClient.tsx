@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/navigation/Navbar";
+import { PortalSecurityButton } from "@/components/auth/PortalSecurityButton";
 import { downloadCsv } from "@/lib/csv";
 import {
   ContestantProfileModal,
@@ -228,6 +229,7 @@ export interface AdminTicketOrderRow {
 
 interface AdminConsoleProps {
   adminEmail: string;
+  mfaEnabled?: boolean;
   eventFunds: AdminEventFundRow[];
   orgFunds: AdminOrgFundRow[];
   orgRecords?: AdminOrganizationRecord[];
@@ -256,6 +258,7 @@ const fmtGhs = (minor: number, currency = "GHS") =>
 
 export function AdminConsoleClient({
   adminEmail,
+  mfaEnabled = false,
   eventFunds,
   orgFunds,
   orgRecords = [],
@@ -670,6 +673,10 @@ export function AdminConsoleClient({
               >
                 Organiser View
               </Link>
+              <PortalSecurityButton
+                initialMfaEnabled={mfaEnabled}
+                portalLabel="Super Admin Console"
+              />
               <button
                 type="button"
                 onClick={handleSignOut}
