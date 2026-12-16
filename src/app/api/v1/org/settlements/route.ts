@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireApiOrgPerm } from "@/lib/auth";
+import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 import { encryptSensitive } from "@/lib/security";
 import { createAdminClient } from "@/lib/supabase/server";
 
@@ -26,6 +27,11 @@ export async function POST(req: NextRequest) {
   const { organizationId, amountGhs, destinationType, provider, accountNumber, accountName } = parsed.data;
   const auth = await requireApiOrgPerm(organizationId, "settlement.request");
   if (!auth.ok) return auth.response;
+
+  const limit = await checkRateLimit(`settlement:org:${organizationId}`, 10, 300);
+  if (!limit.allowed) {
+    return rateLimitResponse(limit.retryAfterSeconds, "Too many payout requests. Please wait a few minutes.");
+  }
 
   const amountMinor = Math.round(amountGhs * 100);
   if (amountMinor <= 0) {

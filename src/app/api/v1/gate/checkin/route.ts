@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/server";
 import {
   extractTicketPassCode,
@@ -19,6 +20,11 @@ export async function POST(req: NextRequest) {
       { error: "UNAUTHORIZED", message: "Gate session expired. Sign in again with your Gate PIN." },
       { status: 401 }
     );
+  }
+
+  const limit = await checkRateLimit(`gate-checkin:scanner:${session.scannerId}`, 120, 60);
+  if (!limit.allowed) {
+    return rateLimitResponse(limit.retryAfterSeconds, "Scanner rate limit exceeded. Pause briefly.");
   }
 
   const body = await req.json().catch(() => null);

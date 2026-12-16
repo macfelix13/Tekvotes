@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireApiOrgPerm, requireApiSuperAdmin } from "@/lib/auth";
+import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const MAX_BYTES = 4 * 1024 * 1024; // 4 MB (under Vercel's 4.5 MB request body cap)
@@ -42,6 +43,12 @@ function detectImageType(buf: Buffer): { mime: string; ext: string } | null {
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    const limit = await checkRateLimit(`upload:ip:${ip}`, 30, 300);
+    if (!limit.allowed) {
+      return rateLimitResponse(limit.retryAfterSeconds);
+    }
+
     const formData = await req.formData().catch(() => null);
     if (!formData) {
       return NextResponse.json(

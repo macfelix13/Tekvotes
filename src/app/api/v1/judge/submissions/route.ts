@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 const SubmitBallotSchema = z.object({
@@ -32,6 +33,11 @@ export async function POST(req: NextRequest) {
 
   if (!user) {
     return NextResponse.json({ error: "UNAUTHENTICATED", message: "Sign in required." }, { status: 401 });
+  }
+
+  const limit = await checkRateLimit(`judge:user:${user.id}`, 60, 60);
+  if (!limit.allowed) {
+    return rateLimitResponse(limit.retryAfterSeconds, "Too many ballot submissions. Please slow down.");
   }
 
   const { assignmentId, categoryEntryId, scores } = parsed.data;

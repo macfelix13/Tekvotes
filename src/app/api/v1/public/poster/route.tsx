@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { ImageResponse } from "next/og";
 import * as QRCode from "qrcode";
 import { getContestantTracker } from "@/lib/public-events";
+import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 import { getCanonicalAppOrigin, isAllowedMediaFetchUrl } from "@/lib/security";
 
 export const runtime = "nodejs";
@@ -38,6 +39,12 @@ function initialsOf(name: string): string {
 }
 
 export async function GET(req: NextRequest) {
+  const ip = getClientIp(req);
+  const limit = await checkRateLimit(`poster:ip:${ip}`, 60, 60);
+  if (!limit.allowed) {
+    return rateLimitResponse(limit.retryAfterSeconds);
+  }
+
   const eventSlug = (req.nextUrl.searchParams.get("event") ?? "").trim();
   const code = (req.nextUrl.searchParams.get("code") ?? "").trim();
   const download = req.nextUrl.searchParams.get("download") === "1";

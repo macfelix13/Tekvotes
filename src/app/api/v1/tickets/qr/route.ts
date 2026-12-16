@@ -1,10 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as QRCode from "qrcode";
+import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 import { getCanonicalAppOrigin } from "@/lib/security";
 
 const SAFE_PASS_CODE_RE = /^[A-Z0-9-]{4,64}$/;
 
 export async function GET(req: NextRequest) {
+  const ip = getClientIp(req);
+  const limit = await checkRateLimit(`qr:ip:${ip}`, 120, 60);
+  if (!limit.allowed) {
+    return rateLimitResponse(limit.retryAfterSeconds);
+  }
+
   const rawCode = (req.nextUrl.searchParams.get("code") ?? "").trim().toUpperCase();
   if (!SAFE_PASS_CODE_RE.test(rawCode)) {
     return NextResponse.json(
