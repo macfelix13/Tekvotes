@@ -129,15 +129,16 @@ export async function DELETE(
   }
 
   await admin.from("audit_logs").insert({
-    actor_user_id: auth.user.id,
+    actor_id: auth.user.id,
+    actor_kind: "user",
     organization_id: contestant.organization_id,
     action: "super_admin.contestant.delete",
-    entity_type: "contestants",
-    entity_id: id,
-    metadata: {
+    resource_type: "contestants",
+    resource_id: id,
+    reason,
+    after: {
       display_name: contestant.display_name,
       category_entry_ids: categoryEntryIds,
-      reason,
     },
   });
 

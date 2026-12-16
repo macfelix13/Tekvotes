@@ -1,8 +1,10 @@
 import { handleSchedule } from "@vercel/schedules";
+import { emailPlatformBackupSnapshot } from "@/lib/backups";
 import { syncAndReleaseExpiredEvents } from "@/lib/settlements";
 import { createAdminClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 /**
  * Private Vercel Schedule running every 24 hours (03:00 Africa/Accra)
@@ -38,7 +40,20 @@ export const POST = handleSchedule(async (metadata) => {
     console.warn("[supabase-keepalive] timeout cleanup warning:", cleanupErr.message);
   }
 
+  let backupStatus = "skipped";
+  try {
+    const backupRes = await emailPlatformBackupSnapshot(admin, {
+      trigger: "scheduled_daily",
+    });
+    backupStatus = backupRes.sent
+      ? `emailed:${backupRes.filename}:${backupRes.totalRows}rows`
+      : `not_sent:${backupRes.error || "unknown"}`;
+  } catch (err) {
+    backupStatus = `error:${err instanceof Error ? err.message : "unknown"}`;
+    console.warn("[supabase-keepalive] daily backup warning:", backupStatus);
+  }
+
   console.info(
-    `[supabase-keepalive] ok executionId=${metadata.executionId} scheduledAt=${metadata.scheduledAt.toISOString()} autoClosed=${closedCount} releasedMinor=${releasedMinor} cleanup=${JSON.stringify(cleanupStats ?? {})}`
+    `[supabase-keepalive] ok executionId=${metadata.executionId} scheduledAt=${metadata.scheduledAt.toISOString()} autoClosed=${closedCount} releasedMinor=${releasedMinor} cleanup=${JSON.stringify(cleanupStats ?? {})} backup=${backupStatus}`
   );
 });

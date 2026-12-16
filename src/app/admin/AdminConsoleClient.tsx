@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/navigation/Navbar";
 import { PortalSecurityButton } from "@/components/auth/PortalSecurityButton";
+import { AdminBackupButton } from "@/components/admin/AdminBackupButton";
 import { downloadCsv } from "@/lib/csv";
 import {
   ContestantProfileModal,
@@ -673,6 +674,7 @@ export function AdminConsoleClient({
               >
                 Organiser View
               </Link>
+              <AdminBackupButton />
               <PortalSecurityButton
                 initialMfaEnabled={mfaEnabled}
                 portalLabel="Super Admin Console"
