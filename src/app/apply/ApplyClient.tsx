@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/navigation/Navbar";
+import { GoogleOAuthButton } from "@/components/auth/GoogleOAuthButton";
+import { createClient } from "@/lib/supabase/client";
 import { CheckCircle, CheckCircle2, AlertCircle, ArrowRight } from "lucide-react";
 
 export function ApplyClient({ authSignupImageUrl }: { authSignupImageUrl: string }) {
@@ -21,21 +23,48 @@ export function ApplyClient({ authSignupImageUrl }: { authSignupImageUrl: string
 
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [oauthUserEmail, setOauthUserEmail] = useState<string | null>(null);
+
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.auth.getUser().then(({ data }) => {
+      const u = data?.user;
+      if (u?.email) {
+        const meta = u.user_metadata as { full_name?: string; name?: string } | undefined;
+        const fullName = (meta?.full_name || meta?.name || "").trim();
+        setOauthUserEmail(u.email);
+        setFormData((prev) => ({
+          ...prev,
+          applicantEmail: u.email ?? prev.applicantEmail,
+          applicantName: prev.applicantName || fullName,
+        }));
+      }
+    }).catch(() => {});
+  }, []);
+
+  const handleSignOutOAuth = async () => {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    setOauthUserEmail(null);
+    setFormData((prev) => ({ ...prev, applicantEmail: "" }));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage("");
 
-    if (formData.password.length < 8) {
-      setStatus("error");
-      setErrorMessage("Password must be at least 8 characters.");
-      return;
-    }
+    if (!oauthUserEmail) {
+      if (formData.password.length < 8) {
+        setStatus("error");
+        setErrorMessage("Password must be at least 8 characters.");
+        return;
+      }
 
-    if (formData.password !== formData.confirmPassword) {
-      setStatus("error");
-      setErrorMessage("Passwords do not match.");
-      return;
+      if (formData.password !== formData.confirmPassword) {
+        setStatus("error");
+        setErrorMessage("Passwords do not match.");
+        return;
+      }
     }
 
     setStatus("submitting");
@@ -48,7 +77,7 @@ export function ApplyClient({ authSignupImageUrl }: { authSignupImageUrl: string
           applicantName: formData.applicantName,
           applicantEmail: formData.applicantEmail,
           applicantPhone: formData.applicantPhone,
-          password: formData.password,
+          ...(oauthUserEmail ? {} : { password: formData.password }),
           orgName: formData.orgName,
           orgType: formData.orgType,
           description: formData.description,
@@ -151,6 +180,40 @@ export function ApplyClient({ authSignupImageUrl }: { authSignupImageUrl: string
                     Already registered? Sign In →
                   </Link>
                 </div>
+
+                {oauthUserEmail ? (
+                  <div className="p-3.5 rounded-xl bg-[#E6F6EF] border border-[#0D8A5B]/30 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="inline-flex items-center gap-2 font-semibold text-[#0D8A5B]">
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      Signed in with Google ({oauthUserEmail}) — no password needed
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void handleSignOutOAuth()}
+                      className="text-[11px] font-bold text-[#11131C] underline hover:text-[#2E269E] cursor-pointer"
+                    >
+                      Use another account
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    <GoogleOAuthButton
+                      nextPath="/apply"
+                      label="Sign up with Google (No password needed)"
+                      onError={(msg) => {
+                        setStatus("error");
+                        setErrorMessage(msg);
+                      }}
+                    />
+                    <div className="relative flex items-center py-0.5">
+                      <div className="flex-grow border-t border-[#E2E0D8]" />
+                      <span className="shrink mx-3 text-[10px] font-bold uppercase tracking-wider text-[#575B70]">
+                        Or fill out with email &amp; password
+                      </span>
+                      <div className="flex-grow border-t border-[#E2E0D8]" />
+                    </div>
+                  </div>
+                )}
 
                 <div className="hidden" aria-hidden="true">
                   <label htmlFor="apply_company_fax">Fax</label>
@@ -277,44 +340,49 @@ export function ApplyClient({ authSignupImageUrl }: { authSignupImageUrl: string
                     <input
                       type="email"
                       required
+                      readOnly={Boolean(oauthUserEmail)}
                       placeholder="kofi@organization.com"
                       value={formData.applicantEmail}
                       onChange={(e) => setFormData({ ...formData, applicantEmail: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#2E269E] bg-[#F7F6F2]/50"
+                      className={`w-full px-3.5 py-2.5 rounded-xl border border-[#E2E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#2E269E] ${
+                        oauthUserEmail ? "bg-[#F7F6F2] text-[#575B70] cursor-not-allowed" : "bg-[#F7F6F2]/50"
+                      }`}
                     />
                   </div>
 
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-[#11131C] mb-1.5">
-                        Create Password *
-                      </label>
-                      <input
-                        type="password"
-                        required
-                        minLength={8}
-                        placeholder="At least 8 characters"
-                        value={formData.password}
-                        onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#2E269E] bg-[#F7F6F2]/50"
-                      />
-                    </div>
+                  {!oauthUserEmail ? (
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-[#11131C] mb-1.5">
+                          Create Password *
+                        </label>
+                        <input
+                          type="password"
+                          required
+                          minLength={8}
+                          placeholder="At least 8 characters"
+                          value={formData.password}
+                          onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#2E269E] bg-[#F7F6F2]/50"
+                        />
+                      </div>
 
-                    <div>
-                      <label className="block text-xs font-semibold text-[#11131C] mb-1.5">
-                        Confirm Password *
-                      </label>
-                      <input
-                        type="password"
-                        required
-                        minLength={8}
-                        placeholder="Repeat password"
-                        value={formData.confirmPassword}
-                        onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#2E269E] bg-[#F7F6F2]/50"
-                      />
+                      <div>
+                        <label className="block text-xs font-semibold text-[#11131C] mb-1.5">
+                          Confirm Password *
+                        </label>
+                        <input
+                          type="password"
+                          required
+                          minLength={8}
+                          placeholder="Repeat password"
+                          value={formData.confirmPassword}
+                          onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E0D8] text-sm focus:outline-none focus:ring-2 focus:ring-[#2E269E] bg-[#F7F6F2]/50"
+                        />
+                      </div>
                     </div>
-                  </div>
+                  ) : null}
                 </div>
 
                 <button

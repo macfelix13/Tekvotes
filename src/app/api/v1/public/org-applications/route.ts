@@ -16,7 +16,7 @@ const applySchema = z
     applicantName: z.string().trim().min(2, "Name is too short").max(120),
     applicantEmail: z.string().trim().email("Invalid email address").max(160),
     applicantPhone: z.string().trim().min(8, "Invalid phone number").max(24),
-    password: z.string().min(8, "Password must be at least 8 characters").max(128),
+    password: z.string().min(8, "Password must be at least 8 characters").max(128).optional(),
     orgName: z.string().trim().min(2, "Organization name is too short").max(120),
     orgType: z
       .enum(["beauty_pageant", "award_show", "talent_show", "campus_contest", "other"])
@@ -68,12 +68,26 @@ export async function POST(req: NextRequest) {
       website,
     } = parsed.data;
 
-    const passwordErr = validateStrongPassword(password);
-    if (passwordErr) {
-      return NextResponse.json(
-        { error: { code: "WEAK_PASSWORD", message: passwordErr } },
-        { status: 400 }
-      );
+    const currentUser = await getCurrentUser();
+    const normalizedEmail = applicantEmail.toLowerCase();
+    const isAuthenticatedMatch = Boolean(
+      currentUser && currentUser.email?.toLowerCase() === normalizedEmail
+    );
+
+    if (!isAuthenticatedMatch) {
+      if (!password) {
+        return NextResponse.json(
+          { error: { code: "PASSWORD_REQUIRED", message: "Password must be at least 8 characters." } },
+          { status: 400 }
+        );
+      }
+      const passwordErr = validateStrongPassword(password);
+      if (passwordErr) {
+        return NextResponse.json(
+          { error: { code: "WEAK_PASSWORD", message: passwordErr } },
+          { status: 400 }
+        );
+      }
     }
 
     const phoneE164 = normalizeGhanaPhone(applicantPhone);
@@ -90,8 +104,6 @@ export async function POST(req: NextRequest) {
     }
 
     const supabase = createAdminClient();
-    const normalizedEmail = applicantEmail.toLowerCase();
-    const currentUser = await getCurrentUser();
 
     const { data: existingProfile } = await supabase
       .from("profiles")
@@ -115,10 +127,18 @@ export async function POST(req: NextRequest) {
         );
       }
       userId = existingProfile.id as string;
+    } else if (isAuthenticatedMatch && currentUser) {
+      userId = currentUser.id;
+      await supabase
+        .from("profiles")
+        .upsert(
+          { id: currentUser.id, email: normalizedEmail, display_name: applicantName },
+          { onConflict: "id" }
+        );
     } else {
       const { data: created, error: authErr } = await supabase.auth.admin.createUser({
         email: normalizedEmail,
-        password,
+        password: password!,
         email_confirm: false,
         user_metadata: { full_name: applicantName },
       });

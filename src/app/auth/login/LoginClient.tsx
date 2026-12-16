@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Navbar } from "@/components/navigation/Navbar";
+import { GoogleOAuthButton } from "@/components/auth/GoogleOAuthButton";
 import { createClient } from "@/lib/supabase/client";
 import {
   ShieldCheck,
@@ -167,6 +168,20 @@ function LoginFormContent() {
         <Link href="/apply" className="text-xs font-semibold text-[#2E269E] hover:underline">
           New Organiser? Sign Up →
         </Link>
+      </div>
+
+      <GoogleOAuthButton
+        nextPath={redirectTo}
+        label="Continue with Google"
+        onError={(msg) => setErrorMsg(msg)}
+      />
+
+      <div className="relative flex items-center py-0.5">
+        <div className="flex-grow border-t border-[#E2E0D8]" />
+        <span className="shrink mx-3 text-[10px] font-bold uppercase tracking-wider text-[#575B70]">
+          Or sign in with email
+        </span>
+        <div className="flex-grow border-t border-[#E2E0D8]" />
       </div>
 
       <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8]">
