@@ -353,40 +353,64 @@ export function MeClient({
 
                   {t.passes.length > 0 && (
                     <div className="pt-3 border-t border-[#E2E0D8]/80 grid sm:grid-cols-2 gap-2.5">
-                      {t.passes.map((p) => (
-                        <div
-                          key={p.id}
-                          className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8]"
-                        >
-                          <div className="min-w-0">
-                            <div className="font-mono text-xs font-bold text-[#11131C] truncate">
-                              {p.ticketCode}
+                      {t.passes.map((p) => {
+                        const isInaccessible = p.status !== "valid";
+                        const maskedCode =
+                          p.ticketCode.length > 6
+                            ? `${p.ticketCode.slice(0, 3)}••••••${p.ticketCode.slice(-2)}`
+                            : "••••••";
+
+                        return (
+                          <div
+                            key={p.id}
+                            className={`flex items-center justify-between gap-3 p-3 rounded-2xl border ${
+                              isInaccessible
+                                ? "bg-[#ECEAE2]/70 border-[#D5D2C8] opacity-75"
+                                : "bg-[#F7F6F2] border-[#E2E0D8]"
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <div
+                                className={`font-mono text-xs font-bold truncate ${
+                                  isInaccessible
+                                    ? "line-through text-[#575B70] select-none"
+                                    : "text-[#11131C]"
+                                }`}
+                              >
+                                {isInaccessible ? maskedCode : p.ticketCode}
+                              </div>
+                              <div className="text-[11px] text-[#575B70] truncate">{p.holderName}</div>
                             </div>
-                            <div className="text-[11px] text-[#575B70] truncate">{p.holderName}</div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <StatusBadge status={p.status} />
+                              {t.passesLocked || isInaccessible ? (
+                                <span
+                                  title={
+                                    isInaccessible
+                                      ? p.status === "checked_in"
+                                        ? "Pass already scanned and used"
+                                        : "Pass cancelled"
+                                      : "Sign in to unlock QR code"
+                                  }
+                                  className="p-1.5 rounded-lg bg-white border border-[#E2E0D8] text-[#575B70]"
+                                >
+                                  <Lock className="w-4 h-4" />
+                                </span>
+                              ) : (
+                                <a
+                                  href={`/api/v1/tickets/qr?code=${encodeURIComponent(p.ticketCode)}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  title="Open QR Code"
+                                  className="p-1.5 rounded-lg bg-white border border-[#E2E0D8] text-[#2E269E] hover:bg-[#ECEBFF]"
+                                >
+                                  <QrCode className="w-4 h-4" />
+                                </a>
+                              )}
+                            </div>
                           </div>
-                          <div className="flex items-center gap-2 shrink-0">
-                            <StatusBadge status={p.status} />
-                            {t.passesLocked ? (
-                              <span
-                                title="Sign in to unlock QR code"
-                                className="p-1.5 rounded-lg bg-white border border-[#E2E0D8] text-[#575B70]"
-                              >
-                                <Lock className="w-4 h-4" />
-                              </span>
-                            ) : (
-                              <a
-                                href={`/api/v1/tickets/qr?code=${encodeURIComponent(p.ticketCode)}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                title="Open QR Code"
-                                className="p-1.5 rounded-lg bg-white border border-[#E2E0D8] text-[#2E269E] hover:bg-[#ECEBFF]"
-                              >
-                                <QrCode className="w-4 h-4" />
-                              </a>
-                            )}
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </div>

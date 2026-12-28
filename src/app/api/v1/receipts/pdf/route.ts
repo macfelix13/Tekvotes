@@ -271,20 +271,29 @@ async function buildTicketPdf(rawRef: string, appOrigin: string, inline: boolean
         cursorY = height - 50;
       }
 
+      const isUsed = p.status === "checked_in";
+      const isInaccessible = p.status !== "valid";
       const cardBottom = cursorY - cardHeight;
       page.drawRectangle({
         x: 40,
         y: cardBottom,
         width: width - 80,
         height: cardHeight,
-        color: navy,
-        borderColor: indigo,
+        color: isInaccessible ? rgb(0.18, 0.19, 0.24) : navy,
+        borderColor: isInaccessible ? rgb(0.45, 0.47, 0.55) : indigo,
         borderWidth: 1.2,
       });
 
       const codeStr = pdfSafe(String(p.ticket_code));
+      const maskedCode =
+        codeStr.length > 6 ? `${codeStr.slice(0, 3)}......${codeStr.slice(-2)}` : "......";
       const holderStr = pdfSafe(String(p.holder_name || buyerName));
-      const statusStr = p.status === "valid" ? "VALID GATE PASS" : pdfSafe(String(p.status).toUpperCase());
+      const statusStr =
+        p.status === "valid"
+          ? "VALID GATE PASS"
+          : isUsed
+          ? "USED - INACCESSIBLE"
+          : pdfSafe(String(p.status).toUpperCase());
 
       page.drawText(`${tierName.toUpperCase()}  -  ${statusStr}`, {
         x: 58,
@@ -294,12 +303,12 @@ async function buildTicketPdf(rawRef: string, appOrigin: string, inline: boolean
         color: p.status === "valid" ? gold : amber,
       });
 
-      page.drawText(codeStr, {
+      page.drawText(isInaccessible ? maskedCode : codeStr, {
         x: 58,
         y: cursorY - 52,
         size: 16,
         font: fontMono,
-        color: white,
+        color: isInaccessible ? rgb(0.65, 0.67, 0.75) : white,
       });
 
       page.drawText(`Holder: ${holderStr.slice(0, 42)}`, {
@@ -310,33 +319,67 @@ async function buildTicketPdf(rawRef: string, appOrigin: string, inline: boolean
         color: rgb(0.85, 0.87, 0.95),
       });
 
-      page.drawText(`Verify online: ${appOrigin}/verify?ref=${codeStr}`.slice(0, 66), {
-        x: 58,
-        y: cursorY - 96,
-        size: 8,
-        font: fontRegular,
-        color: rgb(0.65, 0.68, 0.84),
-      });
+      page.drawText(
+        isInaccessible
+          ? isUsed
+            ? "Scanned at gate - QR pass deactivated and inaccessible"
+            : "Pass cancelled - QR pass deactivated"
+          : `Verify online: ${appOrigin}/verify?ref=${codeStr}`.slice(0, 66),
+        {
+          x: 58,
+          y: cursorY - 96,
+          size: 8,
+          font: fontRegular,
+          color: rgb(0.65, 0.68, 0.84),
+        }
+      );
 
-      const qrBuffer = await QRCode.toBuffer(`${appOrigin}/verify?ref=${encodeURIComponent(codeStr)}`, {
-        errorCorrectionLevel: "M",
-        margin: 1,
-        width: 220,
-        color: { dark: "#0E1030", light: "#FFFFFF" },
-      });
-      const qrImg = await pdfDoc.embedPng(qrBuffer);
       const qrSize = 94;
       const qrX = width - 40 - qrSize - 14;
       const qrY = cardBottom + (cardHeight - qrSize) / 2;
 
-      page.drawRectangle({
-        x: qrX - 3,
-        y: qrY - 3,
-        width: qrSize + 6,
-        height: qrSize + 6,
-        color: white,
-      });
-      page.drawImage(qrImg, { x: qrX, y: qrY, width: qrSize, height: qrSize });
+      if (isInaccessible) {
+        page.drawRectangle({
+          x: qrX - 3,
+          y: qrY - 3,
+          width: qrSize + 6,
+          height: qrSize + 6,
+          color: rgb(0.13, 0.14, 0.18),
+          borderColor: rgb(0.4, 0.42, 0.5),
+          borderWidth: 1,
+        });
+        page.drawText(isUsed ? "USED" : "VOID", {
+          x: qrX + 27,
+          y: qrY + 50,
+          size: 12,
+          font: fontBold,
+          color: amber,
+        });
+        page.drawText("INACCESSIBLE", {
+          x: qrX + 12,
+          y: qrY + 34,
+          size: 8,
+          font: fontBold,
+          color: rgb(0.7, 0.72, 0.8),
+        });
+      } else {
+        const qrBuffer = await QRCode.toBuffer(`${appOrigin}/verify?ref=${encodeURIComponent(codeStr)}`, {
+          errorCorrectionLevel: "M",
+          margin: 1,
+          width: 220,
+          color: { dark: "#0E1030", light: "#FFFFFF" },
+        });
+        const qrImg = await pdfDoc.embedPng(qrBuffer);
+
+        page.drawRectangle({
+          x: qrX - 3,
+          y: qrY - 3,
+          width: qrSize + 6,
+          height: qrSize + 6,
+          color: white,
+        });
+        page.drawImage(qrImg, { x: qrX, y: qrY, width: qrSize, height: qrSize });
+      }
 
       cursorY = cardBottom - 12;
     }

@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as QRCode from "qrcode";
+import { createAdminClient } from "@/lib/supabase/server";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 import { getCanonicalAppOrigin } from "@/lib/security";
 
 const SAFE_PASS_CODE_RE = /^[A-Z0-9-]{4,64}$/;
+const NO_STORE_HEADERS = {
+  "Cache-Control": "private, no-store, no-cache, must-revalidate",
+};
 
 export async function GET(req: NextRequest) {
   const ip = getClientIp(req);
@@ -16,7 +20,24 @@ export async function GET(req: NextRequest) {
   if (!SAFE_PASS_CODE_RE.test(rawCode)) {
     return NextResponse.json(
       { error: "INVALID_CODE", message: "Valid ticket pass code required." },
-      { status: 400 }
+      { status: 400, headers: NO_STORE_HEADERS }
+    );
+  }
+
+  const admin = createAdminClient();
+  const { data: pass } = await admin
+    .from("issued_tickets")
+    .select("status")
+    .eq("ticket_code", rawCode)
+    .maybeSingle();
+
+  if (pass && (pass.status === "checked_in" || pass.status === "cancelled")) {
+    return NextResponse.json(
+      {
+        error: "PASS_USED_OR_INACCESSIBLE",
+        message: "This ticket pass has already been used or cancelled.",
+      },
+      { status: 410, headers: NO_STORE_HEADERS }
     );
   }
 
@@ -38,7 +59,7 @@ export async function GET(req: NextRequest) {
     status: 200,
     headers: {
       "Content-Type": "image/png",
-      "Cache-Control": "public, max-age=31536000, immutable",
+      ...NO_STORE_HEADERS,
     },
   });
 }

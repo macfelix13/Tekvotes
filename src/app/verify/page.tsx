@@ -292,41 +292,79 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
                   Digital Gate Pass Codes (Present at Venue Entrance)
                 </span>
                 <div className="grid sm:grid-cols-2 gap-3">
-                  {ticketReceipt.passes.map((p) => (
-                    <div
-                      key={p.id}
-                      className="p-4 rounded-2xl bg-[#11131C] text-white border border-white/15 flex items-center justify-between gap-3"
-                    >
-                      <div className="space-y-1.5 min-w-0">
-                        <span className="text-[10px] uppercase text-[#EAB338] font-bold block">
-                          {ticketReceipt.tierName}
-                        </span>
-                        <span className="font-mono font-extrabold text-sm text-white block break-all">
-                          {p.ticketCode}
-                        </span>
-                        <span className="text-[11px] text-white/70 block truncate">{p.holderName}</span>
-                        <span
-                          className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                            p.status === "valid"
-                              ? "bg-[#E6F6EF] text-[#0D8A5B]"
-                              : p.status === "checked_in"
-                              ? "bg-[#FDF5E2] text-[#A36E0A]"
-                              : "bg-[#C43232] text-white"
-                          }`}
-                        >
-                          {p.status === "valid" ? "VALID PASS" : p.status.replace(/_/g, " ")}
-                        </span>
+                  {ticketReceipt.passes.map((p) => {
+                    const isUsed = p.status === "checked_in";
+                    const isInaccessible = p.status !== "valid";
+                    const maskedCode =
+                      p.ticketCode.length > 6
+                        ? `${p.ticketCode.slice(0, 3)}••••••${p.ticketCode.slice(-2)}`
+                        : "••••••";
+
+                    return (
+                      <div
+                        key={p.id}
+                        className={`p-4 rounded-2xl border flex items-center justify-between gap-3 ${
+                          isInaccessible
+                            ? "bg-[#1C1F2A]/85 text-white/75 border-white/10 opacity-80"
+                            : "bg-[#11131C] text-white border-white/15"
+                        }`}
+                      >
+                        <div className="space-y-1.5 min-w-0">
+                          <span className="text-[10px] uppercase text-[#EAB338] font-bold block">
+                            {ticketReceipt.tierName}
+                          </span>
+                          <span
+                            className={`font-mono font-extrabold text-sm block break-all ${
+                              isInaccessible ? "line-through text-white/45 select-none" : "text-white"
+                            }`}
+                          >
+                            {isInaccessible ? maskedCode : p.ticketCode}
+                          </span>
+                          <span className="text-[11px] text-white/70 block truncate">{p.holderName}</span>
+                          <span
+                            className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                              p.status === "valid"
+                                ? "bg-[#E6F6EF] text-[#0D8A5B]"
+                                : isUsed
+                                ? "bg-[#FDF5E2] text-[#A36E0A]"
+                                : "bg-[#C43232] text-white"
+                            }`}
+                          >
+                            {p.status === "valid"
+                              ? "VALID PASS"
+                              : isUsed
+                              ? "USED · INACCESSIBLE"
+                              : p.status.replace(/_/g, " ")}
+                          </span>
+                          {isUsed && p.checkedInAt ? (
+                            <span className="text-[10px] text-white/55 block">
+                              Scanned {new Date(p.checkedInAt).toLocaleString()}
+                            </span>
+                          ) : null}
+                        </div>
+                        {isInaccessible ? (
+                          <div
+                            aria-label="Ticket used and inaccessible"
+                            className="w-24 h-24 rounded-xl bg-white/5 border border-white/15 flex flex-col items-center justify-center gap-1 shrink-0 text-center px-2"
+                          >
+                            <Lock className="w-5 h-5 text-[#EAB338]" />
+                            <span className="text-[9px] font-extrabold uppercase tracking-wider text-white/75">
+                              {isUsed ? "USED PASS" : "VOID PASS"}
+                            </span>
+                          </div>
+                        ) : (
+                          <Image
+                            src={`/api/v1/tickets/qr?code=${encodeURIComponent(p.ticketCode)}`}
+                            alt={`QR code for ${p.ticketCode}`}
+                            width={96}
+                            height={96}
+                            unoptimized
+                            className="w-24 h-24 rounded-xl bg-white p-1 shrink-0"
+                          />
+                        )}
                       </div>
-                      <Image
-                        src={`/api/v1/tickets/qr?code=${encodeURIComponent(p.ticketCode)}`}
-                        alt={`QR code for ${p.ticketCode}`}
-                        width={96}
-                        height={96}
-                        unoptimized
-                        className="w-24 h-24 rounded-xl bg-white p-1 shrink-0"
-                      />
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             ) : null}
