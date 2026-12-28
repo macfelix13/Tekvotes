@@ -105,7 +105,7 @@ export function HeroImageSlider({ slides }: { slides: string[] }) {
       onMouseLeave={() => setPaused(false)}
       className="group relative w-full rounded-2xl overflow-hidden border border-white/15 bg-[#161926]"
     >
-      <div className="relative w-full aspect-[4/3] sm:aspect-[16/10] lg:aspect-[5/4] overflow-hidden bg-[#161926]">
+      <div className="relative w-full aspect-[16/10] overflow-hidden bg-[#161926]">
         {safeSlides.map((src, idx) => {
           const isActive = idx === currentIdx;
           const slideMeta = SLIDE_META[idx % SLIDE_META.length]!;
@@ -146,32 +146,20 @@ export function HeroImageSlider({ slides }: { slides: string[] }) {
             >
               <ChevronRight className="w-4 h-4" />
             </button>
+            <div className="absolute bottom-3 right-3 z-30 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#11131C]/65 backdrop-blur-xs">
+              {safeSlides.map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  aria-label={`Show slide ${idx + 1}`}
+                  onClick={() => setActiveIndex(idx)}
+                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                    idx === currentIdx ? "w-5 bg-[#EAB338]" : "w-1.5 bg-white/45 hover:bg-white/75"
+                  }`}
+                />
+              ))}
+            </div>
           </>
-        ) : null}
-      </div>
-
-      <div className="bg-[#161926] border-t border-white/10 px-4 py-3 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className="px-2 py-0.5 rounded-md bg-[#EAB338] text-[#11131C] font-bold text-[11px] shrink-0">
-            {meta.badge}
-          </span>
-          <span className="text-xs font-medium text-white/90 truncate">{meta.caption}</span>
-        </div>
-
-        {safeSlides.length > 1 ? (
-          <div className="flex items-center gap-1.5 shrink-0">
-            {safeSlides.map((_, idx) => (
-              <button
-                key={idx}
-                type="button"
-                aria-label={`Show slide ${idx + 1}`}
-                onClick={() => setActiveIndex(idx)}
-                className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                  idx === currentIdx ? "w-5 bg-[#EAB338]" : "w-1.5 bg-white/35 hover:bg-white/65"
-                }`}
-              />
-            ))}
-          </div>
         ) : null}
       </div>
     </div>

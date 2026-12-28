@@ -101,17 +101,11 @@ export function HeroQuickVote() {
 
   return (
     <>
-      <div className="rounded-2xl bg-white/8 border border-white/15 p-3.5 sm:p-4 space-y-2.5 backdrop-blur-xs">
-        <div className="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wider text-[#EAB338]">
-          <span className="inline-flex items-center gap-1.5">
-            <Vote className="w-3.5 h-3.5" /> Quick Vote by Nominee Code
-          </span>
-          <span className="text-white/60 font-normal normal-case">
-            Instant MoMo &amp; Card checkout
-          </span>
-        </div>
-
-        <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2">
+      <div className="space-y-2 max-w-lg">
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 rounded-xl bg-white/10 border border-white/15 p-1.5 focus-within:border-[#EAB338]/70 transition-colors"
+        >
           <input
             type="text"
             value={code}
@@ -119,19 +113,19 @@ export function HeroQuickVote() {
               setCode(e.target.value.toUpperCase());
               if (errorMsg) setErrorMsg("");
             }}
-            placeholder="Enter nominee code (e.g. ROY-01)"
+            placeholder="Enter nominee code to vote (e.g. ROY-01)"
             aria-label="Enter nominee voting code"
-            className="flex-1 px-3.5 py-2.5 rounded-xl bg-white text-[#11131C] placeholder-[#575B70] font-mono text-sm font-bold uppercase focus:outline-none focus:ring-2 focus:ring-[#EAB338]"
+            className="flex-1 px-3 py-2 bg-transparent text-white placeholder-white/55 font-mono text-sm font-semibold uppercase focus:outline-none"
           />
           <button
             type="submit"
             disabled={loading || !code.trim()}
-            className="px-5 py-2.5 rounded-xl bg-[#EAB338] text-[#11131C] font-bold text-sm hover:bg-[#D49C1F] disabled:opacity-50 inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 transition-colors"
+            className="px-4 py-2 rounded-lg bg-[#EAB338] text-[#11131C] font-bold text-xs sm:text-sm hover:bg-[#D49C1F] disabled:opacity-50 inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 transition-colors"
           >
             {loading ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
             ) : (
-              <Vote className="w-4 h-4" />
+              <Vote className="w-3.5 h-3.5" />
             )}
             <span>{loading ? "Finding..." : "Vote Now"}</span>
           </button>

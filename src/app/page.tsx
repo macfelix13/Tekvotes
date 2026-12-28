@@ -127,7 +127,7 @@ export default async function HomePage() {
 
       <main className="flex-1">
         {/* Architectural Hero Band */}
-        <section className="bg-[#11131C] text-white pt-12 pb-20 lg:pt-16 lg:pb-24 border-b border-white/10">
+        <section className="bg-[#11131C] text-white pt-12 pb-16 lg:pt-16 lg:pb-20 border-b border-white/10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               {/* Left Column: Direct Thesis & Actions */}
@@ -161,33 +161,9 @@ export default async function HomePage() {
 
                 <HeroQuickVote />
 
-                {/* Factual Rail Summary Strip */}
-                <div className="pt-6 mt-2 border-t border-white/10 grid grid-cols-3 gap-4 text-xs">
-                  <div>
-                    <div className="font-mono font-bold text-[#EAB338]">
-                      MoMo &amp; Card
-                    </div>
-                    <div className="text-[#A8ACB9] mt-0.5">
-                      MTN, Telecel, AT, Visa
-                    </div>
-                  </div>
-                  <div>
-                    <div className="font-mono font-bold text-[#EAB338]">
-                      TV- / TT-
-                    </div>
-                    <div className="text-[#A8ACB9] mt-0.5">
-                      Public audit receipts
-                    </div>
-                  </div>
-                  <div>
-                    <div className="font-mono font-bold text-[#EAB338]">
-                      USSD Ready
-                    </div>
-                    <div className="text-[#A8ACB9] mt-0.5">
-                      Offline feature-phone voting
-                    </div>
-                  </div>
-                </div>
+                <p className="text-xs text-[#9DA3B4] pt-1">
+                  Pay with MTN MoMo · Telecel Cash · AT Money · Visa &amp; Mastercard · USSD
+                </p>
               </div>
 
               {/* Right Column: Live Photography */}
