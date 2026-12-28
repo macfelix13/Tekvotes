@@ -22,13 +22,9 @@ import {
   Building2,
   CheckCircle2,
   MessageCircle,
-  ShieldCheck,
   Ticket,
   Calendar,
   MapPin,
-  Smartphone,
-  QrCode,
-  FileCheck2,
 } from "lucide-react";
 
 const formatType = (eventType: string) => {
@@ -285,11 +281,7 @@ export default async function HomePage() {
                     )}
                   </div>
 
-                  <div className="pt-3 mt-1 border-t border-[#E2E0D8] flex items-center justify-between text-xs text-[#575B70]">
-                    <span className="inline-flex items-center gap-1.5 font-medium text-[#11131C]">
-                      <ShieldCheck className="w-4 h-4 text-[#0D8A5B]" />
-                      Double-entry vote ledger
-                    </span>
+                  <div className="pt-3 mt-1 border-t border-[#E2E0D8] flex items-center justify-end text-xs text-[#575B70]">
                     <Link
                       href={
                         featuredDetail
@@ -552,171 +544,6 @@ export default async function HomePage() {
             </div>
           </section>
         ) : null}
-
-        {/* How Voting & Verification Work — Editorial Ledger Split */}
-        <section
-          id="how-it-works"
-          className="py-16 sm:py-20 bg-white border-t border-[#E2E0D8]"
-        >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid lg:grid-cols-12 gap-12 items-start">
-              <div className="lg:col-span-7 space-y-8">
-                <div className="max-w-xl">
-                  <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#11131C]">
-                    How voting and receipts work
-                  </h2>
-                  <p className="text-sm sm:text-base text-[#575B70] mt-2 leading-relaxed">
-                    Voters do not need to create an account. Every paid vote or
-                    ticket writes to the ledger and issues a public reference
-                    you can verify anytime.
-                  </p>
-                </div>
-
-                <div className="divide-y divide-[#E2E0D8] border-y border-[#E2E0D8]">
-                  <div className="py-5 flex items-start gap-4">
-                    <div className="w-9 h-9 rounded-lg bg-[#ECEBFF] text-[#2E269E] flex items-center justify-center shrink-0 mt-0.5">
-                      <Smartphone className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <h3 className="font-heading font-bold text-base text-[#11131C]">
-                        Pick a nominee by code or name
-                      </h3>
-                      <p className="text-sm text-[#575B70] mt-1 leading-relaxed">
-                        Open any active competition, search a contestant short
-                        code like{" "}
-                        <span className="font-mono font-semibold text-[#11131C]">
-                          AA01
-                        </span>
-                        , choose a vote bundle or custom count, and enter your
-                        phone number.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="py-5 flex items-start gap-4">
-                    <div className="w-9 h-9 rounded-lg bg-[#FDF5E2] text-[#A36E0A] flex items-center justify-center shrink-0 mt-0.5">
-                      <FileCheck2 className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <h3 className="font-heading font-bold text-base text-[#11131C]">
-                        Approve MoMo, card, or USSD prompt
-                      </h3>
-                      <p className="text-sm text-[#575B70] mt-1 leading-relaxed">
-                        Complete payment through Paystack Ghana (MTN MoMo,
-                        Telecel Cash, AT Money, Visa, or Mastercard). Once
-                        Paystack confirms payment, votes credit automatically.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="py-5 flex items-start gap-4">
-                    <div className="w-9 h-9 rounded-lg bg-[#E6F6EF] text-[#0D8A5B] flex items-center justify-center shrink-0 mt-0.5">
-                      <QrCode className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <h3 className="font-heading font-bold text-base text-[#11131C]">
-                        Verify any receipt or pull up past passes
-                      </h3>
-                      <p className="text-sm text-[#575B70] mt-1 leading-relaxed">
-                        Check any{" "}
-                        <span className="font-mono font-semibold text-[#11131C]">
-                          TV-...
-                        </span>{" "}
-                        vote receipt or{" "}
-                        <span className="font-mono font-semibold text-[#11131C]">
-                          TT-...
-                        </span>{" "}
-                        QR ticket on{" "}
-                        <Link
-                          href="/verify"
-                          className="text-[#2E269E] font-semibold hover:underline"
-                        >
-                          /verify
-                        </Link>
-                        , or look up all past orders by phone number on{" "}
-                        <Link
-                          href="/me"
-                          className="text-[#2E269E] font-semibold hover:underline"
-                        >
-                          /me
-                        </Link>
-                        .
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Column: Sample Receipt Dossier (honestly labeled) */}
-              <div className="lg:col-span-5">
-                <div className="rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] p-6 space-y-5">
-                  <div className="flex items-center justify-between pb-4 border-b border-[#E2E0D8]">
-                    <div>
-                      <h3 className="font-heading font-bold text-base text-[#11131C]">
-                        Official Vote Audit Receipt
-                      </h3>
-                      <p className="text-xs text-[#575B70]">
-                        Sample format issued after Paystack verification
-                      </p>
-                    </div>
-                    <span className="px-2.5 py-1 rounded-md bg-[#E6F6EF] text-[#0D8A5B] text-[11px] font-bold">
-                      Credited
-                    </span>
-                  </div>
-
-                  <dl className="space-y-3 text-xs">
-                    <div className="flex items-center justify-between gap-4">
-                      <dt className="text-[#575B70]">Reference</dt>
-                      <dd className="font-mono font-bold text-[#2E269E]">
-                        TV-261201-8F4A2C
-                      </dd>
-                    </div>
-                    <div className="flex items-center justify-between gap-4">
-                      <dt className="text-[#575B70]">Channel</dt>
-                      <dd className="font-semibold text-[#11131C]">
-                        MTN Mobile Money (Paystack)
-                      </dd>
-                    </div>
-                    <div className="flex items-center justify-between gap-4">
-                      <dt className="text-[#575B70]">Votes Credited</dt>
-                      <dd className="font-mono font-bold text-[#11131C] tabular">
-                        25 votes
-                      </dd>
-                    </div>
-                    <div className="flex items-center justify-between gap-4">
-                      <dt className="text-[#575B70]">Base + Processing Fee</dt>
-                      <dd className="font-mono font-semibold text-[#11131C] tabular">
-                        GHS 25.49
-                      </dd>
-                    </div>
-                    <div className="flex items-center justify-between gap-4 pt-3 border-t border-[#E2E0D8]">
-                      <dt className="text-[#575B70]">Audit Hash</dt>
-                      <dd className="font-mono text-[11px] text-[#575B70]">
-                        sha256:9c41...e7b2
-                      </dd>
-                    </div>
-                  </dl>
-
-                  <div className="pt-2 flex items-center gap-3">
-                    <Link
-                      href="/verify"
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#11131C] text-white text-xs font-semibold hover:bg-[#2E269E] transition-colors"
-                    >
-                      <span>Verify a Real Receipt</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                    <Link
-                      href="/me"
-                      className="px-4 py-2.5 rounded-lg border border-[#E2E0D8] bg-white text-[#11131C] text-xs font-semibold hover:border-[#2E269E] transition-colors"
-                    >
-                      My History
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
 
         {/* Organiser Section */}
         <section
