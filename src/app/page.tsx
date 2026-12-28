@@ -8,6 +8,7 @@ import {
   HeroImageSlider,
   HeroRotatingWord,
 } from "@/components/home/HeroShowcase";
+import { HeroQuickVote } from "@/components/home/HeroQuickVote";
 import { Reveal } from "@/components/ui/Reveal";
 import {
   listPublicEvents,
@@ -171,6 +172,8 @@ export default async function HomePage() {
                     <span>Buy Event Tickets</span>
                   </Link>
                 </div>
+
+                <HeroQuickVote />
 
                 {/* Factual Rail Summary Strip */}
                 <div className="pt-6 mt-2 border-t border-white/10 grid grid-cols-3 gap-4 text-xs">
