@@ -1,10 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/navigation/Navbar";
 import type { PublicEventDetail } from "@/lib/public-events";
 import { NativeMomoPromptCard } from "@/components/payments/NativeMomoPromptCard";
+import {
+  fetchWithTimeout,
+  getIdempotencyKeyForPayload,
+  isTimeoutError,
+} from "@/lib/client-idempotency";
+import {
+  calculateProcessingFeeMinor,
+  calculatePromoDiscountMinor,
+} from "@/lib/pricing";
 import {
   openPaystackInlineCheckout,
   preloadPaystackInlineScript,
@@ -21,6 +30,8 @@ import {
   Minus,
   Plus,
   ArrowLeft,
+  Tag,
+  Check,
 } from "lucide-react";
 
 const formatOfficialDate = (iso: string | null) =>
@@ -50,7 +61,16 @@ export function TicketEventPurchaseClient({
   const [paymentMode, setPaymentMode] = useState<"mobile_money" | "card">(
     "mobile_money",
   );
+  const [promoInput, setPromoInput] = useState("");
+  const [promoChecking, setPromoChecking] = useState(false);
+  const [promoFeedback, setPromoFeedback] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [appliedPromo, setAppliedPromo] = useState<{
+    code: string;
+    discountType: "percent" | "fixed_minor";
+    discountValue: number;
+  } | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const idempotencyRef = useRef<{ payload: string; key: string } | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
   const [momoPrompt, setMomoPrompt] = useState<{
     reference: string;
@@ -76,11 +96,63 @@ export function TicketEventPurchaseClient({
       : activeTier.maxPerOrder
     : 0;
 
-  const baseAmountMinor = activeTier ? activeTier.priceMinor * quantity : 0;
-  const surchargeMinor = 0;
-  const totalAmountMinor = baseAmountMinor;
+  const originalBaseMinor = activeTier ? activeTier.priceMinor * quantity : 0;
+  const discountMinor = appliedPromo
+    ? calculatePromoDiscountMinor({
+        baseAmountMinor: originalBaseMinor,
+        discountType: appliedPromo.discountType,
+        discountValue: appliedPromo.discountValue,
+      })
+    : 0;
+  const baseAmountMinor = Math.max(0, originalBaseMinor - discountMinor);
+  const surchargeMinor = calculateProcessingFeeMinor(baseAmountMinor);
+  const totalAmountMinor = baseAmountMinor + surchargeMinor;
   const currency = activeTier?.currency ?? "GHS";
   const fmt = (minor: number) => `${currency} ${(minor / 100).toFixed(2)}`;
+
+  const handleApplyPromo = async () => {
+    if (!activeTier) return;
+    const code = promoInput.trim().toUpperCase();
+    if (!code) return;
+    setPromoChecking(true);
+    setPromoFeedback(null);
+    try {
+      const res = await fetch("/api/v1/tickets/promo/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tierId: activeTier.id,
+          quantity,
+          code,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.valid) {
+        setAppliedPromo(null);
+        setPromoFeedback({
+          kind: "err",
+          text: data?.message || "Invalid promo code.",
+        });
+        return;
+      }
+      setAppliedPromo({
+        code: String(data.code),
+        discountType: data.discountType === "fixed_minor" ? "fixed_minor" : "percent",
+        discountValue: Number(data.discountValue),
+      });
+      setPromoFeedback({
+        kind: "ok",
+        text: `${data.code} applied (-${fmt(Number(data.discountMinor ?? 0))})`,
+      });
+    } catch {
+      setPromoFeedback({
+        kind: "err",
+        text: "Could not verify promo code right now.",
+      });
+    } finally {
+      setPromoChecking(false);
+    }
+  };
 
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,22 +160,37 @@ export function TicketEventPurchaseClient({
     setErrorMsg("");
     setSubmitting(true);
     try {
-      const res = await fetch("/api/v1/tickets/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          tierId: activeTier.id,
-          quantity,
-          paymentMode,
-          buyerName: buyerName.trim(),
-          buyerPhone: buyerPhone.trim(),
-          buyerEmail: buyerEmail.trim(),
-        }),
+      const bodyStr = JSON.stringify({
+        tierId: activeTier.id,
+        quantity,
+        paymentMode,
+        buyerName: buyerName.trim(),
+        buyerPhone: buyerPhone.trim(),
+        buyerEmail: buyerEmail.trim(),
+        ...(appliedPromo ? { promoCode: appliedPromo.code } : {}),
       });
+      const idempotencyKey = getIdempotencyKeyForPayload(idempotencyRef, bodyStr);
+
+      const res = await fetchWithTimeout(
+        "/api/v1/tickets/orders",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Idempotency-Key": idempotencyKey,
+          },
+          body: bodyStr,
+        },
+        25000,
+      );
       const data = await res.json().catch(() => null);
       if (!res.ok) {
         setErrorMsg(data?.message || "Unable to initialize ticket checkout.");
         setSubmitting(false);
+        return;
+      }
+      if (data?.flow === "free_promo" && data?.reference) {
+        window.location.assign(`/verify?ref=${encodeURIComponent(String(data.reference))}`);
         return;
       }
       if (data?.flow === "momo_prompt" && data?.reference) {
@@ -142,8 +229,12 @@ export function TicketEventPurchaseClient({
         },
       });
       setSubmitting(false);
-    } catch {
-      setErrorMsg("Network error connecting to payment service.");
+    } catch (err) {
+      setErrorMsg(
+        isTimeoutError(err)
+          ? "Connection timed out. Tap Pay again to retry — you will not be charged twice."
+          : "Network error connecting to payment service.",
+      );
       setSubmitting(false);
     }
   };
@@ -269,6 +360,10 @@ export function TicketEventPurchaseClient({
                   summaryLine={`${activeTier.name} × ${quantity}`}
                   initialStatus={momoPrompt.chargeStatus}
                   initialDisplayText={momoPrompt.displayText}
+                  onRetry={() => {
+                    idempotencyRef.current = null;
+                    setMomoPrompt(null);
+                  }}
                 />
               ) : (
                 <form onSubmit={handleCheckout} className="space-y-5 text-xs">
@@ -481,16 +576,72 @@ export function TicketEventPurchaseClient({
                     </div>
                   </div>
 
+                  <div className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] space-y-2 text-xs">
+                    <label className="block font-bold uppercase text-[#575B70]">
+                      Promo / Discount Code (Optional)
+                    </label>
+                    <div className="flex gap-2">
+                      <div className="relative flex-1">
+                        <input
+                          type="text"
+                          value={promoInput}
+                          onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                          placeholder="e.g. EARLYBIRD20"
+                          className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-[#E2E0D8] font-mono text-xs font-bold uppercase text-[#11131C]"
+                        />
+                        <Tag className="w-3.5 h-3.5 text-[#575B70] absolute left-3 top-3" />
+                      </div>
+                      {appliedPromo ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAppliedPromo(null);
+                            setPromoInput("");
+                            setPromoFeedback(null);
+                          }}
+                          className="px-4 py-2.5 rounded-xl border border-[#E2E0D8] bg-white text-[#575B70] font-bold hover:text-[#C43232] cursor-pointer"
+                        >
+                          Remove
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={promoChecking || !promoInput.trim()}
+                          onClick={() => void handleApplyPromo()}
+                          className="px-5 py-2.5 rounded-xl bg-[#11131C] text-white font-bold hover:bg-[#2E269E] disabled:opacity-50 cursor-pointer"
+                        >
+                          {promoChecking ? "..." : "Apply"}
+                        </button>
+                      )}
+                    </div>
+                    {promoFeedback ? (
+                      <p
+                        className={`text-[11px] font-semibold flex items-center gap-1 ${
+                          promoFeedback.kind === "ok" ? "text-[#0D8A5B]" : "text-[#C43232]"
+                        }`}
+                      >
+                        {promoFeedback.kind === "ok" ? <Check className="w-3.5 h-3.5" /> : null}
+                        <span>{promoFeedback.text}</span>
+                      </p>
+                    ) : null}
+                  </div>
+
                   <div className="p-5 rounded-2xl bg-[#11131C] text-white space-y-2.5">
                     <div className="flex justify-between text-white/80">
                       <span>
                         {activeTier.name} × {quantity}
                       </span>
-                      <span className="font-mono">{fmt(baseAmountMinor)}</span>
+                      <span className="font-mono">{fmt(originalBaseMinor)}</span>
                     </div>
+                    {discountMinor > 0 && appliedPromo ? (
+                      <div className="flex justify-between text-[#3AD99A]">
+                        <span>Promo ({appliedPromo.code})</span>
+                        <span className="font-mono">-{fmt(discountMinor)}</span>
+                      </div>
+                    ) : null}
                     <div className="flex justify-between text-white/80">
-                      <span>Processing Fee</span>
-                      <span className="font-mono text-[#0D8A5B]">{fmt(surchargeMinor)} (Covered)</span>
+                      <span>Processing / Handling Fee (1.95%)</span>
+                      <span className="font-mono">{fmt(surchargeMinor)}</span>
                     </div>
                     <div className="pt-2.5 border-t border-white/15 flex justify-between items-center">
                       <span className="font-bold text-sm">
