@@ -18,6 +18,7 @@ import {
   Copy,
   ShieldAlert,
   ExternalLink,
+  Tag,
 } from "lucide-react";
 
 export interface OrgTicketOrderRow {
@@ -116,6 +117,138 @@ export function OrgTicketingPanel({
   const [gateEventId, setGateEventId] = useState(events[0]?.id ?? "");
   const [gateLabel, setGateLabel] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  interface OrgPromoRow {
+    id: string;
+    event_id: string;
+    code: string;
+    discount_type: "percent" | "fixed_minor";
+    discount_value: number;
+    max_uses: number | null;
+    used_count: number;
+    expires_at: string | null;
+    active: boolean;
+    events?: { name: string } | { name: string }[] | null;
+  }
+
+  const [promos, setPromos] = useState<OrgPromoRow[]>([]);
+  const [promoEventId, setPromoEventId] = useState(events[0]?.id ?? "");
+  const [promoCodeInput, setPromoCodeInput] = useState("");
+  const [promoDiscountType, setPromoDiscountType] = useState<"percent" | "fixed_minor">("percent");
+  const [promoValueInput, setPromoValueInput] = useState("20");
+  const [promoMaxUses, setPromoMaxUses] = useState("");
+  const [promoExpiresAt, setPromoExpiresAt] = useState("");
+
+  const loadPromos = useCallback(async () => {
+    try {
+      const res = await fetch(
+        `/api/v1/org/tickets/promos?organizationId=${encodeURIComponent(organizationId)}`,
+        { cache: "no-store" },
+      );
+      const data = await res.json().catch(() => null);
+      if (res.ok && Array.isArray(data?.promos)) {
+        setPromos(data.promos as OrgPromoRow[]);
+      }
+    } catch {
+      // Non-fatal
+    }
+  }, [organizationId]);
+
+  useEffect(() => {
+    let mounted = true;
+    fetch(`/api/v1/org/tickets/promos?organizationId=${encodeURIComponent(organizationId)}`, {
+      cache: "no-store",
+    })
+      .then((res) => res.json().catch(() => null))
+      .then((data) => {
+        if (mounted && Array.isArray(data?.promos)) {
+          setPromos(data.promos as OrgPromoRow[]);
+        }
+      })
+      .catch(() => null);
+    return () => {
+      mounted = false;
+    };
+  }, [organizationId]);
+
+  const handleCreatePromo = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = promoCodeInput.trim().toUpperCase();
+    const numVal = Number(promoValueInput);
+    if (!promoEventId || !cleaned || !Number.isFinite(numVal) || numVal <= 0) return;
+
+    const discountValue =
+      promoDiscountType === "percent"
+        ? Math.min(100, Math.max(1, Math.round(numVal)))
+        : Math.max(1, Math.round(numVal * 100));
+
+    setBusyId("create-promo");
+    try {
+      const res = await fetch("/api/v1/org/tickets/promos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          organizationId,
+          eventId: promoEventId,
+          code: cleaned,
+          discountType: promoDiscountType,
+          discountValue,
+          maxUses: promoMaxUses.trim() ? Math.max(1, parseInt(promoMaxUses, 10)) : null,
+          expiresAt: promoExpiresAt ? new Date(promoExpiresAt).toISOString() : null,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        onNotice({ kind: "err", text: data?.message || "Could not create promo code." });
+        return;
+      }
+      setPromoCodeInput("");
+      setPromoMaxUses("");
+      setPromoExpiresAt("");
+      onNotice({ kind: "ok", text: `Promo code "${cleaned}" created!` });
+      await loadPromos();
+    } catch {
+      onNotice({ kind: "err", text: "Network error creating promo code." });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleTogglePromo = async (p: OrgPromoRow) => {
+    setBusyId(`promo-${p.id}`);
+    try {
+      const res = await fetch("/api/v1/org/tickets/promos", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ organizationId, promoId: p.id, active: !p.active }),
+      });
+      if (!res.ok) {
+        onNotice({ kind: "err", text: "Could not update promo code status." });
+        return;
+      }
+      await loadPromos();
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleDeletePromo = async (p: OrgPromoRow) => {
+    setBusyId(`promo-del-${p.id}`);
+    try {
+      const res = await fetch(
+        `/api/v1/org/tickets/promos?organizationId=${encodeURIComponent(organizationId)}&promoId=${encodeURIComponent(p.id)}`,
+        { method: "DELETE" },
+      );
+      if (!res.ok) {
+        onNotice({ kind: "err", text: "Could not delete promo code." });
+        return;
+      }
+      onNotice({ kind: "ok", text: `Deleted promo code "${p.code}".` });
+      await loadPromos();
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   const loadGateScanners = useCallback(async () => {
     try {
@@ -992,6 +1125,167 @@ export function OrgTicketingPanel({
             </tbody>
           </table>
         </div>
+      </div>
+
+      {/* Promo & Discount Codes */}
+      <div className="bg-white rounded-2xl border border-[#E2E0D8] p-6 shadow-xs space-y-5">
+        <div className="border-b border-[#E2E0D8] pb-3.5">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#2E269E] inline-flex items-center gap-1.5">
+            <Tag className="w-3.5 h-3.5" /> Event Promo &amp; Discount Codes
+          </span>
+          <h3 className="font-heading font-bold text-lg text-[#11131C]">
+            Ticket Promo Codes ({promos.length})
+          </h3>
+          <p className="text-xs text-[#575B70] mt-0.5">
+            Create percentage or fixed-amount promo codes for any ticketed event. Buyers can apply them directly at checkout.
+          </p>
+        </div>
+
+        <form onSubmit={handleCreatePromo} className="grid sm:grid-cols-6 gap-3 text-xs items-end">
+          <div className="sm:col-span-2">
+            <label className="block font-bold text-[#575B70] uppercase mb-1">Event</label>
+            <select
+              value={promoEventId}
+              onChange={(e) => setPromoEventId(e.target.value)}
+              className="w-full px-3 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-[#11131C]"
+            >
+              {events.map((ev) => (
+                <option key={ev.id} value={ev.id}>
+                  {ev.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block font-bold text-[#575B70] uppercase mb-1">Code</label>
+            <input
+              type="text"
+              required
+              value={promoCodeInput}
+              onChange={(e) => setPromoCodeInput(e.target.value.toUpperCase())}
+              placeholder="VIP20"
+              className="w-full px-3 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] font-mono font-bold uppercase text-[#11131C]"
+            />
+          </div>
+          <div>
+            <label className="block font-bold text-[#575B70] uppercase mb-1">Discount</label>
+            <div className="flex gap-1.5">
+              <select
+                value={promoDiscountType}
+                onChange={(e) => setPromoDiscountType(e.target.value as "percent" | "fixed_minor")}
+                className="px-2 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-[#11131C]"
+              >
+                <option value="percent">% Off</option>
+                <option value="fixed_minor">{defaultCurrency} Off</option>
+              </select>
+              <input
+                type="number"
+                step={promoDiscountType === "percent" ? "1" : "0.01"}
+                min="1"
+                max={promoDiscountType === "percent" ? "100" : "50000"}
+                required
+                value={promoValueInput}
+                onChange={(e) => setPromoValueInput(e.target.value)}
+                className="w-full px-2.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] font-mono text-[#11131C]"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block font-bold text-[#575B70] uppercase mb-1">Max Uses / Expiry</label>
+            <div className="flex gap-1.5">
+              <input
+                type="number"
+                min="1"
+                value={promoMaxUses}
+                onChange={(e) => setPromoMaxUses(e.target.value)}
+                placeholder="∞"
+                title="Maximum uses (blank = unlimited)"
+                className="w-16 px-2.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-[#11131C]"
+              />
+              <input
+                type="date"
+                value={promoExpiresAt}
+                onChange={(e) => setPromoExpiresAt(e.target.value)}
+                title="Optional expiry date"
+                className="w-full px-2 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-[#11131C]"
+              />
+            </div>
+          </div>
+          <div>
+            <button
+              type="submit"
+              disabled={busyId === "create-promo" || events.length === 0}
+              className="w-full py-2.5 px-3 rounded-xl bg-[#2E269E] text-white font-bold hover:bg-[#221B7A] disabled:opacity-50 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              {busyId === "create-promo" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+              <span>Add Code</span>
+            </button>
+          </div>
+        </form>
+
+        {promos.length > 0 ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-[#E2E0D8] text-[#575B70] uppercase">
+                  <th className="py-2.5 px-3">Code</th>
+                  <th className="py-2.5 px-3">Event</th>
+                  <th className="py-2.5 px-3">Discount</th>
+                  <th className="py-2.5 px-3">Uses</th>
+                  <th className="py-2.5 px-3">Status</th>
+                  <th className="py-2.5 px-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E2E0D8]">
+                {promos.map((p) => {
+                  const evName = Array.isArray(p.events)
+                    ? p.events[0]?.name
+                    : p.events?.name;
+                  return (
+                    <tr key={p.id} className="hover:bg-[#F7F6F2]">
+                      <td className="py-2.5 px-3 font-mono font-bold text-[#2E269E]">{p.code}</td>
+                      <td className="py-2.5 px-3 text-[#11131C]">{evName || "Event"}</td>
+                      <td className="py-2.5 px-3 font-semibold text-[#11131C]">
+                        {p.discount_type === "percent"
+                          ? `${p.discount_value}% off`
+                          : `${defaultCurrency} ${(p.discount_value / 100).toFixed(2)} off`}
+                      </td>
+                      <td className="py-2.5 px-3 font-mono">
+                        {p.used_count} / {p.max_uses ?? "∞"}
+                      </td>
+                      <td className="py-2.5 px-3">
+                        <button
+                          type="button"
+                          disabled={busyId === `promo-${p.id}`}
+                          onClick={() => void handleTogglePromo(p)}
+                          className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase cursor-pointer ${
+                            p.active
+                              ? "bg-[#E6F6EF] text-[#0D8A5B]"
+                              : "bg-[#EFECE4] text-[#575B70]"
+                          }`}
+                        >
+                          {p.active ? "Active" : "Paused"}
+                        </button>
+                      </td>
+                      <td className="py-2.5 px-3 text-right">
+                        <button
+                          type="button"
+                          disabled={busyId === `promo-del-${p.id}`}
+                          onClick={() => void handleDeletePromo(p)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#E2E0D8] text-[#C43232] hover:bg-[#FDECEC] cursor-pointer"
+                        >
+                          <Trash2 className="w-3 h-3" /> Delete
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="text-xs text-[#575B70]">No promo codes created yet.</p>
+        )}
       </div>
     </div>
   );

@@ -7,6 +7,7 @@ import {
   getIdempotencyKeyForPayload,
   isTimeoutError,
 } from "@/lib/client-idempotency";
+import { calculateProcessingFeeMinor } from "@/lib/pricing";
 import { openPaystackInlineCheckout, preloadPaystackInlineScript } from "@/lib/paystack-inline";
 import {
   X,
@@ -93,8 +94,8 @@ export function VotingDrawer({
   const baseMinor = activePackage
     ? activePackage.priceMinor
     : currentVotes * Math.round(unitPriceGhs * 100);
-  const surchargeMinor = 0;
-  const totalMinor = baseMinor;
+  const surchargeMinor = calculateProcessingFeeMinor(baseMinor);
+  const totalMinor = baseMinor + surchargeMinor;
   const baseAmount = baseMinor / 100;
   const surcharge = surchargeMinor / 100;
   const totalAmount = totalMinor / 100;
@@ -544,9 +545,9 @@ export function VotingDrawer({
                   </span>
                 </div>
                 <div className="flex justify-between text-[#575B70]">
-                  <span>Processing Fee</span>
-                  <span className="font-medium text-[#0D8A5B]">
-                    GHS {surcharge.toFixed(2)} (Covered)
+                  <span>Processing / Handling Fee (1.95%)</span>
+                  <span className="font-medium text-[#11131C]">
+                    GHS {surcharge.toFixed(2)}
                   </span>
                 </div>
                 <div className="pt-2 border-t border-[#E2E0D8] flex justify-between items-baseline font-bold text-sm">

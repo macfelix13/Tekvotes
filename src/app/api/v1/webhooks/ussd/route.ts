@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { chargePaystackMobileMoney } from "@/lib/paystack";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { calculateProcessingFeeMinor } from "@/lib/pricing";
 import { safeCompareStrings } from "@/lib/security";
 import {
   detectGhanaMomoProvider,
@@ -260,9 +261,9 @@ export async function POST(req: NextRequest) {
   }
 
   const baseAmountMinor = votes * match.unitPriceMinor;
-  // Paystack 1.95% processing fee is absorbed by platform Super Admin
-  const surchargeMinor = 0;
-  const totalMinor = baseAmountMinor;
+  // 1.95% Paystack processing / handling fee paid by the voter
+  const surchargeMinor = calculateProcessingFeeMinor(baseAmountMinor);
+  const totalMinor = baseAmountMinor + surchargeMinor;
   const totalDisplay = `${match.currency} ${(totalMinor / 100).toFixed(2)}`;
   const momo = detectGhanaMomoProvider(phoneE164, payload.network);
   const localPhone = toLocalGhanaPhone(phoneE164);

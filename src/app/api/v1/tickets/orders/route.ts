@@ -6,8 +6,11 @@ import {
   chargePaystackMobileMoney,
   fulfillTicketOrderByReference,
   initializePaystackTransaction,
+  sendTicketPassesEmail,
   type PaystackPaymentChannel,
 } from "@/lib/paystack";
+import { calculateProcessingFeeMinor } from "@/lib/pricing";
+import { validateTicketPromoCode } from "@/lib/promo-codes";
 import {
   detectGhanaMomoProvider,
   normalizeGhanaPhone,
@@ -27,6 +30,7 @@ const CreateTicketOrderSchema = z.object({
   buyerName: z.string().trim().min(2, "Enter your full name").max(120),
   buyerPhone: z.string().trim().max(20).optional().or(z.literal("")),
   buyerEmail: z.string().email("Enter a valid email address").optional().or(z.literal("")),
+  promoCode: z.string().trim().max(32).optional().or(z.literal("")),
 });
 
 function generateTicketOrderRef(): string {
@@ -63,7 +67,7 @@ export async function POST(req: NextRequest) {
       req,
       { scope: "ticket_order", payload: parsed.data },
       async () => {
-        const { tierId, quantity, paymentMode, buyerName, buyerPhone, buyerEmail } = parsed.data;
+        const { tierId, quantity, paymentMode, buyerName, buyerPhone, buyerEmail, promoCode } = parsed.data;
     const rawPhone = (buyerPhone || "").trim();
     const phoneE164 = rawPhone ? normalizeGhanaPhone(rawPhone) : null;
     if (paymentMode === "mobile_money" && !phoneE164) {
@@ -132,10 +136,33 @@ export async function POST(req: NextRequest) {
     }
 
     const unitPriceMinor = Number(tier.price_minor);
-    const baseAmountMinor = unitPriceMinor * quantity;
-    // Paystack 1.95% processing fee is absorbed by platform Super Admin
-    const surchargeMinor = 0;
-    const totalAmountMinor = baseAmountMinor;
+    const originalBaseMinor = unitPriceMinor * quantity;
+    let promoId: string | null = null;
+    let appliedPromoCode: string | null = null;
+    let discountMinor = 0;
+
+    if (promoCode?.trim()) {
+      const promoRes = await validateTicketPromoCode({
+        admin,
+        eventId: String(tier.event_id),
+        rawCode: promoCode,
+        baseAmountMinor: originalBaseMinor,
+      });
+      if (!promoRes.ok) {
+        return NextResponse.json(
+          { error: promoRes.code, message: promoRes.message },
+          { status: 400 },
+        );
+      }
+      promoId = promoRes.promoId;
+      appliedPromoCode = promoRes.code;
+      discountMinor = promoRes.discountMinor;
+    }
+
+    const baseAmountMinor = Math.max(0, originalBaseMinor - discountMinor);
+    // 1.95% Paystack processing / handling fee paid by the ticket buyer
+    const surchargeMinor = calculateProcessingFeeMinor(baseAmountMinor);
+    const totalAmountMinor = baseAmountMinor + surchargeMinor;
     const reference = generateTicketOrderRef();
     const cleanEmail = buyerEmail?.trim() || null;
 
@@ -154,6 +181,9 @@ export async function POST(req: NextRequest) {
         base_amount_minor: baseAmountMinor,
         surcharge_minor: surchargeMinor,
         total_amount_minor: totalAmountMinor,
+        promo_code_id: promoId,
+        promo_code: appliedPromoCode,
+        discount_minor: discountMinor,
         currency: tier.currency || "GHS",
         commission_bps: Number(ev.commission_bps ?? 1000),
         status: "payment_initiated",
@@ -163,6 +193,39 @@ export async function POST(req: NextRequest) {
 
     if (insErr || !order) {
       return NextResponse.json({ error: "ORDER_FAILED", message: insErr?.message || "Could not create ticket order." }, { status: 500 });
+    }
+
+    if (totalAmountMinor === 0) {
+      const { error: freeErr } = await admin.rpc("app_process_ticket_payment_success", {
+        p_ticket_order_id: order.id,
+        p_provider_txn_id: `PROMO-${order.reference}`,
+        p_provider_fee_minor: 0,
+        p_channel: "promo_comp",
+        p_raw_verification: { promoCode: appliedPromoCode, discountMinor },
+      });
+      if (freeErr) {
+        return NextResponse.json(
+          { error: "PROMO_FULFILL_FAILED", message: freeErr.message || "Could not issue complimentary promo ticket." },
+          { status: 500 },
+        );
+      }
+      await sendTicketPassesEmail(admin, String(order.id), String(order.reference)).catch((err) => {
+        console.warn("Free promo ticket email failed:", err instanceof Error ? err.message : err);
+      });
+      return NextResponse.json(
+        {
+          flow: "free_promo",
+          orderId: order.id,
+          reference: order.reference,
+          quantity,
+          discountMinor,
+          baseAmountMinor,
+          surchargeMinor,
+          totalAmountMinor,
+          currency: order.currency,
+        },
+        { status: 201 },
+      );
     }
 
     const origin = getCanonicalAppOrigin(req);

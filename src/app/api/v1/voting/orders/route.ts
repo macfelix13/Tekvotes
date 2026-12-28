@@ -13,6 +13,7 @@ import {
   toLocalGhanaPhone,
 } from "@/lib/phone";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import { calculateProcessingFeeMinor } from "@/lib/pricing";
 import { withIdempotency } from "@/lib/idempotency";
 import { getCanonicalAppOrigin } from "@/lib/security";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -207,8 +208,8 @@ export async function POST(req: NextRequest) {
       baseAmountMinor = voteQuantity * Number(cat.unit_price_minor);
     }
 
-    // Paystack 1.95% processing fee is absorbed by platform Super Admin
-    const surchargeMinor = 0;
+    // 1.95% Paystack processing / handling fee paid by the voter
+    const surchargeMinor = calculateProcessingFeeMinor(baseAmountMinor);
 
     // 2. Find or create guest voter row by phone_e164 or email
     const { data: existingVoter, error: voterLookupErr } = phoneE164

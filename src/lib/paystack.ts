@@ -354,7 +354,7 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-async function sendTicketPassesEmail(
+export async function sendTicketPassesEmail(
   supabase: ReturnType<typeof createAdminClient>,
   orderId: string,
   reference: string

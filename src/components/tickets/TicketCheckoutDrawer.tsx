@@ -8,8 +8,12 @@ import {
   getIdempotencyKeyForPayload,
   isTimeoutError,
 } from "@/lib/client-idempotency";
+import {
+  calculateProcessingFeeMinor,
+  calculatePromoDiscountMinor,
+} from "@/lib/pricing";
 import { openPaystackInlineCheckout, preloadPaystackInlineScript } from "@/lib/paystack-inline";
-import { X, Ticket, ShieldCheck, Smartphone, CreditCard, Loader2, Minus, Plus } from "lucide-react";
+import { X, Ticket, ShieldCheck, Smartphone, CreditCard, Loader2, Minus, Plus, Tag, Check } from "lucide-react";
 
 interface TicketCheckoutDrawerProps {
   eventName: string;
@@ -33,6 +37,14 @@ export function TicketCheckoutDrawer({
   const [buyerPhone, setBuyerPhone] = useState("");
   const [buyerEmail, setBuyerEmail] = useState("");
   const [paymentMode, setPaymentMode] = useState<"mobile_money" | "card">("mobile_money");
+  const [promoInput, setPromoInput] = useState("");
+  const [promoChecking, setPromoChecking] = useState(false);
+  const [promoFeedback, setPromoFeedback] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [appliedPromo, setAppliedPromo] = useState<{
+    code: string;
+    discountType: "percent" | "fixed_minor";
+    discountValue: number;
+  } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [momoPrompt, setMomoPrompt] = useState<{
@@ -55,10 +67,61 @@ export function TicketCheckoutDrawer({
   const maxAllowed =
     remaining != null ? Math.min(activeTier.maxPerOrder, remaining) : activeTier.maxPerOrder;
 
-  const baseAmountMinor = activeTier.priceMinor * quantity;
-  const surchargeMinor = 0;
-  const totalAmountMinor = baseAmountMinor;
+  const originalBaseMinor = activeTier.priceMinor * quantity;
+  const discountMinor = appliedPromo
+    ? calculatePromoDiscountMinor({
+        baseAmountMinor: originalBaseMinor,
+        discountType: appliedPromo.discountType,
+        discountValue: appliedPromo.discountValue,
+      })
+    : 0;
+  const baseAmountMinor = Math.max(0, originalBaseMinor - discountMinor);
+  const surchargeMinor = calculateProcessingFeeMinor(baseAmountMinor);
+  const totalAmountMinor = baseAmountMinor + surchargeMinor;
   const fmt = (minor: number) => `${activeTier.currency} ${(minor / 100).toFixed(2)}`;
+
+  const handleApplyPromo = async () => {
+    const code = promoInput.trim().toUpperCase();
+    if (!code) return;
+    setPromoChecking(true);
+    setPromoFeedback(null);
+    try {
+      const res = await fetch("/api/v1/tickets/promo/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tierId: activeTier.id,
+          quantity,
+          code,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.valid) {
+        setAppliedPromo(null);
+        setPromoFeedback({
+          kind: "err",
+          text: data?.message || "Invalid promo code.",
+        });
+        return;
+      }
+      setAppliedPromo({
+        code: String(data.code),
+        discountType: data.discountType === "fixed_minor" ? "fixed_minor" : "percent",
+        discountValue: Number(data.discountValue),
+      });
+      setPromoFeedback({
+        kind: "ok",
+        text: `${data.code} applied (-${fmt(Number(data.discountMinor ?? 0))})`,
+      });
+    } catch {
+      setPromoFeedback({
+        kind: "err",
+        text: "Could not verify promo code right now.",
+      });
+    } finally {
+      setPromoChecking(false);
+    }
+  };
 
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,6 +135,7 @@ export function TicketCheckoutDrawer({
         buyerName: buyerName.trim(),
         buyerPhone: buyerPhone.trim(),
         buyerEmail: buyerEmail.trim(),
+        ...(appliedPromo ? { promoCode: appliedPromo.code } : {}),
       });
       const idempotencyKey = getIdempotencyKeyForPayload(idempotencyRef, bodyStr);
 
@@ -91,6 +155,10 @@ export function TicketCheckoutDrawer({
       if (!res.ok) {
         setErrorMsg(data?.message || "Unable to initialize ticket checkout.");
         setSubmitting(false);
+        return;
+      }
+      if (data?.flow === "free_promo" && data?.reference) {
+        window.location.assign(`/verify?ref=${encodeURIComponent(String(data.reference))}`);
         return;
       }
       if (data?.flow === "momo_prompt" && data?.reference) {
@@ -340,16 +408,72 @@ export function TicketCheckoutDrawer({
             </div>
           </div>
 
+          <div className="p-3.5 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] space-y-2 text-xs">
+            <label className="block font-bold uppercase text-[#575B70]">
+              Promo / Discount Code (Optional)
+            </label>
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <input
+                  type="text"
+                  value={promoInput}
+                  onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                  placeholder="e.g. EARLYBIRD20"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-[#E2E0D8] font-mono text-xs font-bold uppercase text-[#11131C]"
+                />
+                <Tag className="w-3.5 h-3.5 text-[#575B70] absolute left-3 top-2.5" />
+              </div>
+              {appliedPromo ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAppliedPromo(null);
+                    setPromoInput("");
+                    setPromoFeedback(null);
+                  }}
+                  className="px-3.5 py-2 rounded-xl border border-[#E2E0D8] bg-white text-[#575B70] font-bold hover:text-[#C43232] cursor-pointer"
+                >
+                  Remove
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={promoChecking || !promoInput.trim()}
+                  onClick={() => void handleApplyPromo()}
+                  className="px-4 py-2 rounded-xl bg-[#11131C] text-white font-bold hover:bg-[#2E269E] disabled:opacity-50 cursor-pointer"
+                >
+                  {promoChecking ? "..." : "Apply"}
+                </button>
+              )}
+            </div>
+            {promoFeedback ? (
+              <p
+                className={`text-[11px] font-semibold flex items-center gap-1 ${
+                  promoFeedback.kind === "ok" ? "text-[#0D8A5B]" : "text-[#C43232]"
+                }`}
+              >
+                {promoFeedback.kind === "ok" ? <Check className="w-3.5 h-3.5" /> : null}
+                <span>{promoFeedback.text}</span>
+              </p>
+            ) : null}
+          </div>
+
           <div className="p-4 rounded-2xl bg-[#11131C] text-white space-y-2">
             <div className="flex justify-between text-white/75">
               <span>
                 {activeTier.name} × {quantity}
               </span>
-              <span className="font-mono">{fmt(baseAmountMinor)}</span>
+              <span className="font-mono">{fmt(originalBaseMinor)}</span>
             </div>
+            {discountMinor > 0 && appliedPromo ? (
+              <div className="flex justify-between text-[#3AD99A]">
+                <span>Promo ({appliedPromo.code})</span>
+                <span className="font-mono">-{fmt(discountMinor)}</span>
+              </div>
+            ) : null}
             <div className="flex justify-between text-white/75">
-              <span>Processing Fee</span>
-              <span className="font-mono text-[#0D8A5B]">{fmt(surchargeMinor)} (Covered)</span>
+              <span>Processing / Handling Fee (1.95%)</span>
+              <span className="font-mono">{fmt(surchargeMinor)}</span>
             </div>
             <div className="pt-2 border-t border-white/15 flex justify-between items-center">
               <span className="font-bold text-sm">Total Due</span>
