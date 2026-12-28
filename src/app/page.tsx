@@ -238,7 +238,7 @@ export default async function HomePage() {
             <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               {/* Left Column: Direct Thesis & Actions */}
               <div className="lg:col-span-6 space-y-5 lg:space-y-6 animate-hero-in">
-                <h1 className="font-heading text-4xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.08] text-white">
+                <h1 className="font-heading text-3xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.08] text-white">
                   {cms.heroTitle}{" "}
                   <HeroRotatingWord words={cms.heroHighlightWords} />
                 </h1>
@@ -268,7 +268,8 @@ export default async function HomePage() {
                 <HeroQuickVote />
 
                 <p className="text-xs text-[#9DA3B4] pt-1">
-                  Pay with MTN MoMo · Telecel Cash · AT Money · Visa &amp; Mastercard · USSD
+                  Pay with MTN MoMo · Telecel Cash · AT Money · Visa &amp;
+                  Mastercard · USSD
                 </p>
               </div>
 
@@ -332,9 +333,9 @@ export default async function HomePage() {
               </div>
             ) : (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {activeEvents.slice(0, 6).map((event, idx) =>
-                  renderCompetitionCard(event, idx),
-                )}
+                {activeEvents
+                  .slice(0, 6)
+                  .map((event, idx) => renderCompetitionCard(event, idx))}
               </div>
             )}
 
@@ -360,9 +361,9 @@ export default async function HomePage() {
                 </Reveal>
 
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {closedEvents.slice(0, 3).map((event, idx) =>
-                    renderCompetitionCard(event, idx),
-                  )}
+                  {closedEvents
+                    .slice(0, 3)
+                    .map((event, idx) => renderCompetitionCard(event, idx))}
                 </div>
               </div>
             ) : null}
