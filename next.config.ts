@@ -52,6 +52,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
+  serverExternalPackages: ["web-push"],
   experimental: {
     optimizePackageImports: ["lucide-react"],
   },
