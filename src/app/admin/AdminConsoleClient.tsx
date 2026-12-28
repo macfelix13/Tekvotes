@@ -16,6 +16,7 @@ import {
   type EditableEventProfile,
 } from "@/components/admin/EventProfileModal";
 import { AdminCmsPanel } from "@/components/admin/AdminCmsPanel";
+import { AdminPushBroadcastPanel } from "@/components/admin/AdminPushBroadcastPanel";
 import { AdminAuditLogPanel, type AdminAuditLogRow } from "@/components/admin/AdminAuditLogPanel";
 import { AnalyticsDashboard } from "@/components/analytics/AnalyticsDashboard";
 import type { AnalyticsPayload } from "@/lib/analytics";
@@ -2218,11 +2219,14 @@ export function AdminConsoleClient({
           {activeTab === "audit" && <AdminAuditLogPanel logs={auditLogs} />}
 
           {activeTab === "cms" && (
-            <AdminCmsPanel
-              initialSettings={cmsSettings}
-              initialMarqueeItems={marqueeItems}
-              onNotice={setNotice}
-            />
+            <div className="space-y-6">
+              <AdminPushBroadcastPanel onNotice={setNotice} />
+              <AdminCmsPanel
+                initialSettings={cmsSettings}
+                initialMarqueeItems={marqueeItems}
+                onNotice={setNotice}
+              />
+            </div>
           )}
             </div>
           </div>

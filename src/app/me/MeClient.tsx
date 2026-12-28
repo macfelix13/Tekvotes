@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/navigation/Navbar";
+import { PushNotificationToggle } from "@/components/pwa/PushNotificationToggle";
 import type {
   VoterHistoryTicketItem,
   VoterHistoryVoteItem,
@@ -218,6 +219,8 @@ export function MeClient({
       </section>
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <PushNotificationToggle />
+
         {error && (
           <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center gap-2.5">
             <AlertCircle className="w-4 h-4 shrink-0" />

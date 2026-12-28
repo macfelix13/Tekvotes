@@ -5,6 +5,7 @@ import {
   resolveOrganiserNotificationEmail,
   sendOrganiserNominationEmail,
 } from "@/lib/nominations";
+import { sendPushToUser } from "@/lib/push";
 import { normalizeGhanaPhone } from "@/lib/phone";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 import { withIdempotency } from "@/lib/idempotency";
@@ -163,6 +164,21 @@ export async function POST(req: NextRequest) {
           console.warn(
             `Nomination ${inserted.id}: no organiser notification email found for organization ${ev.organization_id}`,
           );
+        }
+
+        // Web Push to Event Organiser (best-effort)
+        const { data: orgRow } = await admin
+          .from("organizations")
+          .select("owner_user_id")
+          .eq("id", String(ev.organization_id))
+          .maybeSingle();
+        if (orgRow?.owner_user_id) {
+          await sendPushToUser(String(orgRow.owner_user_id), {
+            title: `New Nomination: ${d.nomineeName}`,
+            body: `${ev.name} · ${cat.name}`,
+            url: "/org",
+            tag: `nomination-${inserted.id}`,
+          }).catch(() => {});
         }
 
     return NextResponse.json({ ok: true, nomination: inserted }, { status: 201 });

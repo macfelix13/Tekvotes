@@ -1,4 +1,4 @@
-const CACHE_VERSION = "tekvotes-pwa-v1";
+const CACHE_VERSION = "tekvotes-pwa-v2";
 const OFFLINE_URL = "/offline";
 const PRECACHE_ASSETS = [
   OFFLINE_URL,
@@ -88,4 +88,55 @@ self.addEventListener("fetch", (event) => {
       })
     );
   }
+});
+
+self.addEventListener("push", (event) => {
+  if (!event.data) return;
+
+  let payload = {};
+  try {
+    payload = event.data.json();
+  } catch {
+    payload = { title: "TekVotes", body: event.data.text() };
+  }
+
+  const title = payload.title || "TekVotes";
+  const options = {
+    body: payload.body || "You have a new update on TekVotes.",
+    icon: payload.icon || "/icons/icon-192.png",
+    badge: payload.badge || "/icons/icon-192.png",
+    tag: payload.tag || "tekvotes-notification",
+    renotify: true,
+    data: {
+      url: payload.url || "/",
+      ...(payload.data || {}),
+    },
+  };
+
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetPath = (event.notification.data && event.notification.data.url) || "/";
+  const targetUrl = new URL(targetPath, self.location.origin).href;
+
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ("focus" in client) {
+          if (client.url === targetUrl) {
+            return client.focus();
+          }
+        }
+      }
+      if (clientList.length > 0 && "navigate" in clientList[0] && "focus" in clientList[0]) {
+        return clientList[0].navigate(targetUrl).then((c) => (c ? c.focus() : undefined));
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+      return undefined;
+    })
+  );
 });
