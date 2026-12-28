@@ -68,6 +68,112 @@ export default async function HomePage() {
   ]);
 
   const marqueeItems = await listPublicMarqueeItems(liveEvents);
+  const activeEvents = liveEvents.filter((e) => e.votingStatus !== "closed");
+  const closedEvents = liveEvents.filter((e) => e.votingStatus === "closed");
+
+  const renderCompetitionCard = (
+    event: (typeof liveEvents)[number],
+    idx: number,
+  ) => {
+    const badge = formatType(event.eventType);
+    return (
+      <Reveal key={event.id} delayMs={Math.min(idx, 5) * 50}>
+        <article className="bg-white rounded-2xl overflow-hidden border border-[#E2E0D8] hover:border-[#2E269E]/45 transition-colors flex flex-col group h-full">
+          <Link
+            href={`/competitions/${event.slug}`}
+            className="relative aspect-[4/5] w-full bg-[#11131C] overflow-hidden flex items-end p-5 block"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={
+                event.bannerUrl ||
+                "/images/brand/07_TekVotes_Default_Event_Cover_Banner.jpg"
+              }
+              alt={event.name}
+              className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#11131C] via-[#11131C]/35 to-transparent" />
+            <span
+              className={`absolute top-3.5 left-3.5 z-10 text-[11px] font-bold text-white px-2.5 py-1 rounded-md ${badge.color}`}
+            >
+              {badge.label}
+            </span>
+            <span
+              className={`absolute top-3.5 right-3.5 z-10 text-[11px] font-bold px-2.5 py-1 rounded-md ${
+                event.votingOpen
+                  ? "bg-[#E6F6EF] text-[#0D8A5B]"
+                  : event.votingStatus === "closed"
+                    ? "bg-[#EFECE4] text-[#575B70]"
+                    : "bg-[#FDF5E2] text-[#A36E0A]"
+              }`}
+            >
+              {event.votingOpen
+                ? "Voting Open"
+                : event.votingStatus === "closed"
+                  ? "Closed"
+                  : "Coming Soon"}
+            </span>
+            <h3 className="relative z-10 font-heading font-extrabold text-white text-xl leading-snug line-clamp-2">
+              {event.name}
+            </h3>
+          </Link>
+
+          <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2 text-xs text-[#575B70]">
+                {event.organizerSlug ? (
+                  <Link
+                    href={`/organisers/${event.organizerSlug}`}
+                    className="inline-flex items-center gap-1.5 hover:text-[#2E269E] truncate"
+                  >
+                    <Building2 className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">{event.organizerName}</span>
+                  </Link>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 truncate">
+                    <Building2 className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">{event.organizerName}</span>
+                  </span>
+                )}
+                <span className="font-mono text-[#11131C] font-semibold shrink-0 tabular">
+                  {event.contestantsCount}{" "}
+                  {event.contestantsCount === 1 ? "nominee" : "nominees"}
+                </span>
+              </div>
+
+              {event.minUnitPriceMinor != null ? (
+                <p className="text-xs text-[#575B70]">
+                  From{" "}
+                  <span className="font-mono font-bold text-[#11131C] tabular">
+                    {fmtGhs(event.minUnitPriceMinor)}
+                  </span>{" "}
+                  / vote
+                </p>
+              ) : null}
+            </div>
+
+            <Link
+              href={`/competitions/${event.slug}`}
+              className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-semibold text-sm transition-colors ${
+                event.votingOpen
+                  ? "bg-[#2E269E] text-white hover:bg-[#221B7A]"
+                  : "bg-[#EFECE4] text-[#11131C] hover:bg-[#E2E0D8]"
+              }`}
+            >
+              <span>
+                {event.votingOpen
+                  ? "Vote Now"
+                  : event.votingStatus === "closed"
+                    ? "View Results"
+                    : "View Event"}
+              </span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </article>
+      </Reveal>
+    );
+  };
   const siteOrigin = (
     process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://tekvotes.com"
   ).replace(/\/+$/, "");
@@ -212,7 +318,7 @@ export default async function HomePage() {
               </Link>
             </Reveal>
 
-            {liveEvents.length === 0 ? (
+            {activeEvents.length === 0 ? (
               <div className="bg-white rounded-2xl border border-[#E2E0D8] p-10 text-center text-sm text-[#575B70]">
                 No published competitions are active right now. Check back soon
                 or{" "}
@@ -226,104 +332,40 @@ export default async function HomePage() {
               </div>
             ) : (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {liveEvents.slice(0, 6).map((event, idx) => {
-                  const badge = formatType(event.eventType);
-                  return (
-                    <Reveal key={event.id} delayMs={Math.min(idx, 5) * 50}>
-                      <article className="bg-white rounded-2xl overflow-hidden border border-[#E2E0D8] hover:border-[#2E269E]/45 transition-colors flex flex-col group h-full">
-                        <Link
-                          href={`/competitions/${event.slug}`}
-                          className="relative aspect-[4/5] w-full bg-[#11131C] overflow-hidden flex items-end p-5 block"
-                        >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={
-                              event.bannerUrl ||
-                              "/images/brand/07_TekVotes_Default_Event_Cover_Banner.jpg"
-                            }
-                            alt={event.name}
-                            className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-[#11131C] via-[#11131C]/35 to-transparent" />
-                          <span
-                            className={`absolute top-3.5 left-3.5 z-10 text-[11px] font-bold text-white px-2.5 py-1 rounded-md ${badge.color}`}
-                          >
-                            {badge.label}
-                          </span>
-                          <span
-                            className={`absolute top-3.5 right-3.5 z-10 text-[11px] font-bold px-2.5 py-1 rounded-md ${
-                              event.votingOpen
-                                ? "bg-[#E6F6EF] text-[#0D8A5B]"
-                                : "bg-[#FDF5E2] text-[#A36E0A]"
-                            }`}
-                          >
-                            {event.votingOpen
-                              ? "Voting Open"
-                              : event.votingStatus === "closed"
-                                ? "Closed"
-                                : "Coming Soon"}
-                          </span>
-                          <h3 className="relative z-10 font-heading font-extrabold text-white text-xl leading-snug line-clamp-2">
-                            {event.name}
-                          </h3>
-                        </Link>
-
-                        <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                          <div className="space-y-2">
-                            <div className="flex items-center justify-between gap-2 text-xs text-[#575B70]">
-                              {event.organizerSlug ? (
-                                <Link
-                                  href={`/organisers/${event.organizerSlug}`}
-                                  className="inline-flex items-center gap-1.5 hover:text-[#2E269E] truncate"
-                                >
-                                  <Building2 className="w-3.5 h-3.5 shrink-0" />
-                                  <span className="truncate">
-                                    {event.organizerName}
-                                  </span>
-                                </Link>
-                              ) : (
-                                <span className="inline-flex items-center gap-1.5 truncate">
-                                  <Building2 className="w-3.5 h-3.5 shrink-0" />
-                                  <span className="truncate">
-                                    {event.organizerName}
-                                  </span>
-                                </span>
-                              )}
-                              <span className="font-mono text-[#11131C] font-semibold shrink-0 tabular">
-                                {event.contestantsCount}{" "}
-                                {event.contestantsCount === 1
-                                  ? "nominee"
-                                  : "nominees"}
-                              </span>
-                            </div>
-
-                            {event.minUnitPriceMinor != null ? (
-                              <p className="text-xs text-[#575B70]">
-                                From{" "}
-                                <span className="font-mono font-bold text-[#11131C] tabular">
-                                  {fmtGhs(event.minUnitPriceMinor)}
-                                </span>{" "}
-                                / vote
-                              </p>
-                            ) : null}
-                          </div>
-
-                          <Link
-                            href={`/competitions/${event.slug}`}
-                            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#2E269E] text-white font-semibold text-sm hover:bg-[#221B7A] transition-colors"
-                          >
-                            <span>
-                              {event.votingOpen ? "Vote Now" : "View Event"}
-                            </span>
-                            <ArrowRight className="w-4 h-4" />
-                          </Link>
-                        </div>
-                      </article>
-                    </Reveal>
-                  );
-                })}
+                {activeEvents.slice(0, 6).map((event, idx) =>
+                  renderCompetitionCard(event, idx),
+                )}
               </div>
             )}
+
+            {closedEvents.length > 0 ? (
+              <div className="mt-14 pt-12 border-t border-[#E2E0D8]">
+                <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                  <div>
+                    <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#11131C]">
+                      Past &amp; Closed Competitions
+                    </h2>
+                    <p className="text-sm text-[#575B70] mt-1">
+                      Completed events with final tallies and published results.
+                    </p>
+                  </div>
+
+                  <Link
+                    href="/competitions?status=closed"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#E2E0D8] bg-white text-[#11131C] font-semibold text-xs hover:border-[#2E269E] hover:text-[#2E269E] transition-colors self-start sm:self-auto"
+                  >
+                    <span>View All Past Events</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </Reveal>
+
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {closedEvents.slice(0, 3).map((event, idx) =>
+                    renderCompetitionCard(event, idx),
+                  )}
+                </div>
+              </div>
+            ) : null}
           </div>
         </section>
 
