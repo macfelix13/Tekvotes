@@ -105,7 +105,7 @@ export function HeroImageSlider({ slides }: { slides: string[] }) {
       onMouseLeave={() => setPaused(false)}
       className="group relative w-full rounded-2xl overflow-hidden border border-white/15 bg-[#161926]"
     >
-      <div className="relative w-full aspect-[16/9] overflow-hidden bg-[#161926]">
+      <div className="relative w-full aspect-[4/3] sm:aspect-[16/10] lg:aspect-[5/4] overflow-hidden bg-[#161926]">
         {safeSlides.map((src, idx) => {
           const isActive = idx === currentIdx;
           const slideMeta = SLIDE_META[idx % SLIDE_META.length]!;

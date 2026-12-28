@@ -13,7 +13,6 @@ import { Reveal } from "@/components/ui/Reveal";
 import {
   listPublicEvents,
   listPublicTicketedEvents,
-  getPublicEvent,
   listPublicMarqueeItems,
 } from "@/lib/public-events";
 import { getPlatformCmsSettings } from "@/lib/cms";
@@ -68,16 +67,7 @@ export default async function HomePage() {
     getPlatformCmsSettings(),
   ]);
 
-  const featuredCandidate =
-    liveEvents.find((e) => e.votingOpen) ?? liveEvents[0] ?? null;
-  const [featuredDetail, marqueeItems] = await Promise.all([
-    featuredCandidate
-      ? getPublicEvent(featuredCandidate.slug)
-      : Promise.resolve(null),
-    listPublicMarqueeItems(liveEvents),
-  ]);
-
-  const featuredTop = (featuredDetail?.entries ?? []).slice(0, 3);
+  const marqueeItems = await listPublicMarqueeItems(liveEvents);
   const siteOrigin = (
     process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://tekvotes.com"
   ).replace(/\/+$/, "");
@@ -139,9 +129,9 @@ export default async function HomePage() {
         {/* Architectural Hero Band */}
         <section className="bg-[#11131C] text-white pt-12 pb-20 lg:pt-16 lg:pb-24 border-b border-white/10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               {/* Left Column: Direct Thesis & Actions */}
-              <div className="lg:col-span-6 space-y-6 lg:pt-4 animate-hero-in">
+              <div className="lg:col-span-6 space-y-5 lg:space-y-6 animate-hero-in">
                 <h1 className="font-heading text-4xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.08] text-white">
                   {cms.heroTitle}{" "}
                   <HeroRotatingWord words={cms.heroHighlightWords} />
@@ -200,100 +190,12 @@ export default async function HomePage() {
                 </div>
               </div>
 
-              {/* Right Column: Live Photography + Audited Live Tally Dossier */}
+              {/* Right Column: Live Photography */}
               <div
-                className="lg:col-span-6 space-y-4 animate-hero-in"
+                className="lg:col-span-6 animate-hero-in"
                 style={{ animationDelay: "90ms" }}
               >
                 <HeroImageSlider slides={cms.heroSlideUrls} />
-
-                <div className="rounded-2xl bg-white text-[#11131C] p-5 border border-[#E2E0D8]">
-                  <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-[#E2E0D8]">
-                    <div className="min-w-0">
-                      <h2 className="font-heading font-extrabold text-base sm:text-lg text-[#11131C] truncate">
-                        {featuredDetail?.name ?? "Live Competitions"}
-                      </h2>
-                      {featuredDetail?.organizerName ? (
-                        <p className="text-xs text-[#575B70] truncate mt-0.5">
-                          Hosted by {featuredDetail.organizerName}
-                        </p>
-                      ) : null}
-                    </div>
-                    {featuredDetail?.votingOpen ? (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-[#E6F6EF] text-[#0D8A5B] shrink-0">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#0D8A5B]" />
-                        Voting Open
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-[#FDF5E2] text-[#A36E0A] shrink-0">
-                        Scheduled
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="divide-y divide-[#EFECE4]">
-                    {featuredTop.length > 0 ? (
-                      featuredTop.map((entry, idx) => (
-                        <Link
-                          key={entry.id}
-                          href={
-                            featuredDetail
-                              ? `/competitions/${featuredDetail.slug}?code=${encodeURIComponent(entry.code)}`
-                              : "/competitions"
-                          }
-                          className="flex items-center justify-between gap-3 py-3 hover:bg-[#F7F6F2] -mx-2 px-2 rounded-lg transition-colors"
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <span className="font-mono text-xs font-bold text-[#575B70] w-5 tabular">
-                              {String(idx + 1).padStart(2, "0")}
-                            </span>
-                            <div className="min-w-0">
-                              <p className="font-semibold text-sm text-[#11131C] truncate">
-                                {entry.name}
-                              </p>
-                              <p className="text-xs text-[#575B70]">
-                                Code{" "}
-                                <span className="font-mono font-bold text-[#2E269E]">
-                                  {entry.code}
-                                </span>
-                              </p>
-                            </div>
-                          </div>
-                          <div className="text-right shrink-0">
-                            <span className="font-mono font-bold text-sm text-[#11131C] tabular">
-                              {entry.votes == null
-                                ? "Hidden"
-                                : entry.votes.toLocaleString()}
-                            </span>
-                            {entry.votes != null ? (
-                              <span className="block text-[11px] text-[#575B70]">
-                                votes
-                              </span>
-                            ) : null}
-                          </div>
-                        </Link>
-                      ))
-                    ) : (
-                      <p className="text-sm text-[#575B70] py-4 text-center">
-                        Approved competitions appear here as soon as voting
-                        opens.
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="pt-3 mt-1 border-t border-[#E2E0D8] flex items-center justify-end text-xs text-[#575B70]">
-                    <Link
-                      href={
-                        featuredDetail
-                          ? `/competitions/${featuredDetail.slug}`
-                          : "/competitions"
-                      }
-                      className="font-semibold text-[#2E269E] hover:underline"
-                    >
-                      All nominees →
-                    </Link>
-                  </div>
-                </div>
               </div>
             </div>
           </div>
