@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Logo } from "@/components/brand/Logo";
+import { PageBackButton } from "@/components/navigation/PageBackButton";
 import { createClient } from "@/lib/supabase/client";
 import {
   ChevronDown,
@@ -224,6 +225,7 @@ export function Navbar() {
   };
 
   return (
+    <>
     <header
       ref={navRef}
       className="sticky top-0 z-40 w-full border-b border-[#E2E0D8] bg-[#F7F6F2]/95 backdrop-blur-md"
@@ -717,5 +719,13 @@ export function Navbar() {
         </div>
       )}
     </header>
+    {pathname !== "/" ? (
+      <div className="w-full bg-[#F7F6F2] border-b border-[#E2E0D8]/60">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
+          <PageBackButton />
+        </div>
+      </div>
+    ) : null}
+    </>
   );
 }

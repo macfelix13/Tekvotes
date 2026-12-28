@@ -116,7 +116,17 @@ function Portrait({
 function EventClientWithQuery({ event }: { event: PublicEventDetail }) {
   const searchParams = useSearchParams();
   const code = searchParams.get("code")?.trim() ?? "";
-  return <EventClientInner key={code || "default"} event={event} initialCode={code} />;
+  const tabParam = searchParams.get("tab")?.trim() ?? "";
+  const initialTab =
+    tabParam === "nominate" && event.nominationsEnabled ? "nominate" : undefined;
+  return (
+    <EventClientInner
+      key={`${code || "default"}-${initialTab || "contestants"}`}
+      event={event}
+      initialCode={code}
+      initialTab={initialTab}
+    />
+  );
 }
 
 export function EventClient({
@@ -139,9 +149,11 @@ export function EventClient({
 function EventClientInner({
   event,
   initialCode,
+  initialTab,
 }: {
   event: PublicEventDetail;
   initialCode?: string;
+  initialTab?: "contestants" | "leaderboard" | "about" | "gallery" | "nominate";
 }) {
   const cleanedInitial = initialCode?.trim() ?? "";
   const initialMatch = cleanedInitial
@@ -155,7 +167,7 @@ function EventClientInner({
   );
   const [activeTab, setActiveTab] = useState<
     "contestants" | "leaderboard" | "about" | "gallery" | "nominate"
-  >("contestants");
+  >(initialTab ?? "contestants");
   const [searchTerm, setSearchTerm] = useState(cleanedInitial);
   const [activeCategoryId, setActiveCategoryId] = useState<string>("all");
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
@@ -944,7 +956,37 @@ function EventClientInner({
         )}
 
         {activeTab === "nominate" && event.nominationsEnabled && (
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl border border-[#E2E0D8] px-4 py-3 text-xs">
+              <div className="min-w-0">
+                <span className="text-[#575B70]">Direct nomination link: </span>
+                <code className="font-mono font-bold text-[#2E269E]">
+                  /nominate/{event.slug}
+                </code>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const shareUrl = `${window.location.origin}/nominate/${event.slug}`;
+                  void navigator.clipboard?.writeText(shareUrl);
+                  setCopiedCode("nom-link");
+                  setTimeout(() => setCopiedCode(null), 2000);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#ECEBFF] text-[#2E269E] font-bold hover:bg-[#E0DEFF] cursor-pointer shrink-0"
+              >
+                {copiedCode === "nom-link" ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-[#0D8A5B]" />
+                    <span>Link Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>Copy Nomination Link</span>
+                  </>
+                )}
+              </button>
+            </div>
             <NominationFormCard
               eventId={event.id}
               eventName={event.name}

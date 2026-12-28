@@ -1,14 +1,37 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import type { PublicNominationEvent } from "@/lib/public-events";
 import { NominationFormCard } from "@/components/nominations/NominationFormCard";
-import { Award, ArrowRight } from "lucide-react";
+import { Award, ArrowRight, Share2, Check } from "lucide-react";
 
-export function NominateClient({ events }: { events: PublicNominationEvent[] }) {
-  const [selectedEventId, setSelectedEventId] = useState(events[0]?.id ?? "");
+function NominateHubInner({
+  events,
+  initialSlug,
+}: {
+  events: PublicNominationEvent[];
+  initialSlug?: string;
+}) {
+  const initialEvent =
+    (initialSlug
+      ? events.find((e) => e.slug.toLowerCase() === initialSlug.toLowerCase())
+      : null) ?? events[0];
+  const [selectedEventId, setSelectedEventId] = useState(initialEvent?.id ?? "");
+  const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const activeEvent = events.find((e) => e.id === selectedEventId) ?? events[0] ?? null;
+
+  const handleCopyEventNomLink = async (slug: string) => {
+    const shareUrl = `${window.location.origin}/nominate/${slug}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedSlug(slug);
+      setTimeout(() => setCopiedSlug(null), 2000);
+    } catch {
+      // Clipboard unavailable
+    }
+  };
 
   if (!activeEvent) {
     return (
@@ -85,7 +108,34 @@ export function NominateClient({ events }: { events: PublicNominationEvent[] }) 
           </div>
         </div>
 
-        <div className="lg:col-span-8">
+        <div className="lg:col-span-8 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl border border-[#E2E0D8] px-4 py-3 text-xs">
+            <div className="min-w-0">
+              <span className="text-[#575B70]">Direct link for </span>
+              <strong className="text-[#11131C]">{activeEvent.name}</strong>
+              <span className="hidden sm:inline text-[#575B70] font-mono ml-2">
+                /nominate/{activeEvent.slug}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => void handleCopyEventNomLink(activeEvent.slug)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#ECEBFF] text-[#2E269E] font-bold hover:bg-[#E0DEFF] cursor-pointer shrink-0"
+            >
+              {copiedSlug === activeEvent.slug ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-[#0D8A5B]" />
+                  <span>Copied!</span>
+                </>
+              ) : (
+                <>
+                  <Share2 className="w-3.5 h-3.5" />
+                  <span>Copy Direct Link</span>
+                </>
+              )}
+            </button>
+          </div>
+
           <NominationFormCard
             key={activeEvent.id}
             eventId={activeEvent.id}
@@ -95,5 +145,19 @@ export function NominateClient({ events }: { events: PublicNominationEvent[] }) 
         </div>
       </div>
     </div>
+  );
+}
+
+function NominateHubWithQuery({ events }: { events: PublicNominationEvent[] }) {
+  const searchParams = useSearchParams();
+  const slug = searchParams.get("event")?.trim() ?? "";
+  return <NominateHubInner key={slug || "default"} events={events} initialSlug={slug} />;
+}
+
+export function NominateClient({ events }: { events: PublicNominationEvent[] }) {
+  return (
+    <Suspense fallback={<NominateHubInner events={events} />}>
+      <NominateHubWithQuery events={events} />
+    </Suspense>
   );
 }

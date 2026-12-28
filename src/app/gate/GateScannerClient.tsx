@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { PageBackButton } from "@/components/navigation/PageBackButton";
 import jsQR from "jsqr";
 import {
   QrCode,
@@ -630,7 +631,10 @@ export function GateScannerClient() {
 
   if (!gate) {
     return (
-      <div className="min-h-screen bg-[#11131C] text-white flex flex-col items-center justify-center px-4 py-10">
+      <div className="min-h-screen bg-[#11131C] text-white flex flex-col items-center justify-center px-4 py-10 gap-4">
+        <div className="w-full max-w-md">
+          <PageBackButton variant="dark" />
+        </div>
         <div className="w-full max-w-md bg-white text-[#11131C] rounded-2xl p-6 sm:p-8 shadow-2xl space-y-5">
           <div className="space-y-1.5 text-center">
             <div className="w-12 h-12 rounded-xl bg-[#ECEBFF] text-[#2E269E] flex items-center justify-center mx-auto">
@@ -706,7 +710,9 @@ export function GateScannerClient() {
     <div className="min-h-screen bg-[#11131C] text-white pb-12">
       {/* Top Gate Bar */}
       <header className="border-b border-white/10 bg-[#161926] px-4 py-3.5">
-        <div className="max-w-lg mx-auto flex items-center justify-between gap-3">
+        <div className="max-w-lg mx-auto space-y-2.5">
+          <PageBackButton variant="dark" />
+          <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h1 className="font-heading font-extrabold text-base sm:text-lg text-white truncate">
               {gate.eventName}
@@ -742,6 +748,7 @@ export function GateScannerClient() {
             <LogOut className="w-3.5 h-3.5" />
             <span>Exit</span>
           </button>
+          </div>
         </div>
       </header>
 

@@ -43,6 +43,7 @@ import {
   Lock,
   CheckCircle2,
   Clock,
+  Share2,
   ArrowUpRight,
   X,
   LogOut,
@@ -1114,6 +1115,23 @@ export function OrgPortalClient({
                                       <Trophy className="w-3 h-3" />
                                       {ev.nominationsEnabled ? "Nominations Open" : "Open Nominations"}
                                     </button>
+                                    {ev.nominationsEnabled ? (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const url = `${window.location.origin}/nominate/${ev.slug}`;
+                                          void navigator.clipboard?.writeText(url);
+                                          setNotice({
+                                            kind: "ok",
+                                            text: `Copied direct nomination link for ${ev.name}: ${url}`,
+                                          });
+                                        }}
+                                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#2E269E]/25 bg-[#ECEBFF] text-[#2E269E] text-xs font-bold hover:bg-[#E0DEFF] cursor-pointer"
+                                        title="Copy shareable nomination link"
+                                      >
+                                        <Share2 className="w-3 h-3" /> Copy Nom. Link
+                                      </button>
+                                    ) : null}
                                     <button
                                       type="button"
                                       onClick={() => openCreateProfile(ev.id)}
@@ -1545,6 +1563,34 @@ export function OrgPortalClient({
                       </p>
                     </div>
                   </div>
+
+                  {events.some((ev) => ev.nominationsEnabled) ? (
+                    <div className="flex flex-wrap items-center gap-2 p-3.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-xs">
+                      <span className="font-bold text-[#575B70]">
+                        Shareable Nomination Links:
+                      </span>
+                      {events
+                        .filter((ev) => ev.nominationsEnabled)
+                        .map((ev) => (
+                          <button
+                            key={ev.id}
+                            type="button"
+                            onClick={() => {
+                              const url = `${window.location.origin}/nominate/${ev.slug}`;
+                              void navigator.clipboard?.writeText(url);
+                              setNotice({
+                                kind: "ok",
+                                text: `Copied nomination link for ${ev.name}: ${url}`,
+                              });
+                            }}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E2E0D8] text-[#2E269E] font-bold hover:border-[#2E269E] cursor-pointer"
+                          >
+                            <Share2 className="w-3 h-3" />
+                            <span>{ev.name}</span>
+                          </button>
+                        ))}
+                    </div>
+                  ) : null}
 
                   {nominations.length === 0 ? (
                     <p className="text-sm text-[#575B70]">
