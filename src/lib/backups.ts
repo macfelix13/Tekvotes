@@ -100,6 +100,34 @@ async function exportSingleTable(
   return allRows;
 }
 
+async function exportAuthUsers(admin: SupabaseClient): Promise<unknown[]> {
+  // Login accounts only: id, contact, timestamps and metadata. Password hashes are never exported.
+  const users: unknown[] = [];
+  let page = 1;
+  while (true) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) {
+      throw new Error(`Backup export failed on auth.users: ${error.message}`);
+    }
+    const batch = data?.users ?? [];
+    for (const u of batch) {
+      users.push({
+        id: u.id,
+        email: u.email ?? null,
+        phone: u.phone ?? null,
+        created_at: u.created_at,
+        email_confirmed_at: u.email_confirmed_at ?? null,
+        last_sign_in_at: u.last_sign_in_at ?? null,
+        raw_user_meta_data: u.user_metadata ?? {},
+        raw_app_meta_data: u.app_metadata ?? {},
+      });
+    }
+    if (batch.length < 1000) break;
+    page += 1;
+  }
+  return users;
+}
+
 export async function buildPlatformBackupSnapshot(
   admin: SupabaseClient,
 ): Promise<GeneratedBackupSnapshot> {
@@ -127,12 +155,17 @@ export async function buildPlatformBackupSnapshot(
     }
   }
 
+  const authUsers = await exportAuthUsers(admin);
+  tables["auth.users"] = authUsers;
+  rowCountsByTable["auth.users"] = authUsers.length;
+  totalRows += authUsers.length;
+
   const jsonString = JSON.stringify({
     meta: {
       platform: "TekVotes Ghana",
       formatVersion: "1.0",
       generatedAt,
-      tableCount: BACKUP_TABLES.length,
+      tableCount: BACKUP_TABLES.length + 1,
       totalRows,
       rowCountsByTable,
     },
@@ -147,7 +180,7 @@ export async function buildPlatformBackupSnapshot(
     filename,
     generatedAt,
     totalRows,
-    tableCount: BACKUP_TABLES.length,
+    tableCount: BACKUP_TABLES.length + 1,
     rawByteLength: rawBuffer.byteLength,
     gzipByteLength: gzipBuffer.byteLength,
     sha256,

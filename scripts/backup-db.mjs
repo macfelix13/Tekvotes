@@ -104,6 +104,14 @@ async function run() {
     totalRows += rows.length;
   }
 
+  // Login accounts only (no password hashes)
+  const authRes = await client.query(
+    "select id, email, phone, created_at, email_confirmed_at, last_sign_in_at, raw_user_meta_data, raw_app_meta_data from auth.users order by created_at"
+  );
+  tables["auth.users"] = authRes.rows;
+  rowCountsByTable["auth.users"] = authRes.rows.length;
+  totalRows += authRes.rows.length;
+
   await client.end();
 
   const jsonBuffer = Buffer.from(
@@ -112,7 +120,7 @@ async function run() {
         platform: "TekVotes Ghana",
         formatVersion: "1.0",
         generatedAt,
-        tableCount: TABLES.length,
+        tableCount: TABLES.length + 1,
         totalRows,
         rowCountsByTable,
       },
@@ -133,7 +141,7 @@ async function run() {
 
   console.log(`[BACKUP COMPLETE] ${outPath}`);
   console.log(
-    `Tables: ${TABLES.length} | Rows: ${totalRows.toLocaleString()} | Size: ${(
+    `Tables: ${TABLES.length + 1} (incl. auth.users) | Rows: ${totalRows.toLocaleString()} | Size: ${(
       gzipBuffer.byteLength / 1024
     ).toFixed(1)} KB | SHA-256: ${sha256}`
   );
