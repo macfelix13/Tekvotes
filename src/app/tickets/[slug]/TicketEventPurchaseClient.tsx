@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/navigation/Navbar";
+import { VenueMapCard } from "@/components/maps/VenueMapCard";
 import type { PublicEventDetail } from "@/lib/public-events";
 import { NativeMomoPromptCard } from "@/components/payments/NativeMomoPromptCard";
 import {
@@ -320,6 +321,14 @@ export function TicketEventPurchaseClient({
                   </p>
                 ) : null}
               </div>
+
+              {(event.venue || event.venueMapUrl) ? (
+                <VenueMapCard
+                  venue={event.venue}
+                  venueMapUrl={event.venueMapUrl}
+                  eventName={event.name}
+                />
+              ) : null}
             </div>
 
             {/* Right: Direct Ticket Purchase Form */}

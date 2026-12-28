@@ -13,6 +13,7 @@ export interface EditableEventProfile {
   eventType: string;
   description: string;
   venue: string;
+  venueMapUrl?: string;
   bannerUrl: string;
   ticketFlyerUrl?: string;
   eventDate?: string | null;
@@ -45,6 +46,7 @@ export function EventProfileModal({ event, onClose, onSaved }: EventProfileModal
   const [publicCode, setPublicCode] = useState(event.code);
   const [eventType, setEventType] = useState(event.eventType || "beauty_pageant");
   const [venue, setVenue] = useState(event.venue || "");
+  const [venueMapUrl, setVenueMapUrl] = useState(event.venueMapUrl || "");
   const [bannerCheck, setBannerCheck] = useState<ImageInspectionResult | null>(null);
   const [ticketFlyerCheck, setTicketFlyerCheck] = useState<ImageInspectionResult | null>(null);
   const [galleryCheck, setGalleryCheck] = useState<ImageInspectionResult | null>(null);
@@ -225,6 +227,7 @@ export function EventProfileModal({ event, onClose, onSaved }: EventProfileModal
           publicCode: publicCode.trim(),
           eventType,
           venue: venue.trim(),
+          venueMapUrl: venueMapUrl.trim(),
           description: description.trim(),
           eventDate: eventDateIso,
           votingOpensAt: opensIso,
@@ -474,6 +477,22 @@ export function EventProfileModal({ event, onClose, onSaved }: EventProfileModal
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
               />
             </div>
+          </div>
+
+          <div>
+            <label className="block font-bold text-[#575B70] uppercase mb-1">
+              Google Maps Pin Link or Coordinates (Optional — Exact Venue Map)
+            </label>
+            <input
+              type="text"
+              value={venueMapUrl}
+              onChange={(e) => setVenueMapUrl(e.target.value)}
+              placeholder="e.g. https://maps.google.com/?q=5.5543,-0.1974 or 5.5543, -0.1974"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F6F2] border border-[#E2E0D8] text-sm text-[#11131C]"
+            />
+            <p className="text-[11px] text-[#575B70] mt-1">
+              Paste a Google Maps share link or coordinates for an exact map pin. If left blank, TekVotes automatically maps the Venue / Location above.
+            </p>
           </div>
 
           <div className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] space-y-3">

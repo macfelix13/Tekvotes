@@ -160,6 +160,7 @@ export interface PublicEventDetail extends Omit<PublicEventSummary, "contestants
   description: string | null;
   rulesText: string | null;
   venue: string | null;
+  venueMapUrl?: string | null;
   eventDate: string | null;
   opensAt: string | null;
   ticketFlyerUrl: string | null;
@@ -377,7 +378,7 @@ async function fetchPublicEventUncached(slug: string): Promise<PublicEventDetail
   const { data: event, error } = await db
     .from("events")
     .select(
-      "id, slug, name, description, rules_text, venue, event_date, event_type, voting_status, approval_status, voting_opens_at, voting_closes_at, nominations_enabled, organizations(name, slug)"
+      "id, slug, name, description, rules_text, venue, venue_map_url, event_date, event_type, voting_status, approval_status, voting_opens_at, voting_closes_at, nominations_enabled, organizations(name, slug)"
     )
     .eq("slug", slug)
     .limit(1)
@@ -648,6 +649,7 @@ async function fetchPublicEventUncached(slug: string): Promise<PublicEventDetail
     description: event.description,
     rulesText: (event.rules_text as string | null) ?? null,
     venue: event.venue,
+    venueMapUrl: ((event as { venue_map_url?: string | null }).venue_map_url) ?? null,
     eventDate: (event.event_date as string | null) ?? null,
     eventType: event.event_type,
     organizerName: orgName(event.organizations as OrgEmbed),

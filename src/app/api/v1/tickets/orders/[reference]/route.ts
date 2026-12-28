@@ -8,7 +8,7 @@ export const maxDuration = 30;
 const SAFE_TICKET_REF_RE = /^TT-[0-9A-Z]{4,12}-[0-9A-Z]{4,16}(?:-[0-9]{2,4})?$/;
 
 const ORDER_SELECT =
-  "id, reference, status, buyer_name, buyer_phone_e164, buyer_email, quantity, unit_price_minor, base_amount_minor, surcharge_minor, total_amount_minor, currency, channel, paid_at, created_at, events(name, slug, venue, event_date), event_ticket_tiers(name)";
+  "id, reference, status, buyer_name, buyer_phone_e164, buyer_email, quantity, unit_price_minor, base_amount_minor, surcharge_minor, total_amount_minor, currency, channel, paid_at, created_at, events(name, slug, venue, venue_map_url, event_date), event_ticket_tiers(name)";
 
 export async function GET(
   req: NextRequest,
@@ -124,7 +124,7 @@ export async function GET(
     .eq("order_id", order.id)
     .order("ticket_code", { ascending: true });
 
-  type EvObj = { name: string; slug: string; venue: string | null; event_date: string | null };
+  type EvObj = { name: string; slug: string; venue: string | null; venue_map_url?: string | null; event_date: string | null };
   type EvJoin = EvObj | EvObj[] | null;
   type TierObj = { name: string };
   type TierJoin = TierObj | TierObj[] | null;
@@ -142,6 +142,7 @@ export async function GET(
       eventName: ev?.name ?? "Event",
       eventSlug: ev?.slug ?? "",
       venue: ev?.venue ?? null,
+      venueMapUrl: ev?.venue_map_url ?? null,
       eventDate: ev?.event_date ?? null,
       tierName: tier?.name ?? "Ticket",
       quantity: Number(order.quantity),

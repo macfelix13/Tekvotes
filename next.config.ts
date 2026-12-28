@@ -10,7 +10,7 @@ const cspDirectives = [
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https://*.supabase.co https://res.cloudinary.com https://checkout.paystack.com https://js.paystack.co",
   "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.paystack.co https://checkout.paystack.com https://*.paystack.co",
-  "frame-src 'self' https://checkout.paystack.com https://*.paystack.com https://*.paystack.co",
+  "frame-src 'self' https://checkout.paystack.com https://*.paystack.com https://*.paystack.co https://maps.google.com https://www.google.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self' https://checkout.paystack.com",

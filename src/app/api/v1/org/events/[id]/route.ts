@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireApiOrgPerm } from "@/lib/auth";
+import { isValidMapInput } from "@/lib/maps";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const PatchEventSchema = z.object({
@@ -18,6 +19,16 @@ const PatchEventSchema = z.object({
     .optional(),
   description: z.string().trim().max(2000).optional().or(z.literal("")),
   venue: z.string().trim().max(200).optional().or(z.literal("")),
+  venueMapUrl: z
+    .string()
+    .trim()
+    .max(500)
+    .refine(
+      (v) => isValidMapInput(v),
+      "Enter a valid Google Maps HTTPS link or latitude,longitude coordinates (e.g. 5.5543,-0.1974)",
+    )
+    .optional()
+    .or(z.literal("")),
   eventDate: z.string().datetime({ offset: true }).nullable().optional().or(z.literal("")),
   votingOpensAt: z.string().datetime({ offset: true }).nullable().optional().or(z.literal("")),
   votingClosesAt: z.string().datetime({ offset: true }).nullable().optional().or(z.literal("")),
@@ -78,7 +89,7 @@ export async function PATCH(
   );
   if (!auth.ok) return auth.response;
 
-  const { name, publicCode, eventType, description, venue, eventDate, votingOpensAt, votingClosesAt, bannerUrl, ticketFlyerUrl, nominationsEnabled } = parsed.data;
+  const { name, publicCode, eventType, description, venue, venueMapUrl, eventDate, votingOpensAt, votingClosesAt, bannerUrl, ticketFlyerUrl, nominationsEnabled } = parsed.data;
   const updates: Record<string, unknown> = {};
   if (name !== undefined) updates.name = name;
   if (nominationsEnabled !== undefined) updates.nominations_enabled = nominationsEnabled;
@@ -86,6 +97,7 @@ export async function PATCH(
   if (eventType !== undefined) updates.event_type = eventType;
   if (description !== undefined) updates.description = description.trim() || null;
   if (venue !== undefined) updates.venue = venue.trim() || null;
+  if (venueMapUrl !== undefined) updates.venue_map_url = venueMapUrl.trim() || null;
   if (eventDate !== undefined) {
     updates.event_date = eventDate ? new Date(eventDate).toISOString() : null;
   }

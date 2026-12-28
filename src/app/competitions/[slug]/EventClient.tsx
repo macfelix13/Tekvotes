@@ -4,6 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Navbar } from "@/components/navigation/Navbar";
+import { VenueMapCard } from "@/components/maps/VenueMapCard";
 import { Reveal } from "@/components/ui/Reveal";
 import { NominationFormCard } from "@/components/nominations/NominationFormCard";
 import {
@@ -854,6 +855,14 @@ function EventClientInner({
                       Verify a Vote Receipt →
                     </Link>
                   </div>
+
+                  {(event.venue || event.venueMapUrl) ? (
+                    <VenueMapCard
+                      venue={event.venue}
+                      venueMapUrl={event.venueMapUrl}
+                      eventName={event.name}
+                    />
+                  ) : null}
                 </div>
               </div>
             </Reveal>

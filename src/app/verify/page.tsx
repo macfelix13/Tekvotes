@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { Navbar } from "@/components/navigation/Navbar";
+import { resolveGoogleMapsConfig } from "@/lib/maps";
 import {
   Search,
   CheckCircle2,
@@ -57,6 +58,7 @@ interface ApiTicketReceipt {
   eventName: string;
   eventSlug: string;
   venue: string | null;
+  venueMapUrl?: string | null;
   tierName: string;
   quantity: number;
   unitPriceMinor: number;
@@ -256,6 +258,23 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
                 <span className="text-xs text-[#575B70]">Event &amp; Venue</span>
                 <p className="font-heading font-extrabold text-lg text-[#11131C]">{ticketReceipt.eventName}</p>
                 {ticketReceipt.venue ? <p className="text-xs text-[#575B70]">{ticketReceipt.venue}</p> : null}
+                {(() => {
+                  const maps = resolveGoogleMapsConfig({
+                    venue: ticketReceipt.venue,
+                    venueMapUrl: ticketReceipt.venueMapUrl,
+                  });
+                  if (!maps) return null;
+                  return (
+                    <a
+                      href={maps.directionsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[#2E269E] hover:underline pt-1"
+                    >
+                      Open Venue in Google Maps →
+                    </a>
+                  );
+                })()}
               </div>
 
               <div className="space-y-1">
