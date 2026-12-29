@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/navigation/Navbar";
@@ -139,6 +139,8 @@ interface OrgPortalProps {
   canManageJudging?: boolean;
   canManageTickets?: boolean;
   canSubmitForApproval?: boolean;
+  initialTab?: string;
+  highlightedNominationId?: string | null;
   events: OrgEventRow[];
   categories: OrgCategoryRow[];
   contestants: OrgContestantRow[];
@@ -196,6 +198,8 @@ export function OrgPortalClient({
   canManageJudging = true,
   canManageTickets = true,
   canSubmitForApproval = true,
+  initialTab,
+  highlightedNominationId = null,
   events,
   categories,
   contestants,
@@ -209,17 +213,38 @@ export function OrgPortalClient({
 }: OrgPortalProps) {
   const router = useRouter();
   const isContestantManager = viewerMode === "contestant_manager";
-  const [activeTab, setActiveTab] = useState<
-    | "events"
-    | "analytics"
-    | "contestants"
-    | "nominations"
-    | "ticketing"
-    | "judging"
-    | "team"
-    | "funds"
-  >(isContestantManager ? "contestants" : "events");
-  const [nominationCodes, setNominationCodes] = useState<Record<string, string>>({});
+  const validOrgTabs = [
+    "events",
+    "analytics",
+    "contestants",
+    "nominations",
+    "ticketing",
+    "judging",
+    "team",
+    "funds",
+  ] as const;
+  type OrgTab = (typeof validOrgTabs)[number];
+  const resolvedInitialTab: OrgTab =
+    initialTab && (validOrgTabs as readonly string[]).includes(initialTab)
+      ? (initialTab as OrgTab)
+      : isContestantManager
+        ? "contestants"
+        : "events";
+  const [activeTab, setActiveTab] = useState<OrgTab>(resolvedInitialTab);
+
+  useEffect(() => {
+    if (highlightedNominationId && activeTab === "nominations") {
+      const el = document.getElementById(
+        `nomination-${highlightedNominationId}`,
+      );
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+  }, [highlightedNominationId, activeTab]);
+  const [nominationCodes, setNominationCodes] = useState<
+    Record<string, string>
+  >({});
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{
     kind: "ok" | "err";
@@ -1077,21 +1102,36 @@ export function OrgPortalClient({
                                     </button>
                                     <button
                                       type="button"
-                                      disabled={busyId === `nom-toggle-${ev.id}`}
+                                      disabled={
+                                        busyId === `nom-toggle-${ev.id}`
+                                      }
                                       onClick={async () => {
                                         setBusyId(`nom-toggle-${ev.id}`);
                                         try {
-                                          const nextVal = !ev.nominationsEnabled;
-                                          const res = await fetch(`/api/v1/org/events/${ev.id}`, {
-                                            method: "PATCH",
-                                            headers: { "Content-Type": "application/json" },
-                                            body: JSON.stringify({ nominationsEnabled: nextVal }),
-                                          });
-                                          const d = await res.json().catch(() => null);
+                                          const nextVal =
+                                            !ev.nominationsEnabled;
+                                          const res = await fetch(
+                                            `/api/v1/org/events/${ev.id}`,
+                                            {
+                                              method: "PATCH",
+                                              headers: {
+                                                "Content-Type":
+                                                  "application/json",
+                                              },
+                                              body: JSON.stringify({
+                                                nominationsEnabled: nextVal,
+                                              }),
+                                            },
+                                          );
+                                          const d = await res
+                                            .json()
+                                            .catch(() => null);
                                           if (!res.ok) {
                                             setNotice({
                                               kind: "err",
-                                              text: d?.message || "Could not update nominations setting.",
+                                              text:
+                                                d?.message ||
+                                                "Could not update nominations setting.",
                                             });
                                             return;
                                           }
@@ -1113,14 +1153,18 @@ export function OrgPortalClient({
                                       }`}
                                     >
                                       <Trophy className="w-3 h-3" />
-                                      {ev.nominationsEnabled ? "Nominations Open" : "Open Nominations"}
+                                      {ev.nominationsEnabled
+                                        ? "Nominations Open"
+                                        : "Open Nominations"}
                                     </button>
                                     {ev.nominationsEnabled ? (
                                       <button
                                         type="button"
                                         onClick={() => {
                                           const url = `${window.location.origin}/nominate/${ev.slug}`;
-                                          void navigator.clipboard?.writeText(url);
+                                          void navigator.clipboard?.writeText(
+                                            url,
+                                          );
                                           setNotice({
                                             kind: "ok",
                                             text: `Copied direct nomination link for ${ev.name}: ${url}`,
@@ -1129,7 +1173,8 @@ export function OrgPortalClient({
                                         className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#2E269E]/25 bg-[#ECEBFF] text-[#2E269E] text-xs font-bold hover:bg-[#E0DEFF] cursor-pointer"
                                         title="Copy shareable nomination link"
                                       >
-                                        <Share2 className="w-3 h-3" /> Copy Nom. Link
+                                        <Share2 className="w-3 h-3" /> Copy Nom.
+                                        Link
                                       </button>
                                     ) : null}
                                     <button
@@ -1559,7 +1604,8 @@ export function OrgPortalClient({
                         Event Nominations ({nominations.length})
                       </h2>
                       <p className="text-xs text-[#575B70] mt-0.5">
-                        Approve a nomination with one click to automatically add them as an active contestant.
+                        Approve a nomination with one click to automatically add
+                        them as an active contestant.
                       </p>
                     </div>
                   </div>
@@ -1594,20 +1640,30 @@ export function OrgPortalClient({
 
                   {nominations.length === 0 ? (
                     <p className="text-sm text-[#575B70]">
-                      No nominations submitted yet. Enable &ldquo;Open Nominations&rdquo; on any event in the Events tab to start receiving public nominations.
+                      No nominations submitted yet. Enable &ldquo;Open
+                      Nominations&rdquo; on any event in the Events tab to start
+                      receiving public nominations.
                     </p>
                   ) : (
                     <div className="space-y-3">
                       {nominations.map((nom) => {
                         const isBusy = busyId === nom.id;
+                        const isHighlighted =
+                          highlightedNominationId === nom.id;
                         const safeSocial =
-                          nom.nomineeSocialUrl && /^https?:\/\//i.test(nom.nomineeSocialUrl)
+                          nom.nomineeSocialUrl &&
+                          /^https?:\/\//i.test(nom.nomineeSocialUrl)
                             ? nom.nomineeSocialUrl
                             : null;
                         return (
                           <div
                             key={nom.id}
-                            className="p-4 rounded-2xl bg-[#F7F6F2] border border-[#E2E0D8] flex flex-col lg:flex-row lg:items-start justify-between gap-4 text-xs"
+                            id={`nomination-${nom.id}`}
+                            className={`p-4 rounded-2xl border flex flex-col lg:flex-row lg:items-start justify-between gap-4 text-xs transition ${
+                              isHighlighted
+                                ? "bg-[#ECEBFF]/45 border-[#2E269E] ring-2 ring-[#2E269E]/25"
+                                : "bg-[#F7F6F2] border-[#E2E0D8]"
+                            }`}
                           >
                             <div className="flex items-start gap-3.5 flex-1 min-w-0">
                               {nom.nomineePhotoUrl ? (
@@ -1624,7 +1680,14 @@ export function OrgPortalClient({
                               )}
                               <div className="space-y-1.5 min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <strong className="text-sm text-[#11131C]">{nom.nomineeName}</strong>
+                                  <strong className="text-sm text-[#11131C]">
+                                    {nom.nomineeName}
+                                  </strong>
+                                  {isHighlighted ? (
+                                    <span className="px-2 py-0.5 rounded-full bg-[#2E269E] text-white text-[10px] font-bold uppercase">
+                                      From Notification
+                                    </span>
+                                  ) : null}
                                   <span className="px-2 py-0.5 rounded-full bg-[#ECEBFF] text-[#2E269E] text-[10px] font-bold">
                                     {nom.eventName} · {nom.categoryName}
                                   </span>
@@ -1633,21 +1696,29 @@ export function OrgPortalClient({
                                       nom.status === "approved"
                                         ? "bg-[#E6F6EF] text-[#0D8A5B]"
                                         : nom.status === "rejected"
-                                        ? "bg-[#C43232]/10 text-[#C43232]"
-                                        : "bg-[#FDF5E2] text-[#A36E0A]"
+                                          ? "bg-[#C43232]/10 text-[#C43232]"
+                                          : "bg-[#FDF5E2] text-[#A36E0A]"
                                     }`}
                                   >
                                     {nom.status}
                                   </span>
                                 </div>
                                 {nom.nomineeBio ? (
-                                  <p className="text-[#575B70] whitespace-pre-line">{nom.nomineeBio}</p>
+                                  <p className="text-[#575B70] whitespace-pre-line">
+                                    {nom.nomineeBio}
+                                  </p>
                                 ) : null}
                                 <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#575B70]">
                                   <span>
-                                    Nominated by <strong className="text-[#11131C]">{nom.nominatorName}</strong> ({nom.nominatorEmail})
+                                    Nominated by{" "}
+                                    <strong className="text-[#11131C]">
+                                      {nom.nominatorName}
+                                    </strong>{" "}
+                                    ({nom.nominatorEmail})
                                   </span>
-                                  {nom.nomineePhone ? <span>Nominee Tel: {nom.nomineePhone}</span> : null}
+                                  {nom.nomineePhone ? (
+                                    <span>Nominee Tel: {nom.nomineePhone}</span>
+                                  ) : null}
                                   {safeSocial ? (
                                     <a
                                       href={safeSocial}
@@ -1682,17 +1753,30 @@ export function OrgPortalClient({
                                   onClick={async () => {
                                     setBusyId(nom.id);
                                     try {
-                                      const res = await fetch(`/api/v1/org/nominations/${nom.id}/decision`, {
-                                        method: "POST",
-                                        headers: { "Content-Type": "application/json" },
-                                        body: JSON.stringify({
-                                          decision: "approve",
-                                          publicCode: nominationCodes[nom.id] || undefined,
-                                        }),
-                                      });
-                                      const d = await res.json().catch(() => null);
+                                      const res = await fetch(
+                                        `/api/v1/org/nominations/${nom.id}/decision`,
+                                        {
+                                          method: "POST",
+                                          headers: {
+                                            "Content-Type": "application/json",
+                                          },
+                                          body: JSON.stringify({
+                                            decision: "approve",
+                                            publicCode:
+                                              nominationCodes[nom.id] ||
+                                              undefined,
+                                          }),
+                                        },
+                                      );
+                                      const d = await res
+                                        .json()
+                                        .catch(() => null);
                                       if (!res.ok) {
-                                        setNotice({ kind: "err", text: d?.message || "Approval failed." });
+                                        setNotice({
+                                          kind: "err",
+                                          text:
+                                            d?.message || "Approval failed.",
+                                        });
                                         return;
                                       }
                                       setNotice({
@@ -1714,13 +1798,23 @@ export function OrgPortalClient({
                                   onClick={async () => {
                                     setBusyId(nom.id);
                                     try {
-                                      const res = await fetch(`/api/v1/org/nominations/${nom.id}/decision`, {
-                                        method: "POST",
-                                        headers: { "Content-Type": "application/json" },
-                                        body: JSON.stringify({ decision: "reject" }),
-                                      });
+                                      const res = await fetch(
+                                        `/api/v1/org/nominations/${nom.id}/decision`,
+                                        {
+                                          method: "POST",
+                                          headers: {
+                                            "Content-Type": "application/json",
+                                          },
+                                          body: JSON.stringify({
+                                            decision: "reject",
+                                          }),
+                                        },
+                                      );
                                       if (res.ok) {
-                                        setNotice({ kind: "ok", text: `Nomination for ${nom.nomineeName} rejected.` });
+                                        setNotice({
+                                          kind: "ok",
+                                          text: `Nomination for ${nom.nomineeName} rejected.`,
+                                        });
                                         router.refresh();
                                       }
                                     } finally {

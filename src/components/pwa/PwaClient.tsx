@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, RefreshCw, Share, X } from "lucide-react";
+import { Bell, Download, RefreshCw, Share, X } from "lucide-react";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -27,11 +27,43 @@ export function PwaClient() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showIosHint, setShowIosHint] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [openedPush, setOpenedPush] = useState<{ title: string; body: string } | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
 
+    // Display tapped push notification message so it never disappears on open
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const nt = params.get("_nt")?.trim();
+      const nb = params.get("_nb")?.trim();
+      if (nt || nb) {
+        setOpenedPush({
+          title: nt || "TekVotes Notification",
+          body: nb || "",
+        });
+        params.delete("_nt");
+        params.delete("_nb");
+        const cleanSearch = params.toString();
+        const cleanUrl = `${window.location.pathname}${cleanSearch ? `?${cleanSearch}` : ""}${window.location.hash}`;
+        window.history.replaceState(window.history.state, "", cleanUrl);
+      }
+    } catch {
+      // Ignore URL parsing failures
+    }
+
+    const handleSwMessage = (event: MessageEvent) => {
+      const data = event.data as { type?: string; title?: string; body?: string } | null;
+      if (data?.type === "TEKVOTES_PUSH_OPENED" && (data.title || data.body)) {
+        setOpenedPush({
+          title: data.title || "TekVotes Notification",
+          body: data.body || "",
+        });
+      }
+    };
+
     if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.addEventListener("message", handleSwMessage);
       navigator.serviceWorker
         .register("/sw.js", { scope: "/" })
         .catch(() => {});
@@ -70,11 +102,17 @@ export function PwaClient() {
       return () => {
         window.clearTimeout(t);
         window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.removeEventListener("message", handleSwMessage);
+        }
       };
     }
 
     return () => {
       window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.removeEventListener("message", handleSwMessage);
+      }
     };
   }, []);
 
@@ -97,54 +135,92 @@ export function PwaClient() {
     setDeferredPrompt(null);
   };
 
-  if (!visible) return null;
+  if (!visible && !openedPush) return null;
 
   return (
-    <div
-      role="region"
-      aria-label="Install TekVotes app"
-      className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-40 rounded-2xl bg-[#11131C] text-white border border-white/15 shadow-2xl p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]"
-    >
-      <div className="flex items-start gap-3">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/icons/icon-192.png"
-          alt="TekVotes"
-          className="w-10 h-10 rounded-xl shrink-0 border border-white/15"
-        />
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between gap-2">
-            <p className="font-heading font-bold text-sm text-white">Install TekVotes App</p>
-            <button
-              type="button"
-              onClick={dismiss}
-              aria-label="Dismiss install banner"
-              className="p-1 rounded-lg text-white/60 hover:text-white hover:bg-white/10 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          {showIosHint && !deferredPrompt ? (
-            <p className="text-xs text-[#D9DBEA] mt-1 leading-relaxed">
-              Tap <Share className="w-3.5 h-3.5 inline mx-0.5 text-[#EAB338]" />{" "}
-              <strong>Share</strong> then <strong>Add to Home Screen</strong> for instant mobile access.
-            </p>
-          ) : (
-            <div className="mt-1 space-y-2.5">
-              <p className="text-xs text-[#D9DBEA]">
-                Vote faster, keep QR tickets on your home screen, and scan offline at venue gates.
-              </p>
-              <button
-                type="button"
-                onClick={() => void handleInstall()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#EAB338] text-[#11131C] text-xs font-extrabold hover:bg-[#f2be47] cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5" /> Install App
-              </button>
+    <>
+      {openedPush ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-md z-50 rounded-2xl bg-[#11131C] text-white border border-[#EAB338]/40 shadow-2xl p-4"
+        >
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#2E269E] text-[#EAB338] flex items-center justify-center shrink-0">
+              <Bell className="w-4 h-4" />
             </div>
-          )}
+            <div className="flex-1 min-w-0">
+              <div className="flex items-start justify-between gap-2">
+                <p className="font-heading font-bold text-sm text-white leading-snug">
+                  {openedPush.title}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setOpenedPush(null)}
+                  aria-label="Dismiss notification message"
+                  className="p-1 rounded-lg text-white/60 hover:text-white hover:bg-white/10 cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              {openedPush.body ? (
+                <p className="text-xs text-[#D9DBEA] mt-1 leading-relaxed break-words">
+                  {openedPush.body}
+                </p>
+              ) : null}
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
+      ) : null}
+
+      {visible ? (
+        <div
+          role="region"
+          aria-label="Install TekVotes app"
+          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-40 rounded-2xl bg-[#11131C] text-white border border-white/15 shadow-2xl p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]"
+        >
+          <div className="flex items-start gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/icons/icon-192.png"
+              alt="TekVotes"
+              className="w-10 h-10 rounded-xl shrink-0 border border-white/15"
+            />
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-heading font-bold text-sm text-white">Install TekVotes App</p>
+                <button
+                  type="button"
+                  onClick={dismiss}
+                  aria-label="Dismiss install banner"
+                  className="p-1 rounded-lg text-white/60 hover:text-white hover:bg-white/10 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              {showIosHint && !deferredPrompt ? (
+                <p className="text-xs text-[#D9DBEA] mt-1 leading-relaxed">
+                  Tap <Share className="w-3.5 h-3.5 inline mx-0.5 text-[#EAB338]" />{" "}
+                  <strong>Share</strong> then <strong>Add to Home Screen</strong> for instant mobile access.
+                </p>
+              ) : (
+                <div className="mt-1 space-y-2.5">
+                  <p className="text-xs text-[#D9DBEA]">
+                    Vote faster, keep QR tickets on your home screen, and scan offline at venue gates.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void handleInstall()}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#EAB338] text-[#11131C] text-xs font-extrabold hover:bg-[#f2be47] cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" /> Install App
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </>
   );
 }

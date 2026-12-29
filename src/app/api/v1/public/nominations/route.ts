@@ -175,8 +175,8 @@ export async function POST(req: NextRequest) {
         if (orgRow?.owner_user_id) {
           await sendPushToUser(String(orgRow.owner_user_id), {
             title: `New Nomination: ${d.nomineeName}`,
-            body: `${ev.name} · ${cat.name}`,
-            url: "/org",
+            body: `${ev.name} · ${cat.name} (Nominated by ${d.nominatorName})`,
+            url: `/org?orgId=${encodeURIComponent(String(ev.organization_id))}&tab=nominations&nominationId=${encodeURIComponent(String(inserted.id))}`,
             tag: `nomination-${inserted.id}`,
           }).catch(() => {});
         }

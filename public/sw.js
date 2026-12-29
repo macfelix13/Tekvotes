@@ -1,4 +1,4 @@
-const CACHE_VERSION = "tekvotes-pwa-v2";
+const CACHE_VERSION = "tekvotes-pwa-v3";
 const OFFLINE_URL = "/offline";
 const PRECACHE_ASSETS = [
   OFFLINE_URL,
@@ -101,14 +101,17 @@ self.addEventListener("push", (event) => {
   }
 
   const title = payload.title || "TekVotes";
+  const body = payload.body || "You have a new update on TekVotes.";
   const options = {
-    body: payload.body || "You have a new update on TekVotes.",
+    body,
     icon: payload.icon || "/icons/icon-192.png",
     badge: payload.badge || "/icons/icon-192.png",
     tag: payload.tag || "tekvotes-notification",
     renotify: true,
     data: {
       url: payload.url || "/",
+      title,
+      body,
       ...(payload.data || {}),
     },
   };
@@ -118,20 +121,41 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const targetPath = (event.notification.data && event.notification.data.url) || "/";
-  const targetUrl = new URL(targetPath, self.location.origin).href;
+  const notifData = event.notification.data || {};
+  const targetPath = notifData.url || "/";
+  const parsedTarget = new URL(targetPath, self.location.origin);
+
+  const notifTitle = String(notifData.title || event.notification.title || "TekVotes").slice(0, 120);
+  const notifBody = String(notifData.body || event.notification.body || "").slice(0, 260);
+  if (notifTitle) parsedTarget.searchParams.set("_nt", notifTitle);
+  if (notifBody) parsedTarget.searchParams.set("_nb", notifBody);
+
+  const targetUrl = parsedTarget.href;
 
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
-        if ("focus" in client) {
-          if (client.url === targetUrl) {
-            return client.focus();
-          }
+        if ("navigate" in client && "focus" in client) {
+          return client
+            .navigate(targetUrl)
+            .then((navigated) => {
+              const active = navigated || client;
+              try {
+                active.postMessage({
+                  type: "TEKVOTES_PUSH_OPENED",
+                  title: notifTitle,
+                  body: notifBody,
+                });
+              } catch {
+                // Ignore postMessage failure
+              }
+              return active.focus();
+            })
+            .catch(() => {
+              if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
+              return undefined;
+            });
         }
-      }
-      if (clientList.length > 0 && "navigate" in clientList[0] && "focus" in clientList[0]) {
-        return clientList[0].navigate(targetUrl).then((c) => (c ? c.focus() : undefined));
       }
       if (self.clients.openWindow) {
         return self.clients.openWindow(targetUrl);

@@ -33,7 +33,7 @@ import { Building2 } from "lucide-react";
 export default async function OrganiserPortalPage({
   searchParams,
 }: {
-  searchParams: Promise<{ orgId?: string }>;
+  searchParams: Promise<{ orgId?: string; tab?: string; nominationId?: string }>;
 }) {
   await connection();
   const params = await searchParams;
@@ -638,6 +638,8 @@ export default async function OrganiserPortalPage({
 
   return (
     <OrgPortalClient
+      initialTab={params.tab}
+      highlightedNominationId={params.nominationId ?? null}
       userEmail={user.email ?? ""}
       mfaEnabled={mfa.hasVerifiedTotp}
       org={activeOrg}
