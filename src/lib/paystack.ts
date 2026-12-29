@@ -1,6 +1,7 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/server";
 import { sendTicketPassSms, sendVoteReceiptSms } from "@/lib/sms";
+import { isWebPushConfigured, sendPushToUserByEmailOrId } from "@/lib/push";
 
 const PAYSTACK_API_BASE = "https://api.paystack.co";
 
@@ -369,7 +370,8 @@ export async function sendTicketPassesEmail(
 ): Promise<void> {
   const resendKey = process.env.RESEND_API_KEY;
   const arkeselKey = process.env.ARKESEL_API_KEY;
-  if (!resendKey && !arkeselKey) return;
+  const pushEnabled = isWebPushConfigured();
+  if (!resendKey && !arkeselKey && !pushEnabled) return;
 
   const [{ data: orderRow }, { data: passRows }] = await Promise.all([
     supabase
@@ -528,6 +530,22 @@ export async function sendTicketPassesEmail(
     );
   }
 
+  if (pushEnabled && buyerEmail) {
+    tasks.push(
+      sendPushToUserByEmailOrId(
+        { email: buyerEmail },
+        {
+          title: `Your ${quantity}x ${tierName} Pass${quantity === 1 ? "" : "es"} Ready`,
+          body: `${eventName} · Tap to view your QR gate pass (${reference}).`,
+          url: `/verify?ref=${encodeURIComponent(reference)}`,
+          tag: `ticket-${reference}`,
+        }
+      ).catch((err) => {
+        console.warn("Ticket pass push failed:", err instanceof Error ? err.message : err);
+      })
+    );
+  }
+
   await Promise.all(tasks);
 }
 
@@ -538,22 +556,28 @@ async function sendVoterReceiptEmail(
 ): Promise<void> {
   const resendKey = process.env.RESEND_API_KEY;
   const arkeselKey = process.env.ARKESEL_API_KEY;
-  if (!resendKey && !arkeselKey) return;
+  const pushEnabled = isWebPushConfigured();
+  if (!resendKey && !arkeselKey && !pushEnabled) return;
 
   const [{ data: orderRow }, { data: receiptData }] = await Promise.all([
-    supabase.from("voting_orders").select("voters(email, phone_e164)").eq("id", orderId).maybeSingle(),
+    supabase
+      .from("voting_orders")
+      .select("voters(user_id, email, phone_e164)")
+      .eq("id", orderId)
+      .maybeSingle(),
     supabase.rpc("app_get_receipt_by_reference", { p_reference: reference }),
   ]);
 
   type VoterJoin =
-    | { email: string | null; phone_e164: string | null }
-    | { email: string | null; phone_e164: string | null }[]
+    | { user_id: string | null; email: string | null; phone_e164: string | null }
+    | { user_id: string | null; email: string | null; phone_e164: string | null }[]
     | null;
   const vRaw = (orderRow?.voters ?? null) as VoterJoin;
   const voterObj = Array.isArray(vRaw) ? vRaw[0] : vRaw;
+  const voterUserId = typeof voterObj?.user_id === "string" ? voterObj.user_id.trim() : "";
   const voterEmail = typeof voterObj?.email === "string" ? voterObj.email.trim() : "";
   const voterPhone = typeof voterObj?.phone_e164 === "string" ? voterObj.phone_e164.trim() : "";
-  if ((!voterEmail && !voterPhone) || !receiptData) return;
+  if ((!voterUserId && !voterEmail && !voterPhone) || !receiptData) return;
 
   const receipt = receiptData as ReceiptRecord;
   const auditHash = computeAuditHash(receipt) ?? "Pending";
@@ -626,6 +650,22 @@ async function sendVoterReceiptEmail(
         signal: AbortSignal.timeout(8000),
       }).catch((err) => {
         console.warn("Voter receipt email failed:", err instanceof Error ? err.message : err);
+      })
+    );
+  }
+
+  if (pushEnabled && (voterUserId || voterEmail)) {
+    tasks.push(
+      sendPushToUserByEmailOrId(
+        { userId: voterUserId || null, email: voterEmail || null },
+        {
+          title: `+${receipt.votes} Vote${receipt.votes === 1 ? "" : "s"} Credited!`,
+          body: `${receipt.contestantName} (${receipt.contestantCode}) · ${receipt.eventName}`,
+          url: `/verify?ref=${encodeURIComponent(receipt.reference)}`,
+          tag: `vote-${receipt.reference}`,
+        }
+      ).catch((err) => {
+        console.warn("Voter receipt push failed:", err instanceof Error ? err.message : err);
       })
     );
   }

@@ -150,6 +150,34 @@ export async function sendPushToUser(
   return deliverToSubscriptions(subs as PushSubRow[], payload);
 }
 
+export async function sendPushToUserByEmailOrId(
+  identity: { userId?: string | null; email?: string | null },
+  payload: WebPushPayload
+): Promise<{ sent: number; failed: number; deactivated: number }> {
+  if (!isWebPushConfigured()) {
+    return { sent: 0, failed: 0, deactivated: 0 };
+  }
+
+  let resolvedUserId = identity.userId?.trim() || "";
+  if (!resolvedUserId && identity.email?.trim()) {
+    const admin = createAdminClient();
+    const { data: prof } = await admin
+      .from("profiles")
+      .select("id")
+      .ilike("email", identity.email.trim())
+      .maybeSingle();
+    if (prof?.id) {
+      resolvedUserId = String(prof.id);
+    }
+  }
+
+  if (!resolvedUserId) {
+    return { sent: 0, failed: 0, deactivated: 0 };
+  }
+
+  return sendPushToUser(resolvedUserId, payload);
+}
+
 export async function sendPushBroadcast(
   payload: WebPushPayload,
   topic?: string
