@@ -49,3 +49,7 @@ next-env.d.ts
 # local database backups
 /backups
 
+# local AI agent skills
+/.agents/
+/skills-lock.json
+
