@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { NativeMomoPromptCard } from "@/components/payments/NativeMomoPromptCard";
 import {
   fetchWithTimeout,
@@ -200,10 +201,15 @@ export function VotingDrawer({
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-xs">
-      <div className="relative w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-[#E2E0D8] overflow-hidden flex flex-col max-h-[90vh]">
-        <div className="p-5 sm:p-6 border-b border-[#E2E0D8] flex items-center justify-between bg-[#F7F6F2]">
+  const drawerContent = (
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-black/65 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Vote for ${contestant.name}`}
+    >
+      <div className="relative w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-[#E2E0D8] overflow-hidden flex flex-col max-h-[92dvh]">
+        <div className="p-4 sm:p-6 border-b border-[#E2E0D8] flex items-center justify-between bg-[#F7F6F2] shrink-0">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-[#2E269E]">
               {eventName}
@@ -222,7 +228,7 @@ export function VotingDrawer({
           </button>
         </div>
 
-        <div className="p-5 sm:p-6 overflow-y-auto space-y-6">
+        <div className="p-4 sm:p-6 flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-5">
           {momoPrompt ? (
             <NativeMomoPromptCard
               kind="vote"
@@ -570,7 +576,7 @@ export function VotingDrawer({
           )}
         </div>
 
-        <div className="p-5 sm:p-6 border-t border-[#E2E0D8] bg-white flex items-center justify-between gap-3">
+        <div className="p-4 sm:p-6 border-t border-[#E2E0D8] bg-white flex items-center justify-between gap-3 shrink-0">
           {checkoutUrl || momoPrompt ? (
             <button
               type="button"
@@ -617,4 +623,7 @@ export function VotingDrawer({
       </div>
     </div>
   );
+
+  if (typeof document === "undefined") return null;
+  return createPortal(drawerContent, document.body);
 }
