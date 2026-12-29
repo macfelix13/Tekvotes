@@ -71,11 +71,11 @@ export const DEFAULT_CMS_SETTINGS: PlatformCmsSettings = {
   aboutDescription:
     "Control live leaderboard visibility, combine public votes with judge scores, scan QR passes at the gate, and reconcile every cedi without spreadsheets.",
   pricingCommissionLabel: "10–35% on Base Votes",
-  supportEmail: "frametek93@gmail.com",
-  supportAddress: "Accra Digital Centre, Ring Road West, Accra, Ghana.",
+  supportEmail: "support@tekvotes.com",
+  supportAddress: "Accra, Ghana (Remote & Event Operations)",
   footerTagline:
     "Digital voting, event ticketing, and awards management for Ghana.",
-  footerCopyright: "© 2026 TekVotes Ghana Ltd. All rights reserved.",
+  footerCopyright: "© 2026 TekVotes. All rights reserved.",
   authLoginImageUrl: "/images/hero-awards.jpg",
   authSignupImageUrl: "/images/brand/10_TekVotes_B2B_Organizer_Pitch_Flyer.jpg",
 };

@@ -24,9 +24,9 @@ export default function ContactPage() {
     kind: "ok" | "err";
     text: string;
   } | null>(null);
-  const [supportEmail, setSupportEmail] = useState("frametek93@gmail.com");
+  const [supportEmail, setSupportEmail] = useState("support@tekvotes.com");
   const [supportAddress, setSupportAddress] = useState(
-    "Accra Digital Centre, Ring Road West, Accra, Ghana.",
+    "Accra, Ghana (Remote & Event Operations)",
   );
 
   useEffect(() => {
@@ -89,11 +89,11 @@ export default function ContactPage() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <Reveal className="max-w-2xl space-y-2">
             <h1 className="font-heading font-extrabold text-3xl sm:text-4xl text-[#11131C]">
-              Contact TekVotes Ghana
+              Contact TekVotes
             </h1>
             <p className="text-sm sm:text-base text-[#575B70]">
               Reach our operations desk for event onboarding, payout inquiries,
-              or help verifying a vote or ticket reference.
+              or help verifying a vote, ticket, or Mobile Money debit reference.
             </p>
           </Reveal>
 
@@ -144,11 +144,35 @@ export default function ContactPage() {
                 <div className="p-5 space-y-2">
                   <div className="flex items-center gap-2 text-[#A36E0A] font-heading font-bold text-sm">
                     <MapPin className="w-4 h-4" />
-                    <span>Accra Office</span>
+                    <span>Operations</span>
                   </div>
                   <p className="text-xs text-[#575B70] leading-relaxed">
                     {supportAddress}
                   </p>
+                </div>
+
+                <div className="p-5 space-y-2 bg-[#F7F6F2]/70">
+                  <p className="font-heading font-bold text-xs uppercase tracking-wider text-[#11131C]">
+                    MoMo Debit / Receipt Trace
+                  </p>
+                  <p className="text-xs text-[#575B70] leading-relaxed">
+                    Debited after a network timeout? First check{" "}
+                    <Link href="/verify" className="font-semibold text-[#2E269E] hover:underline">
+                      /verify
+                    </Link>{" "}
+                    with your <span className="font-mono text-[#11131C]">TV-...</span> or{" "}
+                    <span className="font-mono text-[#11131C]">TT-...</span> code. If still unresolved, include that reference plus your{" "}
+                    <strong className="text-[#11131C]">MoMo Transaction ID</strong> in the form so we can trace it with Paystack.
+                  </p>
+                  <div className="flex items-center gap-3 pt-1 text-[11px] font-semibold text-[#2E269E]">
+                    <Link href="/terms" className="hover:underline">
+                      Terms &amp; Reversals
+                    </Link>
+                    <span className="text-[#D5D2C8]">•</span>
+                    <Link href="/privacy" className="hover:underline">
+                      Privacy (Act 843)
+                    </Link>
+                  </div>
                 </div>
               </div>
 
