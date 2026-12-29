@@ -10,6 +10,81 @@ interface BeforeInstallPromptEvent extends Event {
 
 const DISMISS_KEY = "tv_pwa_prompt_dismissed_at";
 const DISMISS_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
+const PUSH_PROMPT_KEY = "tv_push_auto_prompt_at";
+const PUSH_PROMPT_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
+const PUSH_SYNC_KEY = "tv_push_last_synced_at";
+const PUSH_SYNC_INTERVAL_MS = 2 * 60 * 1000;
+
+function urlBase64ToUint8Array(base64String: string): ArrayBuffer {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; i += 1) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray.buffer;
+}
+
+async function syncPushSubscription(publicKey: string, force = false): Promise<void> {
+  if (
+    typeof window === "undefined" ||
+    !("Notification" in window) ||
+    !("serviceWorker" in navigator) ||
+    !("PushManager" in window) ||
+    Notification.permission !== "granted"
+  ) {
+    return;
+  }
+
+  if (!force) {
+    try {
+      const lastSynced = Number(sessionStorage.getItem(PUSH_SYNC_KEY) || "0");
+      if (lastSynced && Date.now() - lastSynced < PUSH_SYNC_INTERVAL_MS) {
+        return;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(publicKey),
+      });
+    }
+
+    const json = sub.toJSON();
+    if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) return;
+
+    const res = await fetch("/api/v1/push/subscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        endpoint: json.endpoint,
+        keys: {
+          p256dh: json.keys.p256dh,
+          auth: json.keys.auth,
+        },
+        topics: ["general", "votes", "tickets", "nominations", "events"],
+      }),
+    });
+
+    if (res.ok) {
+      try {
+        sessionStorage.setItem(PUSH_SYNC_KEY, String(Date.now()));
+      } catch {
+        // Ignore
+      }
+    }
+  } catch {
+    // Best-effort silent background push registration
+  }
+}
 
 export function OfflineRetryButton() {
   return (
@@ -69,15 +144,88 @@ export function PwaClient() {
         .catch(() => {});
     }
 
+    // Automatic PWA Web Push setup & silent account re-sync
+    let pushCleanup: (() => void) | null = null;
+    let cancelled = false;
+    if (
+      "Notification" in window &&
+      "serviceWorker" in navigator &&
+      "PushManager" in window &&
+      Notification.permission !== "denied"
+    ) {
+      void fetch("/api/v1/push/subscribe")
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: { configured?: boolean; publicKey?: string | null } | null) => {
+          if (cancelled || !data?.configured || !data.publicKey) return;
+          const vapidKey = data.publicKey;
+
+          if (Notification.permission === "granted") {
+            void syncPushSubscription(vapidKey);
+            return;
+          }
+
+          if (Notification.permission === "default") {
+            try {
+              const lastPrompted = Number(localStorage.getItem(PUSH_PROMPT_KEY) || "0");
+              if (lastPrompted && Date.now() - lastPrompted < PUSH_PROMPT_COOLDOWN_MS) {
+                return;
+              }
+            } catch {
+              // Ignore storage failures
+            }
+
+            const requestOnFirstGesture = () => {
+              try {
+                localStorage.setItem(PUSH_PROMPT_KEY, String(Date.now()));
+              } catch {
+                // Ignore
+              }
+              void Notification.requestPermission()
+                .then((perm) => {
+                  if (perm === "granted") {
+                    return syncPushSubscription(vapidKey, true);
+                  }
+                })
+                .catch(() => {});
+            };
+
+            window.addEventListener("click", requestOnFirstGesture, {
+              once: true,
+              capture: true,
+            });
+            pushCleanup = () => {
+              window.removeEventListener("click", requestOnFirstGesture, {
+                capture: true,
+              });
+            };
+          }
+        })
+        .catch(() => {});
+    }
+
     const isStandalone =
       window.matchMedia("(display-mode: standalone)").matches ||
       (window.navigator as { standalone?: boolean }).standalone === true;
-    if (isStandalone) return;
+    if (isStandalone) {
+      return () => {
+        cancelled = true;
+        pushCleanup?.();
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.removeEventListener("message", handleSwMessage);
+        }
+      };
+    }
 
     try {
       const dismissedAt = Number(localStorage.getItem(DISMISS_KEY) || "0");
       if (dismissedAt && Date.now() - dismissedAt < DISMISS_DAYS_MS) {
-        return;
+        return () => {
+          cancelled = true;
+          pushCleanup?.();
+          if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.removeEventListener("message", handleSwMessage);
+          }
+        };
       }
     } catch {
       // Ignore storage failures
@@ -100,6 +248,8 @@ export function PwaClient() {
         setVisible(true);
       }, 2500);
       return () => {
+        cancelled = true;
+        pushCleanup?.();
         window.clearTimeout(t);
         window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
         if ("serviceWorker" in navigator) {
@@ -109,6 +259,8 @@ export function PwaClient() {
     }
 
     return () => {
+      cancelled = true;
+      pushCleanup?.();
       window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.removeEventListener("message", handleSwMessage);
