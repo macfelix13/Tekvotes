@@ -97,7 +97,10 @@ export async function GET(
 
   if (
     !isPollOnly &&
-    (order.status === "pending" || order.status === "payment_initiated")
+    (order.status === "pending" ||
+      order.status === "payment_initiated" ||
+      order.status === "expired" ||
+      order.status === "failed")
   ) {
     const verifyBudget = await checkRateLimit(`paystack-verify:${order.reference}`, 8, 60);
     if (verifyBudget.allowed) {

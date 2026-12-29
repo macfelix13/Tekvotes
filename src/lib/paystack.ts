@@ -224,7 +224,11 @@ export async function fulfillPaystackOrderByReference(reference: string): Promis
   if (orderErr) throw new Error(orderErr.message);
   if (!order) return { found: false };
 
-  if (order.status === "credited" || order.status === "paid_uncredited") {
+  if (
+    order.status === "credited" ||
+    order.status === "paid_uncredited" ||
+    order.status === "refunded"
+  ) {
     return {
       found: true,
       status: order.status,
@@ -290,11 +294,15 @@ export async function fulfillTicketOrderByReference(reference: string): Promise<
   if (orderErr) throw new Error(orderErr.message);
   if (!order) return { found: false };
 
-  if (order.status === "paid") {
+  if (
+    order.status === "paid" ||
+    order.status === "refunded" ||
+    order.status === "cancelled"
+  ) {
     return {
       found: true,
-      status: "paid",
-      credited: true,
+      status: order.status,
+      credited: order.status === "paid",
       alreadyFinal: true,
     };
   }

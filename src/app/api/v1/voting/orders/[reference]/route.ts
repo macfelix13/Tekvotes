@@ -63,14 +63,23 @@ export async function GET(
 
   // Only call outbound Paystack /transaction/verify when not a routine DB-only poll,
   // and throttle live Paystack verifies per reference to prevent Paystack 429 storms at peak hour.
+  // Also allow re-checking expired/failed orders so late-confirmed network debits reconcile cleanly
+  // (crediting if open/grace window, or queueing as paid_uncredited for Paystack reversal if closed).
+  let paystackStatus: string | null = null;
   if (
     !isPollOnly &&
-    (receipt.status === "pending" || receipt.status === "payment_initiated")
+    (receipt.status === "pending" ||
+      receipt.status === "payment_initiated" ||
+      receipt.status === "expired" ||
+      receipt.status === "failed")
   ) {
     const verifyBudget = await checkRateLimit(`paystack-verify:${receipt.reference}`, 8, 60);
     if (verifyBudget.allowed) {
       try {
-        await fulfillPaystackOrderByReference(receipt.reference);
+        const result = await fulfillPaystackOrderByReference(receipt.reference);
+        if (result.found && result.paystackStatus) {
+          paystackStatus = result.paystackStatus;
+        }
         const { data: refreshed } = await supabase.rpc("app_get_receipt_by_reference", {
           p_reference: receipt.reference,
         });
@@ -87,6 +96,7 @@ export async function GET(
   return NextResponse.json({
     receipt: {
       ...receipt,
+      paystackStatus,
       auditHash: computeAuditHash(receipt),
     },
   });

@@ -40,6 +40,7 @@ interface ApiReceipt {
   ledgerId: number | null;
   providerTxnId: string | null;
   auditHash: string | null;
+  paystackStatus?: string | null;
 }
 
 interface ApiTicketPass {
@@ -444,7 +445,19 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
               <div className="flex items-center gap-2.5">
                 <AlertTriangle className="w-5 h-5 shrink-0" />
                 <span className="font-heading font-bold text-sm">
-                  Paid Uncredited · Queued for Post-Close Refund Review (ND-01)
+                  Paid Uncredited · Queued for Paystack Reversal (ND-01)
+                </span>
+              </div>
+              <span className="font-mono text-xs bg-white/20 px-2.5 py-1 rounded-md font-bold">
+                {receipt.reference}
+              </span>
+            </div>
+          ) : receipt.status === "refunded" ? (
+            <div className="bg-[#2E269E] text-white px-6 py-4 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <CheckCircle2 className="w-5 h-5 shrink-0" />
+                <span className="font-heading font-bold text-sm">
+                  Refund Processed · Reversed to Original Payment Method
                 </span>
               </div>
               <span className="font-mono text-xs bg-white/20 px-2.5 py-1 rounded-md font-bold">
@@ -527,6 +540,48 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
               ) : null}
             </div>
 
+            {receipt.status === "paid_uncredited" && (
+              <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-900 space-y-1">
+                <p className="font-bold">Why were these votes not credited?</p>
+                <p>
+                  Paystack confirmed this payment after voting closed, paused, or outside the 180-second grace window (ND-01). To protect competition integrity, late votes are never injected into closed results — your full payment is queued for reversal via Paystack back to your original MoMo wallet or card.
+                </p>
+              </div>
+            )}
+
+            {receipt.status === "refunded" && (
+              <div className="p-4 rounded-xl bg-[#ECEBFF] border border-[#2E269E]/20 text-xs text-[#11131C] space-y-1">
+                <p className="font-bold text-[#2E269E]">Reversal Completed</p>
+                <p>
+                  This uncredited payment has been reversed via Paystack to your original Mobile Money wallet or bank card. Depending on your network or bank, funds reflect within 24–72 hours.
+                </p>
+              </div>
+            )}
+
+            {(receipt.status === "pending" ||
+              receipt.status === "payment_initiated" ||
+              receipt.status === "expired" ||
+              receipt.status === "failed") && (
+              <div className="p-4 rounded-xl bg-[#FDF5E2] border border-[#EAB338]/40 text-xs text-[#57410A] space-y-1.5">
+                <p className="font-bold text-[#11131C]">
+                  {receipt.paystackStatus === "failed" ||
+                  receipt.paystackStatus === "abandoned" ||
+                  receipt.status === "failed" ||
+                  receipt.status === "expired"
+                    ? "Payment not received by Paystack — were you debited?"
+                    : "Awaiting confirmation from Paystack"}
+                </p>
+                <p>
+                  {receipt.paystackStatus === "failed" ||
+                  receipt.paystackStatus === "abandoned" ||
+                  receipt.status === "failed" ||
+                  receipt.status === "expired"
+                    ? "Our payment processor (Paystack) did not receive funds for this reference. If your Mobile Money wallet or bank was debited due to a network timeout, your network (MTN MoMo, Telecel Cash, AT Money, or bank) automatically reverses unconfirmed debits within 24–72 hours (up to 7 business days). Click Re-check Status below to re-verify, or contact support with this reference and your MoMo Transaction ID."
+                    : "If you just approved the Mobile Money prompt, wait a few seconds and click Re-check Status. If Paystack confirms the payment while voting is open, your votes will credit automatically."}
+                </p>
+              </div>
+            )}
+
             <div className="pt-4 border-t border-[#E2E0D8] flex flex-wrap items-center justify-between gap-3 no-print">
               <Link
                 href={`/competitions/${receipt.eventSlug}`}
@@ -537,7 +592,10 @@ function VerifyReceiptContent({ initialRef }: { initialRef: string }) {
               </Link>
 
               <div className="flex flex-wrap items-center gap-2">
-                {(receipt.status === "pending" || receipt.status === "payment_initiated") && (
+                {(receipt.status === "pending" ||
+                  receipt.status === "payment_initiated" ||
+                  receipt.status === "expired" ||
+                  receipt.status === "failed") && (
                   <button
                     type="button"
                     onClick={() => void lookupReference(receipt.reference)}
