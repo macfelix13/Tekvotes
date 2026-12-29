@@ -28,6 +28,7 @@ export async function GET(req: NextRequest) {
       "id, event_id, public_code, status, contestants(display_name, profile_public_id), events!inner(id, slug, name, approval_status, publication_status, voting_status, voting_opens_at, voting_closes_at)",
     )
     .ilike("public_code", escapeIlikePattern(rawCode))
+    .eq("status", "approved")
     .eq("events.approval_status", "approved")
     .eq("events.publication_status", "published")
     .limit(5);
@@ -47,7 +48,7 @@ export async function GET(req: NextRequest) {
   const { data: catEntries } = await admin
     .from("category_entries")
     .select(
-      "id, entry_id, category_id, status, event_categories(id, name, unit_price_minor, voting_enabled, live_visibility), category_entry_tallies(total_votes)",
+      "id, entry_id, category_id, status, event_categories(id, name, unit_price_minor, voting_enabled, results_state, live_visibility, contestant_results_visible), category_entry_tallies(total_votes)",
     )
     .in("entry_id", entryIds)
     .eq("status", "active");
@@ -114,14 +115,18 @@ export async function GET(req: NextRequest) {
         name: string;
         unit_price_minor: number;
         voting_enabled: boolean;
+        results_state: string;
         live_visibility: string;
+        contestant_results_visible: boolean | null;
       }
     | {
         id: string;
         name: string;
         unit_price_minor: number;
         voting_enabled: boolean;
+        results_state: string;
         live_visibility: string;
+        contestant_results_visible: boolean | null;
       }[]
     | null;
 
@@ -155,6 +160,10 @@ export async function GET(req: NextRequest) {
 
       const votingOpen =
         ev.voting_status === "active" && withinWindow && Boolean(cat.voting_enabled);
+      const canShowRawVoteCounts =
+        (cat.results_state === "live" || cat.results_state === "final") &&
+        cat.contestant_results_visible !== false &&
+        cat.live_visibility === "counts";
 
       matches.push({
         categoryEntryId: String(ce.id),
@@ -166,7 +175,7 @@ export async function GET(req: NextRequest) {
         eventName: String(ev.name),
         categoryName: String(cat.name),
         unitPriceGhs: Number(cat.unit_price_minor) / 100,
-        votes: cat.live_visibility === "hidden" ? 0 : Number(tally?.total_votes ?? 0),
+        votes: canShowRawVoteCounts ? Number(tally?.total_votes ?? 0) : 0,
         votingOpen,
         packages: packagesByCat.get(String(cat.id)) ?? [],
       });

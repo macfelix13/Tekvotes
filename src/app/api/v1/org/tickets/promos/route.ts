@@ -29,10 +29,12 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "INVALID_ORG", message: "Invalid organization ID." }, { status: 400 });
   }
 
-  const auth = await requireApiOrgPerm(organizationId, [
-    "event.settings.manage",
-    "event.pricing.manage",
-  ]);
+  const auth = await requireApiOrgPerm(
+    organizationId,
+    ["event.settings.manage", "event.pricing.manage"],
+    undefined,
+    { anyScope: true }
+  );
   if (!auth.ok) return auth.response;
 
   const admin = createAdminClient();
@@ -46,7 +48,15 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "LOAD_FAILED", message: error.message }, { status: 500 });
   }
 
-  return NextResponse.json({ promos: data ?? [] });
+  const visiblePromos = (data ?? []).filter(
+    (p) =>
+      auth.roleCtx.hasOrgWideAccess ||
+      auth.roleCtx.hasAnyPerm(["event.settings.manage", "event.pricing.manage"], {
+        eventId: String(p.event_id),
+      })
+  );
+
+  return NextResponse.json({ promos: visiblePromos });
 }
 
 export async function POST(req: NextRequest) {
@@ -122,13 +132,25 @@ export async function PATCH(req: NextRequest) {
   }
 
   const { organizationId, promoId, active } = parsed.data;
-  const auth = await requireApiOrgPerm(organizationId, [
-    "event.settings.manage",
-    "event.pricing.manage",
-  ]);
+  const admin = createAdminClient();
+  const { data: promoRow } = await admin
+    .from("event_promo_codes")
+    .select("id, event_id")
+    .eq("id", promoId)
+    .eq("organization_id", organizationId)
+    .maybeSingle();
+
+  if (!promoRow) {
+    return NextResponse.json({ error: "NOT_FOUND", message: "Promo code not found." }, { status: 404 });
+  }
+
+  const auth = await requireApiOrgPerm(
+    organizationId,
+    ["event.settings.manage", "event.pricing.manage"],
+    { eventId: String(promoRow.event_id) }
+  );
   if (!auth.ok) return auth.response;
 
-  const admin = createAdminClient();
   const { error } = await admin
     .from("event_promo_codes")
     .update({ active })
@@ -149,13 +171,25 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ error: "INVALID_PARAMS", message: "Invalid promo or organization ID." }, { status: 400 });
   }
 
-  const auth = await requireApiOrgPerm(organizationId, [
-    "event.settings.manage",
-    "event.pricing.manage",
-  ]);
+  const admin = createAdminClient();
+  const { data: promoRow } = await admin
+    .from("event_promo_codes")
+    .select("id, event_id")
+    .eq("id", promoId)
+    .eq("organization_id", organizationId)
+    .maybeSingle();
+
+  if (!promoRow) {
+    return NextResponse.json({ error: "NOT_FOUND", message: "Promo code not found." }, { status: 404 });
+  }
+
+  const auth = await requireApiOrgPerm(
+    organizationId,
+    ["event.settings.manage", "event.pricing.manage"],
+    { eventId: String(promoRow.event_id) }
+  );
   if (!auth.ok) return auth.response;
 
-  const admin = createAdminClient();
   const { error } = await admin
     .from("event_promo_codes")
     .delete()

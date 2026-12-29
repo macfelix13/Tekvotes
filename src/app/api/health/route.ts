@@ -1,7 +1,14 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/server";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const ip = getClientIp(req);
+  const limit = await checkRateLimit(`health:ip:${ip}`, 60, 60);
+  if (!limit.allowed) {
+    return rateLimitResponse(limit.retryAfterSeconds);
+  }
+
   try {
     const admin = createAdminClient();
     const { error } = await admin.from("currencies").select("code").limit(1);
@@ -9,22 +16,22 @@ export async function GET() {
     return NextResponse.json(
       {
         status: error ? "degraded" : "ok",
-        supabase: !error,
-        paystackConfigured: Boolean(process.env.PAYSTACK_SECRET_KEY),
-        resendConfigured: Boolean(process.env.RESEND_API_KEY),
         timestamp: new Date().toISOString(),
       },
-      { status: error ? 503 : 200 }
+      {
+        status: error ? 503 : 200,
+        headers: { "Cache-Control": "no-store" },
+      }
     );
   } catch {
     return NextResponse.json(
       {
         status: "error",
-        supabase: false,
-        paystackConfigured: Boolean(process.env.PAYSTACK_SECRET_KEY),
-        resendConfigured: Boolean(process.env.RESEND_API_KEY),
       },
-      { status: 500 }
+      {
+        status: 500,
+        headers: { "Cache-Control": "no-store" },
+      }
     );
   }
 }

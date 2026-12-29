@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/server";
 import {
   extractTicketPassCode,
@@ -27,6 +28,11 @@ export async function POST(req: NextRequest) {
       { error: "UNAUTHORIZED", message: "Gate session expired. Sign in again with your Gate PIN." },
       { status: 401 }
     );
+  }
+
+  const limit = await checkRateLimit(`gate-sync:scanner:${session.scannerId}`, 30, 60);
+  if (!limit.allowed) {
+    return rateLimitResponse(limit.retryAfterSeconds, "Offline sync rate limit reached. Wait a moment and retry.");
   }
 
   const body = await req.json().catch(() => null);
@@ -108,13 +114,10 @@ export async function POST(req: NextRequest) {
   }
 
   if (syncedCount > 0) {
-    await admin
-      .from("event_gate_scanners")
-      .update({
-        scans_count: Number(scanner.scans_count ?? 0) + syncedCount,
-        last_used_at: new Date().toISOString(),
-      })
-      .eq("id", scanner.id);
+    await admin.rpc("app_increment_gate_scanner_count", {
+      p_scanner_id: scanner.id,
+      p_delta: syncedCount,
+    });
   }
 
   const [{ count: totalIssued }, { count: checkedInCount }] = await Promise.all([

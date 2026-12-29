@@ -132,6 +132,16 @@ export async function PATCH(req: NextRequest) {
     );
   }
 
+  if (pass.status === "cancelled") {
+    return NextResponse.json(
+      {
+        error: "PASS_CANCELLED",
+        message: `Ticket ${cleanCode} (${pass.holder_name}) is cancelled and cannot be checked in.`,
+      },
+      { status: 409 }
+    );
+  }
+
   if (pass.status === "checked_in") {
     return NextResponse.json(
       {
@@ -150,11 +160,18 @@ export async function PATCH(req: NextRequest) {
       checked_in_by: auth.user.id,
     })
     .eq("id", pass.id)
+    .eq("status", "valid")
     .select("id, ticket_code, holder_name, status, checked_in_at")
-    .single();
+    .maybeSingle();
 
   if (updErr) {
     return NextResponse.json({ error: "CHECKIN_FAILED", message: updErr.message }, { status: 500 });
+  }
+  if (!updated) {
+    return NextResponse.json(
+      { error: "ALREADY_CHECKED_IN", message: `Ticket ${cleanCode} was just checked in concurrently.` },
+      { status: 409 }
+    );
   }
 
   return NextResponse.json({ pass: updated });

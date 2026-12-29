@@ -16,9 +16,10 @@ const SubmitOtpSchema = z.object({
 
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req);
-  const limit = await checkRateLimit(`pay-otp:ip:${ip}`, 15, 300);
-  if (!limit.allowed) {
-    return rateLimitResponse(limit.retryAfterSeconds);
+  // Shared Ghana mobile CGNAT / auditorium Wi-Fi ceiling (paired with strict per-reference OTP cap below)
+  const ipLimit = await checkRateLimit(`pay-otp:ip:${ip}`, 120, 60);
+  if (!ipLimit.allowed) {
+    return rateLimitResponse(ipLimit.retryAfterSeconds);
   }
 
   const body = await req.json().catch(() => null);
@@ -30,6 +31,14 @@ export async function POST(req: NextRequest) {
         message: parsed.error.issues[0]?.message || "Invalid OTP input.",
       },
       { status: 400 }
+    );
+  }
+
+  const refLimit = await checkRateLimit(`pay-otp:ref:${parsed.data.reference}`, 6, 300);
+  if (!refLimit.allowed) {
+    return rateLimitResponse(
+      refLimit.retryAfterSeconds,
+      "Too many OTP attempts for this transaction. Please request a fresh payment prompt."
     );
   }
 

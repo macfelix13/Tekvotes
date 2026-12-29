@@ -72,7 +72,9 @@ export function resolveGoogleMapsConfig(params: {
     if (extractedCoords) {
       return {
         embedUrl: `https://maps.google.com/maps?q=${encodeURIComponent(extractedCoords)}&z=15&output=embed`,
-        directionsUrl: mapInput,
+        directionsUrl: isValidMapInput(mapInput)
+          ? mapInput
+          : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(extractedCoords)}`,
         hasExactPin: true,
       };
     }

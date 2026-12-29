@@ -126,13 +126,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  await admin
-    .from("event_gate_scanners")
-    .update({
-      scans_count: Number(scanner.scans_count ?? 0) + 1,
-      last_used_at: nowIso,
-    })
-    .eq("id", scanner.id);
+  await admin.rpc("app_increment_gate_scanner_count", {
+    p_scanner_id: scanner.id,
+    p_delta: 1,
+  });
 
   const [{ count: totalIssued }, { count: checkedInCount }] = await Promise.all([
     admin

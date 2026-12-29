@@ -2,6 +2,7 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/server";
 import { sendTicketPassSms, sendVoteReceiptSms } from "@/lib/sms";
 import { isWebPushConfigured, sendPushToUserByEmailOrId } from "@/lib/push";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 const PAYSTACK_API_BASE = "https://api.paystack.co";
 
@@ -373,6 +374,10 @@ export async function sendTicketPassesEmail(
   const pushEnabled = isWebPushConfigured();
   if (!resendKey && !arkeselKey && !pushEnabled) return;
 
+  // Atomic cross-instance dedupe so concurrent webhook + /verify calls never double-send SMS/email/push
+  const notifyOnce = await checkRateLimit(`notify:ticket:${reference.toUpperCase()}`, 1, 86400);
+  if (!notifyOnce.allowed) return;
+
   const [{ data: orderRow }, { data: passRows }] = await Promise.all([
     supabase
       .from("ticket_orders")
@@ -558,6 +563,10 @@ async function sendVoterReceiptEmail(
   const arkeselKey = process.env.ARKESEL_API_KEY;
   const pushEnabled = isWebPushConfigured();
   if (!resendKey && !arkeselKey && !pushEnabled) return;
+
+  // Atomic cross-instance dedupe so concurrent webhook + /verify calls never double-send SMS/email/push
+  const notifyOnce = await checkRateLimit(`notify:vote:${reference.toUpperCase()}`, 1, 86400);
+  if (!notifyOnce.allowed) return;
 
   const [{ data: orderRow }, { data: receiptData }] = await Promise.all([
     supabase

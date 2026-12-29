@@ -15,6 +15,9 @@ export async function POST(
   context: { params: Promise<{ id: string }> },
 ) {
   const { id } = await context.params;
+  if (!z.string().uuid().safeParse(id).success) {
+    return NextResponse.json({ error: "INVALID_ID", message: "Invalid nomination ID." }, { status: 400 });
+  }
   const body = await req.json().catch(() => null);
   const parsed = DecisionSchema.safeParse(body);
   if (!parsed.success) {
@@ -27,7 +30,7 @@ export async function POST(
   const admin = createAdminClient();
   const { data: nom } = await admin
     .from("event_nominations")
-    .select("id, organization_id, status")
+    .select("id, organization_id, event_id, status")
     .eq("id", id)
     .maybeSingle();
 
@@ -35,7 +38,11 @@ export async function POST(
     return NextResponse.json({ error: "NOT_FOUND", message: "Nomination not found." }, { status: 404 });
   }
 
-  const auth = await requireApiOrgPerm(String(nom.organization_id), "contestant.manage");
+  const auth = await requireApiOrgPerm(
+    String(nom.organization_id),
+    ["event.contestants.manage", "event.contestants.register"],
+    { eventId: String(nom.event_id) },
+  );
   if (!auth.ok) return auth.response;
 
   if (nom.status !== "pending") {

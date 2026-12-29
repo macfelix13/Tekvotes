@@ -164,7 +164,7 @@ export async function POST(req: NextRequest) {
     const surchargeMinor = calculateProcessingFeeMinor(baseAmountMinor);
     const totalAmountMinor = baseAmountMinor + surchargeMinor;
     const reference = generateTicketOrderRef();
-    const cleanEmail = buyerEmail?.trim() || null;
+    const cleanEmail = cleanBuyerEmail;
 
     const { data: order, error: insErr } = await admin
       .from("ticket_orders")
@@ -204,8 +204,22 @@ export async function POST(req: NextRequest) {
         p_raw_verification: { promoCode: appliedPromoCode, discountMinor },
       });
       if (freeErr) {
+        await admin.from("ticket_orders").update({ status: "cancelled" }).eq("id", order.id);
+        const errMsg = freeErr.message || "";
+        if (errMsg.includes("SOLD_OUT")) {
+          return NextResponse.json(
+            { error: "SOLD_OUT", message: "This ticket tier just sold out." },
+            { status: 409 },
+          );
+        }
+        if (errMsg.includes("PROMO_EXHAUSTED")) {
+          return NextResponse.json(
+            { error: "PROMO_EXHAUSTED", message: "This promo code just reached its maximum usage limit." },
+            { status: 409 },
+          );
+        }
         return NextResponse.json(
-          { error: "PROMO_FULFILL_FAILED", message: freeErr.message || "Could not issue complimentary promo ticket." },
+          { error: "PROMO_FULFILL_FAILED", message: "Could not issue complimentary promo ticket." },
           { status: 500 },
         );
       }
