@@ -4,13 +4,43 @@ import { getUserAccess } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { sanitizeRelativeRedirect } from "@/lib/security";
 
+function resolveSafeOrigin(request: NextRequest): string {
+  const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim().toLowerCase();
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() || "https";
+  if (
+    forwardedHost &&
+    (forwardedHost === "tekvotes.com" || forwardedHost === "www.tekvotes.com")
+  ) {
+    return `${forwardedProto}://${forwardedHost}`;
+  }
+  return request.nextUrl.origin;
+}
+
 export async function GET(request: NextRequest) {
   const url = request.nextUrl;
+  const origin = resolveSafeOrigin(request);
   const code = url.searchParams.get("code");
   const tokenHash = url.searchParams.get("token_hash");
   const type = url.searchParams.get("type") as EmailOtpType | null;
-  const rawNext = url.searchParams.get("next");
+  const cookieNext = request.cookies.get("tv_oauth_next")?.value;
+  const decodedCookieNext = cookieNext
+    ? (() => {
+        try {
+          return decodeURIComponent(cookieNext);
+        } catch {
+          return null;
+        }
+      })()
+    : null;
+  const rawNext = url.searchParams.get("next") || decodedCookieNext;
   const nextPath = sanitizeRelativeRedirect(rawNext, "/org");
+
+  const clearNextCookie = (res: NextResponse) => {
+    if (cookieNext) {
+      res.cookies.set("tv_oauth_next", "", { path: "/", maxAge: 0 });
+    }
+    return res;
+  };
 
   const supabase = await createClient();
 
@@ -25,7 +55,7 @@ export async function GET(request: NextRequest) {
           if (access?.isSuperAdmin) target = "/admin";
         }
       }
-      return NextResponse.redirect(new URL(target, url.origin));
+      return clearNextCookie(NextResponse.redirect(new URL(target, origin)));
     }
   }
 
@@ -35,12 +65,12 @@ export async function GET(request: NextRequest) {
       type,
     });
     if (!error) {
-      return NextResponse.redirect(new URL(nextPath, url.origin));
+      return clearNextCookie(NextResponse.redirect(new URL(nextPath, origin)));
     }
   }
 
-  const loginUrl = new URL("/auth/login", url.origin);
+  const loginUrl = new URL("/auth/login", origin);
   loginUrl.searchParams.set("redirectTo", nextPath);
   loginUrl.searchParams.set("error", "auth_callback_failed");
-  return NextResponse.redirect(loginUrl);
+  return clearNextCookie(NextResponse.redirect(loginUrl));
 }

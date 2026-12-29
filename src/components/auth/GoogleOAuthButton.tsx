@@ -19,7 +19,12 @@ export function GoogleOAuthButton({
     setBusy(true);
     try {
       const supabase = createClient();
-      const callbackUrl = `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
+      const safeNext =
+        nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/org";
+      const secureFlag = window.location.protocol === "https:" ? "; Secure" : "";
+      document.cookie = `tv_oauth_next=${encodeURIComponent(safeNext)}; Path=/; Max-Age=600; SameSite=Lax${secureFlag}`;
+
+      const callbackUrl = `${window.location.origin}/auth/callback`;
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
