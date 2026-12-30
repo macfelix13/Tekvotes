@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { PageViewTracker } from "@/components/analytics/PageViewTracker";
 import { CookieNotice } from "@/components/legal/CookieNotice";
 import { PwaClient } from "@/components/pwa/PwaClient";
@@ -99,6 +100,7 @@ export default function RootLayout({
         <CookieNotice />
         <PageViewTracker />
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
