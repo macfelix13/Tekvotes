@@ -1,4 +1,5 @@
 import * as webpush from "web-push";
+import { escapeIlikePattern } from "@/lib/security";
 import { createAdminClient } from "@/lib/supabase/server";
 
 export interface WebPushPayload {
@@ -164,7 +165,7 @@ export async function sendPushToUserByEmailOrId(
     const { data: prof } = await admin
       .from("profiles")
       .select("id")
-      .ilike("email", identity.email.trim())
+      .ilike("email", escapeIlikePattern(identity.email.trim()))
       .maybeSingle();
     if (prof?.id) {
       resolvedUserId = String(prof.id);

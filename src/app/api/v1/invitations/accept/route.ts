@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
-import { validateStrongPassword } from "@/lib/security";
+import { escapeIlikePattern, validateStrongPassword } from "@/lib/security";
 import { createAdminClient } from "@/lib/supabase/server";
 
 const AcceptBodySchema = z.object({
@@ -43,7 +43,7 @@ export async function GET(req: NextRequest) {
   const { data: existingProfile } = await admin
     .from("profiles")
     .select("id")
-    .ilike("email", String(inv.email))
+    .ilike("email", escapeIlikePattern(String(inv.email)))
     .maybeSingle();
 
   type OrgEmbed = { name: string; slug: string } | { name: string; slug: string }[] | null;
@@ -162,7 +162,7 @@ export async function POST(req: NextRequest) {
     const { data: existingProfile } = await admin
       .from("profiles")
       .select("id")
-      .ilike("email", invitedEmail)
+      .ilike("email", escapeIlikePattern(invitedEmail))
       .maybeSingle();
 
     if (existingProfile) {
