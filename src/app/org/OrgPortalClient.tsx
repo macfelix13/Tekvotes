@@ -1186,6 +1186,16 @@ export function OrgPortalClient({
                                     </button>
                                   </>
                                 ) : null}
+                                {canViewFinance ? (
+                                  <a
+                                    href={`/api/v1/org/events/${ev.id}/audit-pdf`}
+                                    download
+                                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#E2E0D8] bg-white text-[#11131C] text-xs font-bold hover:border-[#2E269E] hover:text-[#2E269E]"
+                                    title="Download Post-Event Audit PDF Report"
+                                  >
+                                    <Download className="w-3 h-3" /> Audit PDF
+                                  </a>
+                                ) : null}
                                 {canSubmitForApproval &&
                                   (ev.approvalStatus === "not_submitted" ||
                                     ev.approvalStatus === "rejected") && (

@@ -971,6 +971,14 @@ export function AdminConsoleClient({
                                 >
                                   <Pencil className="w-3 h-3" /> Edit
                                 </button>
+                                <a
+                                  href={`/api/v1/org/events/${ef.id}/audit-pdf`}
+                                  download
+                                  className="px-2.5 py-1 rounded-lg border border-[#E2E0D8] bg-white text-[#11131C] font-bold hover:border-[#2E269E] hover:text-[#2E269E] inline-flex items-center gap-1"
+                                  title="Download Post-Event Audit PDF Report"
+                                >
+                                  <Download className="w-3 h-3" /> PDF
+                                </a>
                                 {ef.approvalStatus !== "approved" ? (
                                   <button
                                     type="button"
