@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["lhr1"],
   "functions": {
     "src/app/api/schedules/supabase-keepalive/route.ts": {
       "experimentalTriggers": [

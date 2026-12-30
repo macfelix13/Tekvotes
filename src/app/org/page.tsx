@@ -33,7 +33,11 @@ import { Building2 } from "lucide-react";
 export default async function OrganiserPortalPage({
   searchParams,
 }: {
-  searchParams: Promise<{ orgId?: string; tab?: string; nominationId?: string }>;
+  searchParams: Promise<{
+    orgId?: string;
+    tab?: string;
+    nominationId?: string;
+  }>;
 }) {
   await connection();
   const params = await searchParams;
@@ -239,21 +243,25 @@ export default async function OrganiserPortalPage({
       organizationId: activeOrg.id,
       actorId: user.id,
     });
-    const [refreshedEvents, refreshedFunds, refreshedOrgFund] = await Promise.all([
-      admin
-        .from("events")
-        .select(
-          "id, slug, public_code, name, description, venue, event_date, event_type, approval_status, voting_status, voting_opens_at, voting_closes_at, nominations_enabled, currency",
-        )
-        .eq("organization_id", activeOrg.id)
-        .order("created_at", { ascending: false }),
-      admin.from("v_event_funds").select("*").eq("organization_id", activeOrg.id),
-      admin
-        .from("v_org_funds")
-        .select("*")
-        .eq("organization_id", activeOrg.id)
-        .maybeSingle(),
-    ]);
+    const [refreshedEvents, refreshedFunds, refreshedOrgFund] =
+      await Promise.all([
+        admin
+          .from("events")
+          .select(
+            "id, slug, public_code, name, description, venue, event_date, event_type, approval_status, voting_status, voting_opens_at, voting_closes_at, nominations_enabled, currency",
+          )
+          .eq("organization_id", activeOrg.id)
+          .order("created_at", { ascending: false }),
+        admin
+          .from("v_event_funds")
+          .select("*")
+          .eq("organization_id", activeOrg.id),
+        admin
+          .from("v_org_funds")
+          .select("*")
+          .eq("organization_id", activeOrg.id)
+          .maybeSingle(),
+      ]);
     if (refreshedEvents.data) evRows = refreshedEvents.data;
     if (refreshedFunds.data) fundRows = refreshedFunds.data;
     if (refreshedOrgFund.data) orgFundRow = refreshedOrgFund.data;

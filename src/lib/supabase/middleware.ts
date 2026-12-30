@@ -89,7 +89,20 @@ export async function updateSession(request: NextRequest) {
     );
   }
 
-  // Fast-path 2: Visitors without a Supabase session cookie for this portal scope
+  // Fast-path 2: Public pages do not need a blocking Supabase Auth round-trip in middleware
+  const requiresAuthCheck =
+    isProtectedPortalPath(pathname) ||
+    pathname.startsWith("/api/") ||
+    pathname.startsWith("/auth/");
+
+  if (!requiresAuthCheck) {
+    return applyNoStoreHeaders(
+      NextResponse.next({ request: { headers: requestHeaders } }),
+      pathname
+    );
+  }
+
+  // Fast-path 3: Visitors without a Supabase session cookie for this portal scope
   const hasScopedCookie = hasScopedSessionCookie(request.cookies.getAll(), portalScope);
 
   if (!hasScopedCookie) {
