@@ -23,13 +23,14 @@ Unlike ad-hoc voting forms or generic ticketing tools, TekVotes combines Paystac
 
 ## Operating Context
 
-- **Public discovery & checkout:** `/` (home), `/competitions`, `/competitions/[slug]`, `/competitions/[slug]/contestants/[code]`, `/tickets`, `/tickets/[slug]`, `/organisers/[slug]`, `/verify`, `/me`, `/pricing`, `/apply`, `/contact`, `/terms`.
-- **Operational portals:** `/org` (organiser workspace with RBAC delegation), `/judge` (adjudicator ballot), `/gate` (QR ticket scanner), `/admin` (Super Admin governance, audit log, settlements, refunds), `/auth/login`, `/invite/[token]`.
-- **Payments & offline:** Paystack Ghana (GHS, 1.95% MoMo surcharge transparency), Paystack webhook fulfillment, USSD webhook (`/api/v1/webhooks/ussd`).
+- **Public discovery & checkout:** `/` (home & quick-code vote), `/competitions`, `/competitions/[slug]`, `/tickets`, `/tickets/[slug]`, `/organisers/[slug]`, `/nominate`, `/verify`, `/me`, `/pricing`, `/apply`, `/contact`, `/terms`, `/privacy`.
+- **Operational portals:** `/org` (organiser workspace with RBAC delegation, promo codes, analytics, and audit PDF reports), `/judge` (adjudicator ballot), `/gate` (single-use QR ticket scanner), `/admin` (Super Admin governance, TrustShield & ThreatShield, Analytics & Speed Insights, audit log, backups, settlements, refunds), `/auth/login`, `/invite/[token]`.
+- **Payments, notifications & offline:** Paystack Ghana (GHS, 1.95% processing/handling fee transparency, promo codes), Paystack webhook & verification, USSD webhook (`/api/v1/webhooks/ussd`), Web Push notifications (`public/sw.js`), Resend email + SMS + PDF receipts, and Google Maps venue embeds.
 
 ## Capabilities and Constraints
 
-- Next.js 16 App Router, React 19, Tailwind CSS v4, Supabase (Auth, Postgres, Storage, RLS), Paystack Ghana.
+- Next.js 16 App Router, React 19, Tailwind CSS v4, Supabase (Auth, Postgres, Storage, RLS), Paystack Ghana, Vercel Analytics & Speed Insights (`lhr1` region).
+- Portal-scoped session isolation (`/admin`, `/judge`, `/gate`, and `/org`/public) so multiple roles can operate independently on the same device without overwriting sessions or caching stale HTML.
 - All existing routes, API endpoints, Paystack/MoMo/USSD flows, RBAC guards, and live database loaders must remain intact.
 - Mobile performance and readability on low-end Android screens and varying daylight/indoor lighting are essential.
 
