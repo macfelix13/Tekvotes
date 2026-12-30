@@ -675,22 +675,32 @@ function EventClientInner({
                               </div>
                             </div>
                             <div className="text-right">
-                              {c.officialResult ? (
-                                <>
-                                  <span className="font-heading font-extrabold text-[#2E269E] text-base block">
-                                    {c.officialResult.finalScore.toFixed(2)} pts
-                                  </span>
-                                  <span className="text-[11px] font-medium text-[#575B70]">
-                                    Public{" "}
-                                    {c.officialResult.publicVoteScore.toFixed(
-                                      1,
-                                    )}{" "}
-                                    · Judge{" "}
-                                    {c.officialResult.judgeScore.toFixed(1)} (
-                                    {(c.votes ?? 0).toLocaleString()} votes)
-                                  </span>
-                                </>
-                              ) : cat.liveVisibility === "ranks_only" ? (
+                              {c.officialResult ? (() => {
+                                const hasJudgeScores = rows.some(
+                                  (entry) => (entry.officialResult?.judgeScore ?? 0) > 0,
+                                );
+                                const displayPts = hasJudgeScores
+                                  ? c.officialResult.finalScore
+                                  : c.officialResult.publicVoteScore;
+                                return (
+                                  <>
+                                    <span className="font-heading font-extrabold text-[#2E269E] text-base block">
+                                      {displayPts.toFixed(2)} pts
+                                    </span>
+                                    <span className="text-[11px] font-medium text-[#575B70]">
+                                      Public{" "}
+                                      {c.officialResult.publicVoteScore.toFixed(
+                                        1,
+                                      )}{" "}
+                                      ·{" "}
+                                      {hasJudgeScores
+                                        ? `Judge ${c.officialResult.judgeScore.toFixed(1)}`
+                                        : "Judge Pending"}{" "}
+                                      ({(c.votes ?? 0).toLocaleString()} votes)
+                                    </span>
+                                  </>
+                                );
+                              })() : cat.liveVisibility === "ranks_only" ? (
                                 <span className="text-xs font-bold text-[#2E269E]">
                                   Rank #{index + 1}
                                 </span>
