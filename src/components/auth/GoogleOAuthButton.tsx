@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { resolvePortalScopeFromPath } from "@/lib/supabase/portal-scope";
 
 export function GoogleOAuthButton({
   nextPath,
@@ -18,9 +19,9 @@ export function GoogleOAuthButton({
   const handleGoogleSignIn = async () => {
     setBusy(true);
     try {
-      const supabase = createClient();
       const safeNext =
         nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/org";
+      const supabase = createClient(resolvePortalScopeFromPath(safeNext));
       const secureFlag = window.location.protocol === "https:" ? "; Secure" : "";
       document.cookie = `tv_oauth_next=${encodeURIComponent(safeNext)}; Path=/; Max-Age=600; SameSite=Lax${secureFlag}`;
 

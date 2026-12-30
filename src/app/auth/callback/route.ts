@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { getUserAccess } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { resolvePortalScopeFromPath } from "@/lib/supabase/portal-scope";
 import { sanitizeRelativeRedirect } from "@/lib/security";
 
 function resolveSafeOrigin(request: NextRequest): string {
@@ -42,7 +43,8 @@ export async function GET(request: NextRequest) {
     return res;
   };
 
-  const supabase = await createClient();
+  const portalScope = resolvePortalScopeFromPath(nextPath);
+  const supabase = await createClient(portalScope);
 
   if (code) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
@@ -52,7 +54,16 @@ export async function GET(request: NextRequest) {
         const userId = data.user?.id;
         if (userId) {
           const access = await getUserAccess(userId).catch(() => null);
-          if (access?.isSuperAdmin) target = "/admin";
+          if (access?.isSuperAdmin && access.organizations.length === 0) {
+            target = "/admin";
+            if (portalScope !== "admin" && data.session) {
+              const adminScoped = await createClient("admin");
+              await adminScoped.auth.setSession({
+                access_token: data.session.access_token,
+                refresh_token: data.session.refresh_token,
+              });
+            }
+          }
         }
       }
       return clearNextCookie(NextResponse.redirect(new URL(target, origin)));

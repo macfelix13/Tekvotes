@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Navbar } from "@/components/navigation/Navbar";
 import { GoogleOAuthButton } from "@/components/auth/GoogleOAuthButton";
 import { createClient } from "@/lib/supabase/client";
+import { resolvePortalScopeFromPath } from "@/lib/supabase/portal-scope";
 import {
   ShieldCheck,
   Lock,
@@ -67,7 +68,7 @@ function LoginFormContent() {
 
     setLoading(true);
     try {
-      const supabase = createClient();
+      const supabase = createClient(resolvePortalScopeFromPath(redirectTo));
 
       if (mode === "magic" || mode === "reset") {
         const res = await fetch("/api/auth/send-link", {

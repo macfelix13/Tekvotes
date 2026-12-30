@@ -50,13 +50,16 @@ export function PortalSecurityButton({
 
   const performLocalSignOut = useCallback(
     async (reason?: string) => {
+      const currentPath = typeof window !== "undefined" ? window.location.pathname : "/org";
       await fetch("/api/auth/signout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ scope: "local" }),
+        body: JSON.stringify({ scope: "local", portalPath: currentPath }),
       }).catch(() => null);
-      const target = reason ? `/auth/login?reason=${encodeURIComponent(reason)}` : "/auth/login";
-      router.push(target);
+      const loginUrl = new URL("/auth/login", window.location.origin);
+      loginUrl.searchParams.set("redirectTo", currentPath);
+      if (reason) loginUrl.searchParams.set("reason", reason);
+      router.push(`${loginUrl.pathname}${loginUrl.search}`);
       router.refresh();
     },
     [router],

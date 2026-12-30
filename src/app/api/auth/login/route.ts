@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { resolvePortalScopeFromPath } from "@/lib/supabase/portal-scope";
 import { getUserAccess } from "@/lib/auth";
 import { checkBotProtection } from "@/lib/bot-protection";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
@@ -74,7 +75,8 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const supabase = await createClient();
+  const requestedScope = resolvePortalScopeFromPath(parsed.data.redirectTo);
+  const supabase = await createClient(requestedScope);
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password: parsed.data.password,
@@ -97,8 +99,15 @@ export async function POST(req: NextRequest) {
   if (!parsed.data.redirectTo) {
     try {
       const access = await getUserAccess(data.user.id);
-      if (access.isSuperAdmin) {
+      if (access.isSuperAdmin && access.organizations.length === 0) {
         target = "/admin";
+        if (data.session) {
+          const adminScoped = await createClient("admin");
+          await adminScoped.auth.setSession({
+            access_token: data.session.access_token,
+            refresh_token: data.session.refresh_token,
+          });
+        }
       } else if (access.organizations.length > 0) {
         target = "/org";
       }

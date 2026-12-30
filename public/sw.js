@@ -1,4 +1,4 @@
-const CACHE_VERSION = "tekvotes-pwa-v3";
+const CACHE_VERSION = "tekvotes-pwa-v4";
 const OFFLINE_URL = "/offline";
 const PRECACHE_ASSETS = [
   OFFLINE_URL,
@@ -43,26 +43,22 @@ self.addEventListener("fetch", (event) => {
     url.pathname.startsWith("/auth/") ||
     url.pathname.startsWith("/admin") ||
     url.pathname.startsWith("/org") ||
-    url.pathname.startsWith("/judge")
+    url.pathname.startsWith("/judge") ||
+    url.pathname.startsWith("/gate") ||
+    url.pathname.startsWith("/me") ||
+    url.pathname.startsWith("/vote")
   ) {
     return;
   }
 
-  // Navigation requests: network-first, fallback to cache or /offline
+  // Navigation requests: network-only so user/session HTML is never shared across tabs/PWA,
+  // falling back to /offline when disconnected.
   if (req.mode === "navigate") {
     event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_VERSION).then((c) => c.put(req, copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(async () => {
-          const cached = await caches.match(req);
-          return cached || caches.match(OFFLINE_URL);
-        })
+      fetch(req).catch(async () => {
+        const offlinePage = await caches.match(OFFLINE_URL);
+        return offlinePage || Response.error();
+      })
     );
     return;
   }

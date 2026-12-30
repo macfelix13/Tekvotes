@@ -1,13 +1,24 @@
 import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import {
+  AUTH_SCOPE_HEADER,
+  getCookieOptionsForScope,
+  type AuthPortalScope,
+} from "@/lib/supabase/portal-scope";
 
-export async function createClient() {
-  const cookieStore = await cookies();
+export async function createClient(explicitScope?: AuthPortalScope) {
+  const [cookieStore, headerStore] = await Promise.all([cookies(), headers()]);
+  const headerScope = headerStore.get(AUTH_SCOPE_HEADER);
+  const scope: AuthPortalScope =
+    explicitScope ??
+    (headerScope === "admin" || headerScope === "judge" ? headerScope : "default");
+  const cookieOptions = getCookieOptionsForScope(scope);
 
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      cookieOptions,
       cookies: {
         getAll() {
           return cookieStore.getAll();

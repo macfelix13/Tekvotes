@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 import type { User } from "@supabase/supabase-js";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
+import type { AuthPortalScope } from "@/lib/supabase/portal-scope";
 
 export interface OrgMembership {
   id: string;
@@ -38,8 +39,8 @@ export async function getMfaAssuranceStatus(): Promise<MfaAssuranceStatus> {
   }
 }
 
-export async function getCurrentUser(): Promise<User | null> {
-  const supabase = await createClient();
+export async function getCurrentUser(scope?: AuthPortalScope): Promise<User | null> {
+  const supabase = await createClient(scope);
   const {
     data: { user },
   } = await supabase.auth.getUser();

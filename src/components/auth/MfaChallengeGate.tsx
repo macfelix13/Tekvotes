@@ -61,12 +61,13 @@ export function MfaChallengeGate({
   };
 
   const handleSignOut = async () => {
+    const currentPath = typeof window !== "undefined" ? window.location.pathname : "/org";
     await fetch("/api/auth/signout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ scope: "local" }),
+      body: JSON.stringify({ scope: "local", portalPath: currentPath }),
     }).catch(() => null);
-    router.push("/auth/login");
+    router.push(`/auth/login?redirectTo=${encodeURIComponent(currentPath)}`);
     router.refresh();
   };
 

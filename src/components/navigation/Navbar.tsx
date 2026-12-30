@@ -134,7 +134,10 @@ export function Navbar() {
         return;
       }
       try {
-        const res = await fetch("/api/auth/landing", { cache: "no-store" });
+        const res = await fetch(
+          `/api/auth/landing?portalPath=${encodeURIComponent(pathname)}`,
+          { cache: "no-store" }
+        );
         if (!res.ok) return;
         const data = await res.json();
         if (!active) return;
@@ -165,7 +168,7 @@ export function Navbar() {
       active = false;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -191,14 +194,18 @@ export function Navbar() {
     setSigningOut(true);
     try {
       const supabase = createClient();
-      await supabase.auth.signOut();
-      await fetch("/api/auth/signout", { method: "POST" });
+      await supabase.auth.signOut({ scope: "local" });
+      await fetch("/api/auth/signout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ scope: "local", portalPath: pathname }),
+      });
       setUserEmail(null);
       setIsSuperAdmin(false);
       setWorkspaceHref("/org");
       setMobileOpen(false);
       setOpenMenu(null);
-      router.push("/auth/login");
+      router.push(`/auth/login?redirectTo=${encodeURIComponent(pathname)}`);
       router.refresh();
     } finally {
       setSigningOut(false);
