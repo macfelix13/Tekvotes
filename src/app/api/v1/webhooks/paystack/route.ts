@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "node:crypto";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { recordThreatEvent } from "@/lib/security-shield";
 import { createAdminClient } from "@/lib/supabase/server";
 import { fulfillPaystackOrderByReference, verifyPaystackSignature } from "@/lib/paystack";
 
@@ -11,6 +13,18 @@ export async function POST(req: NextRequest) {
 
   try {
     if (!verifyPaystackSignature(rawBody, signature)) {
+      const ip = getClientIp(req);
+      const spoofCount = await checkRateLimit(`paystack-spoof:ip:${ip}`, 2, 600);
+      await recordThreatEvent({
+        eventKind: "webhook_signature_spoof",
+        severity: "critical",
+        route: "/api/v1/webhooks/paystack",
+        ip,
+        targetType: !spoofCount.allowed && ip !== "unknown" ? "ip" : undefined,
+        targetValue: !spoofCount.allowed && ip !== "unknown" ? ip : undefined,
+        autoBlockHours: !spoofCount.allowed ? 24 : undefined,
+        autoBlockReason: "Repeated invalid Paystack webhook signatures",
+      });
       return NextResponse.json({ error: "INVALID_PAYSTACK_SIGNATURE" }, { status: 401 });
     }
   } catch (err) {

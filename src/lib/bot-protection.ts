@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getClientIp } from "@/lib/rate-limit";
+import { recordThreatEvent } from "@/lib/security-shield";
 
 export interface BotCheckResult {
   blocked: boolean;
@@ -14,7 +16,21 @@ export async function checkBotProtection(
   req: NextRequest,
   honeypotValue?: unknown
 ): Promise<BotCheckResult> {
+  const ip = getClientIp(req);
+  const route = req.nextUrl?.pathname || "unknown";
+
   if (typeof honeypotValue === "string" && honeypotValue.trim().length > 0) {
+    await recordThreatEvent({
+      eventKind: "honeypot_bot",
+      severity: "high",
+      route,
+      ip,
+      targetType: ip !== "unknown" ? "ip" : undefined,
+      targetValue: ip !== "unknown" ? ip : undefined,
+      autoBlockHours: 2,
+      autoBlockReason: "Automated honeypot field triggered",
+    });
+
     return {
       blocked: true,
       response: NextResponse.json(
@@ -29,6 +45,17 @@ export async function checkBotProtection(
 
   const secFetchSite = req.headers.get("sec-fetch-site");
   if (secFetchSite === "cross-site") {
+    await recordThreatEvent({
+      eventKind: "cross_site_csrf",
+      severity: "high",
+      route,
+      ip,
+      targetType: ip !== "unknown" ? "ip" : undefined,
+      targetValue: ip !== "unknown" ? ip : undefined,
+      autoBlockHours: 1,
+      autoBlockReason: "Cross-site POST request blocked",
+    });
+
     return {
       blocked: true,
       response: NextResponse.json(

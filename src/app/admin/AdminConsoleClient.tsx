@@ -17,6 +17,7 @@ import {
 } from "@/components/admin/EventProfileModal";
 import { AdminCmsPanel } from "@/components/admin/AdminCmsPanel";
 import { AdminPushBroadcastPanel } from "@/components/admin/AdminPushBroadcastPanel";
+import { AdminSecurityShieldPanel } from "@/components/admin/AdminSecurityShieldPanel";
 import { AdminAuditLogPanel, type AdminAuditLogRow } from "@/components/admin/AdminAuditLogPanel";
 import { AnalyticsDashboard } from "@/components/analytics/AnalyticsDashboard";
 import type { AnalyticsPayload } from "@/lib/analytics";
@@ -48,6 +49,7 @@ import {
   Ticket,
   Trash2,
   ScrollText,
+  ShieldAlert,
 } from "lucide-react";
 
 export interface AdminEventFundRow {
@@ -280,7 +282,7 @@ export function AdminConsoleClient({
 }: AdminConsoleProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<
-    "treasury" | "analytics" | "tickets" | "contestants" | "orgs" | "nominations" | "approvals" | "refunds" | "audit" | "cms"
+    "treasury" | "analytics" | "tickets" | "contestants" | "orgs" | "nominations" | "approvals" | "refunds" | "audit" | "security" | "cms"
   >("treasury");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
@@ -781,6 +783,11 @@ export function AdminConsoleClient({
                       id: "audit",
                       label: `Audit Trail (${auditLogs.length})`,
                       Icon: ScrollText,
+                    },
+                    {
+                      id: "security",
+                      label: "Security · Shields",
+                      Icon: ShieldAlert,
                     },
                     {
                       id: "cms",
@@ -2225,6 +2232,8 @@ export function AdminConsoleClient({
           )}
 
           {activeTab === "audit" && <AdminAuditLogPanel logs={auditLogs} />}
+
+          {activeTab === "security" && <AdminSecurityShieldPanel onNotice={setNotice} />}
 
           {activeTab === "cms" && (
             <div className="space-y-6">

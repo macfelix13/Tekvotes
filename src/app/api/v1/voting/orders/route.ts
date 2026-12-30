@@ -13,6 +13,7 @@ import {
   toLocalGhanaPhone,
 } from "@/lib/phone";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import { checkRequestBlocklist, recordThreatEvent } from "@/lib/security-shield";
 import { calculateProcessingFeeMinor } from "@/lib/pricing";
 import { withIdempotency } from "@/lib/idempotency";
 import { getCanonicalAppOrigin } from "@/lib/security";
@@ -124,8 +125,23 @@ export async function POST(req: NextRequest) {
     }
 
     const contactKey = phoneE164 || cleanEmail!;
+    const blockedResp = await checkRequestBlocklist(req, {
+      phone: phoneE164,
+      email: cleanEmail,
+    });
+    if (blockedResp) return blockedResp;
+
     const contactLimit = await checkRateLimit(`checkout:contact:${contactKey}`, 10, 60);
     if (!contactLimit.allowed) {
+      await recordThreatEvent({
+        eventKind: "velocity_anomaly",
+        severity: "medium",
+        route: "/api/v1/voting/orders",
+        ip,
+        targetType: phoneE164 ? "phone" : "email",
+        targetValue: contactKey,
+        details: { categoryEntryId },
+      });
       return rateLimitResponse(
         contactLimit.retryAfterSeconds,
         "Too many payment prompts requested for this phone/email. Please wait a minute and try again.",

@@ -17,6 +17,7 @@ import {
   toLocalGhanaPhone,
 } from "@/lib/phone";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import { checkRequestBlocklist, recordThreatEvent } from "@/lib/security-shield";
 import { withIdempotency } from "@/lib/idempotency";
 import { getCanonicalAppOrigin } from "@/lib/security";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -91,8 +92,23 @@ export async function POST(req: NextRequest) {
     }
 
     const contactKey = phoneE164 || cleanBuyerEmail!;
+    const blockedResp = await checkRequestBlocklist(req, {
+      phone: phoneE164,
+      email: cleanBuyerEmail,
+    });
+    if (blockedResp) return blockedResp;
+
     const contactLimit = await checkRateLimit(`checkout:contact:${contactKey}`, 10, 60);
     if (!contactLimit.allowed) {
+      await recordThreatEvent({
+        eventKind: "velocity_anomaly",
+        severity: "medium",
+        route: "/api/v1/tickets/orders",
+        ip,
+        targetType: phoneE164 ? "phone" : "email",
+        targetValue: contactKey,
+        details: { tierId, quantity },
+      });
       return rateLimitResponse(
         contactLimit.retryAfterSeconds,
         "Too many ticket payment prompts requested for this phone/email. Please wait a minute and try again.",

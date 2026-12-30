@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { checkBotProtection } from "@/lib/bot-protection";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import { checkRequestBlocklist, recordThreatEvent } from "@/lib/security-shield";
 import { safeCompareStrings, verifySecretScrypt } from "@/lib/security";
 import { createAdminClient } from "@/lib/supabase/server";
 import {
@@ -109,8 +110,21 @@ export async function POST(req: NextRequest) {
   if (bot.blocked && bot.response) return bot.response;
 
   const ip = getClientIp(req);
+  const blockedResp = await checkRequestBlocklist(req);
+  if (blockedResp) return blockedResp;
+
   const ipLimit = await checkRateLimit(`gate-login:ip:${ip}`, 8, 900);
   if (!ipLimit.allowed) {
+    await recordThreatEvent({
+      eventKind: "gate_pin_bruteforce",
+      severity: "high",
+      route: "/api/v1/gate/session",
+      ip,
+      targetType: ip !== "unknown" ? "ip" : undefined,
+      targetValue: ip !== "unknown" ? ip : undefined,
+      autoBlockHours: 2,
+      autoBlockReason: "Repeated failed Gate PIN attempts",
+    });
     return rateLimitResponse(
       ipLimit.retryAfterSeconds,
       "Too many gate sign-in attempts. Please wait 15 minutes and try again."

@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getUserAccess } from "@/lib/auth";
 import { checkBotProtection } from "@/lib/bot-protection";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import { checkRequestBlocklist, recordThreatEvent } from "@/lib/security-shield";
 import { sanitizeRelativeRedirect } from "@/lib/security";
 
 const LoginBodySchema = z
@@ -34,18 +35,39 @@ export async function POST(req: NextRequest) {
   const email = parsed.data.email.toLowerCase();
   const ip = getClientIp(req);
 
+  const blockedResp = await checkRequestBlocklist(req, { email });
+  if (blockedResp) return blockedResp;
+
   const [ipLimit, emailLimit] = await Promise.all([
     checkRateLimit(`login:ip:${ip}`, 10, 900),
     checkRateLimit(`login:email:${email}`, 5, 900),
   ]);
 
   if (!ipLimit.allowed) {
+    await recordThreatEvent({
+      eventKind: "auth_bruteforce",
+      severity: "high",
+      route: "/api/auth/login",
+      ip,
+      targetType: ip !== "unknown" ? "ip" : undefined,
+      targetValue: ip !== "unknown" ? ip : undefined,
+      autoBlockHours: 1,
+      autoBlockReason: "Repeated failed login brute-force from IP",
+    });
     return rateLimitResponse(
       ipLimit.retryAfterSeconds,
       "Too many sign-in attempts from your network. Please wait 15 minutes and try again."
     );
   }
   if (!emailLimit.allowed) {
+    await recordThreatEvent({
+      eventKind: "auth_bruteforce",
+      severity: "medium",
+      route: "/api/auth/login",
+      ip,
+      targetType: "email",
+      targetValue: email,
+    });
     return rateLimitResponse(
       emailLimit.retryAfterSeconds,
       "Too many sign-in attempts for this account. Please wait 15 minutes or reset your password."

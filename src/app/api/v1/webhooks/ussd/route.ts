@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { chargePaystackMobileMoney } from "@/lib/paystack";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { checkRequestBlocklist, recordThreatEvent } from "@/lib/security-shield";
 import { calculateProcessingFeeMinor } from "@/lib/pricing";
 import { safeCompareStrings } from "@/lib/security";
 import {
@@ -188,7 +189,24 @@ async function findActiveEntryByCode(code: string): Promise<{
 
 export async function POST(req: NextRequest) {
   if (!verifyUssdSecret(req)) {
+    const ip = getClientIp(req);
+    const spoofCount = await checkRateLimit(`ussd-spoof:ip:${ip}`, 2, 600);
+    await recordThreatEvent({
+      eventKind: "webhook_signature_spoof",
+      severity: "critical",
+      route: "/api/v1/webhooks/ussd",
+      ip,
+      targetType: !spoofCount.allowed && ip !== "unknown" ? "ip" : undefined,
+      targetValue: !spoofCount.allowed && ip !== "unknown" ? ip : undefined,
+      autoBlockHours: !spoofCount.allowed ? 24 : undefined,
+      autoBlockReason: "Repeated unauthorized USSD webhook requests",
+    });
     return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
+  }
+
+  const blockedResp = await checkRequestBlocklist(req);
+  if (blockedResp) {
+    return ussdResponse(req, "END", "Access restricted by security policy.");
   }
 
   const payload = await parseUssdRequest(req);
