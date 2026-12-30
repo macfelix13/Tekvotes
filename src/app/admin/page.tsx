@@ -28,6 +28,7 @@ import {
 import { mapCmsRow, type PlatformMarqueeItemRow } from "@/lib/cms";
 import type { AdminAuditLogRow } from "@/components/admin/AdminAuditLogPanel";
 import type { AdminTrafficSummary } from "@/components/analytics/AdminTrafficPanel";
+import type { AdminSpeedInsightsSummary } from "@/components/analytics/AdminSpeedInsightsPanel";
 import type { AnalyticsPayload } from "@/lib/analytics";
 import { ShieldAlert } from "lucide-react";
 
@@ -214,6 +215,54 @@ export default async function SuperAdminPage() {
       countryMap.set(c, (countryMap.get(c) ?? 0) + 1);
     }
   }
+
+  const { data: vitalRows } = await admin
+    .from("analytics_web_vitals")
+    .select("path, lcp_ms, fcp_ms, ttfb_ms, cls")
+    .gte("created_at", thirtyDaysAgoIso)
+    .order("created_at", { ascending: false })
+    .limit(5000);
+
+  const calcP75 = (vals: number[]): number | null => {
+    if (vals.length === 0) return null;
+    const sorted = [...vals].sort((a, b) => a - b);
+    const idx = Math.min(sorted.length - 1, Math.floor(sorted.length * 0.75));
+    return sorted[idx]!;
+  };
+
+  const lcpAll: number[] = [];
+  const fcpAll: number[] = [];
+  const ttfbAll: number[] = [];
+  const clsAll: number[] = [];
+  const vitalsByPath = new Map<string, { samples: number; lcps: number[] }>();
+
+  for (const v of vitalRows ?? []) {
+    if (v.lcp_ms != null) lcpAll.push(Number(v.lcp_ms));
+    if (v.fcp_ms != null) fcpAll.push(Number(v.fcp_ms));
+    if (v.ttfb_ms != null) ttfbAll.push(Number(v.ttfb_ms));
+    if (v.cls != null) clsAll.push(Number(v.cls));
+    const vp = String(v.path);
+    const entry = vitalsByPath.get(vp) ?? { samples: 0, lcps: [] };
+    entry.samples += 1;
+    if (v.lcp_ms != null) entry.lcps.push(Number(v.lcp_ms));
+    vitalsByPath.set(vp, entry);
+  }
+
+  const speedSummary: AdminSpeedInsightsSummary = {
+    sampleCount: (vitalRows ?? []).length,
+    p75LcpMs: calcP75(lcpAll),
+    p75FcpMs: calcP75(fcpAll),
+    p75TtfbMs: calcP75(ttfbAll),
+    p75Cls: calcP75(clsAll),
+    slowestPages: Array.from(vitalsByPath.entries())
+      .map(([path, stats]) => ({
+        path,
+        samples: stats.samples,
+        p75LcpMs: calcP75(stats.lcps),
+      }))
+      .sort((a, b) => (b.p75LcpMs ?? 0) - (a.p75LcpMs ?? 0))
+      .slice(0, 6),
+  };
 
   const paidOrders30d =
     (allVoteOrders ?? []).filter(
@@ -708,6 +757,7 @@ export default async function SuperAdminPage() {
       ticketOrders={ticketOrders}
       auditLogs={auditLogs}
       trafficSummary={trafficSummary}
+      speedSummary={speedSummary}
       analyticsData={analyticsData}
       cmsSettings={cmsSettings}
       marqueeItems={marqueeItems}

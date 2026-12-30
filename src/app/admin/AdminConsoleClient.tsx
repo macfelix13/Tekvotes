@@ -21,6 +21,7 @@ import { AdminSecurityShieldPanel } from "@/components/admin/AdminSecurityShield
 import { AdminAuditLogPanel, type AdminAuditLogRow } from "@/components/admin/AdminAuditLogPanel";
 import { AnalyticsDashboard } from "@/components/analytics/AnalyticsDashboard";
 import { AdminTrafficPanel, type AdminTrafficSummary } from "@/components/analytics/AdminTrafficPanel";
+import { AdminSpeedInsightsPanel, type AdminSpeedInsightsSummary } from "@/components/analytics/AdminSpeedInsightsPanel";
 import type { AnalyticsPayload } from "@/lib/analytics";
 import type { PlatformCmsSettings, PlatformMarqueeItemRow } from "@/lib/cms";
 import {
@@ -248,6 +249,7 @@ interface AdminConsoleProps {
   ticketOrders?: AdminTicketOrderRow[];
   auditLogs?: AdminAuditLogRow[];
   trafficSummary?: AdminTrafficSummary;
+  speedSummary?: AdminSpeedInsightsSummary;
   analyticsData?: AnalyticsPayload;
   cmsSettings: PlatformCmsSettings;
   marqueeItems: PlatformMarqueeItemRow[];
@@ -278,6 +280,7 @@ export function AdminConsoleClient({
   ticketOrders = [],
   auditLogs = [],
   trafficSummary,
+  speedSummary,
   analyticsData,
   cmsSettings,
   marqueeItems,
@@ -2233,6 +2236,7 @@ export function AdminConsoleClient({
           {activeTab === "analytics" && analyticsData && (
             <div className="space-y-6">
               {trafficSummary ? <AdminTrafficPanel traffic={trafficSummary} /> : null}
+              {speedSummary ? <AdminSpeedInsightsPanel speed={speedSummary} /> : null}
               <AnalyticsDashboard scope="admin" data={analyticsData} />
             </div>
           )}
