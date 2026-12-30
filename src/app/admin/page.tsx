@@ -120,7 +120,7 @@ export default async function SuperAdminPage() {
     admin
       .from("voting_orders")
       .select(
-        "event_id, organization_id, status, snapshot_votes, snapshot_base_amount_minor, snapshot_amount_minor, commission_bps, channel, created_at, credited_at"
+        "id, event_id, organization_id, status, snapshot_votes, snapshot_base_amount_minor, snapshot_amount_minor, commission_bps, created_at, credited_at"
       )
       .order("created_at", { ascending: false })
       .limit(1000),
@@ -563,6 +563,13 @@ export default async function SuperAdminPage() {
     };
   });
 
+  const voteChannelByOrderId = new Map<string, string>();
+  for (const r of (paymentFeeRows ?? []) as Array<{ id?: string; kind?: string; channel?: string }>) {
+    if (r.kind === "vote" && r.id && r.channel) {
+      voteChannelByOrderId.set(String(r.id), String(r.channel));
+    }
+  }
+
   const analyticsData: AnalyticsPayload = {
     voteOrders: (allVoteOrders ?? []).map((o) => ({
       eventId: String(o.event_id),
@@ -572,7 +579,7 @@ export default async function SuperAdminPage() {
       baseAmountMinor: Number(o.snapshot_base_amount_minor ?? 0),
       grossAmountMinor: Number(o.snapshot_amount_minor ?? 0),
       commissionBps: Number(o.commission_bps ?? 1000),
-      channel: String(o.channel ?? "mobile_money"),
+      channel: voteChannelByOrderId.get(String(o.id)) ?? "mobile_money",
       createdAt: String(o.created_at),
       creditedAt: (o.credited_at as string | null) ?? null,
     })),

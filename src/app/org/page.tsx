@@ -209,7 +209,7 @@ export default async function OrganiserPortalPage({
     admin
       .from("voting_orders")
       .select(
-        "event_id, status, snapshot_votes, snapshot_base_amount_minor, snapshot_amount_minor, commission_bps, channel, created_at, credited_at",
+        "id, event_id, status, snapshot_votes, snapshot_base_amount_minor, snapshot_amount_minor, commission_bps, created_at, credited_at",
       )
       .eq("organization_id", activeOrg.id)
       .order("created_at", { ascending: false })
@@ -579,7 +579,7 @@ export default async function OrganiserPortalPage({
         ? Number(v.snapshot_amount_minor ?? 0)
         : 0,
       commissionBps: Number(v.commission_bps ?? 1000),
-      channel: String(v.channel ?? "mobile_money"),
+      channel: "mobile_money",
       createdAt: String(v.created_at),
       creditedAt: (v.credited_at as string | null) ?? null,
     })),

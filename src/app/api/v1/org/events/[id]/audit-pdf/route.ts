@@ -89,7 +89,7 @@ export async function GET(
     admin
       .from("voting_orders")
       .select(
-        "id, status, snapshot_votes, snapshot_base_amount_minor, snapshot_amount_minor, commission_bps, channel"
+        "id, status, snapshot_votes, snapshot_base_amount_minor, snapshot_amount_minor, commission_bps"
       )
       .eq("event_id", ev.id)
       .limit(10000),
@@ -138,7 +138,7 @@ export async function GET(
     voteGrossMinor += gross;
     voteCommissionMinor += comm;
 
-    const ch = labelChannel(v.channel);
+    const ch = labelChannel("mobile_money");
     const prev = channelMap.get(ch) ?? { orders: 0, grossMinor: 0 };
     channelMap.set(ch, { orders: prev.orders + 1, grossMinor: prev.grossMinor + gross });
   }
