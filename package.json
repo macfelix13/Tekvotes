@@ -13,6 +13,7 @@
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.0",
+    "@vercel/analytics": "^2.0.1",
     "@vercel/schedules": "^0.0.3",
     "botid": "^1.5.14",
     "clsx": "^2.1.1",
