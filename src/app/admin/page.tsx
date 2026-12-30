@@ -27,6 +27,7 @@ import {
 } from "./AdminConsoleClient";
 import { mapCmsRow, type PlatformMarqueeItemRow } from "@/lib/cms";
 import type { AdminAuditLogRow } from "@/components/admin/AdminAuditLogPanel";
+import type { AdminTrafficSummary } from "@/components/analytics/AdminTrafficPanel";
 import type { AnalyticsPayload } from "@/lib/analytics";
 import { ShieldAlert } from "lucide-react";
 
@@ -177,6 +178,80 @@ export default async function SuperAdminPage() {
       .limit(200),
     admin.rpc("app_get_event_revenue_rollups", { p_org_id: null }),
   ]);
+
+  const thirtyDaysAgoIso = new Date(Date.now() - 30 * 86_400_000).toISOString();
+  const { data: pageViewRows } = await admin
+    .from("analytics_page_views")
+    .select("path, visitor_hash, referrer_source, device_type, country, created_at")
+    .gte("created_at", thirtyDaysAgoIso)
+    .order("created_at", { ascending: false })
+    .limit(10000);
+
+  const pvRows = pageViewRows ?? [];
+  const todayPrefix = new Date().toISOString().slice(0, 10);
+  const uniq30 = new Set<string>();
+  const uniqToday = new Set<string>();
+  let viewsToday = 0;
+  let mobileViews = 0;
+  const pageMap = new Map<string, number>();
+  const sourceMap = new Map<string, number>();
+  const countryMap = new Map<string, number>();
+
+  for (const r of pvRows) {
+    const vh = String(r.visitor_hash);
+    uniq30.add(vh);
+    if (String(r.created_at).startsWith(todayPrefix)) {
+      viewsToday += 1;
+      uniqToday.add(vh);
+    }
+    if (r.device_type === "mobile") mobileViews += 1;
+    const p = String(r.path);
+    pageMap.set(p, (pageMap.get(p) ?? 0) + 1);
+    const s = String(r.referrer_source || "Direct");
+    sourceMap.set(s, (sourceMap.get(s) ?? 0) + 1);
+    if (r.country) {
+      const c = String(r.country);
+      countryMap.set(c, (countryMap.get(c) ?? 0) + 1);
+    }
+  }
+
+  const paidOrders30d =
+    (allVoteOrders ?? []).filter(
+      (v) => v.status === "credited" && String(v.created_at) >= thirtyDaysAgoIso
+    ).length +
+    (ticketOrderRows ?? []).filter(
+      (t) => t.status === "paid" && String(t.created_at) >= thirtyDaysAgoIso
+    ).length;
+
+  const totalViews30d = pvRows.length;
+  const uniqueVisitors30d = uniq30.size;
+  const trafficSummary: AdminTrafficSummary = {
+    totalViews30d,
+    uniqueVisitors30d,
+    viewsToday,
+    uniqueToday: uniqToday.size,
+    conversionPct:
+      uniqueVisitors30d > 0
+        ? Math.min(100, Number(((paidOrders30d / uniqueVisitors30d) * 100).toFixed(1)))
+        : 0,
+    mobilePct: totalViews30d > 0 ? Math.round((mobileViews / totalViews30d) * 100) : 0,
+    topPages: Array.from(pageMap.entries())
+      .map(([path, views]) => ({ path, views }))
+      .sort((a, b) => b.views - a.views)
+      .slice(0, 6),
+    topSources: Array.from(sourceMap.entries())
+      .map(([source, views]) => ({
+        source,
+        views,
+        pct: totalViews30d > 0 ? Math.round((views / totalViews30d) * 100) : 0,
+      }))
+      .sort((a, b) => b.views - a.views)
+      .slice(0, 5),
+    topCountries: Array.from(countryMap.entries())
+      .map(([country, views]) => ({ country, views }))
+      .sort((a, b) => b.views - a.views)
+      .slice(0, 6),
+  };
 
   type RevenueRollupRow = {
     event_id: string;
@@ -632,6 +707,7 @@ export default async function SuperAdminPage() {
       settlements={settlements}
       ticketOrders={ticketOrders}
       auditLogs={auditLogs}
+      trafficSummary={trafficSummary}
       analyticsData={analyticsData}
       cmsSettings={cmsSettings}
       marqueeItems={marqueeItems}

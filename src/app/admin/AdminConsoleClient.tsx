@@ -20,6 +20,7 @@ import { AdminPushBroadcastPanel } from "@/components/admin/AdminPushBroadcastPa
 import { AdminSecurityShieldPanel } from "@/components/admin/AdminSecurityShieldPanel";
 import { AdminAuditLogPanel, type AdminAuditLogRow } from "@/components/admin/AdminAuditLogPanel";
 import { AnalyticsDashboard } from "@/components/analytics/AnalyticsDashboard";
+import { AdminTrafficPanel, type AdminTrafficSummary } from "@/components/analytics/AdminTrafficPanel";
 import type { AnalyticsPayload } from "@/lib/analytics";
 import type { PlatformCmsSettings, PlatformMarqueeItemRow } from "@/lib/cms";
 import {
@@ -246,6 +247,7 @@ interface AdminConsoleProps {
   settlements: AdminSettlementRow[];
   ticketOrders?: AdminTicketOrderRow[];
   auditLogs?: AdminAuditLogRow[];
+  trafficSummary?: AdminTrafficSummary;
   analyticsData?: AnalyticsPayload;
   cmsSettings: PlatformCmsSettings;
   marqueeItems: PlatformMarqueeItemRow[];
@@ -275,6 +277,7 @@ export function AdminConsoleClient({
   settlements,
   ticketOrders = [],
   auditLogs = [],
+  trafficSummary,
   analyticsData,
   cmsSettings,
   marqueeItems,
@@ -2228,7 +2231,10 @@ export function AdminConsoleClient({
           )}
 
           {activeTab === "analytics" && analyticsData && (
-            <AnalyticsDashboard scope="admin" data={analyticsData} />
+            <div className="space-y-6">
+              {trafficSummary ? <AdminTrafficPanel traffic={trafficSummary} /> : null}
+              <AnalyticsDashboard scope="admin" data={analyticsData} />
+            </div>
           )}
 
           {activeTab === "audit" && <AdminAuditLogPanel logs={auditLogs} />}
