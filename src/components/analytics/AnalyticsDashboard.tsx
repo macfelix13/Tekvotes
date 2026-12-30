@@ -38,6 +38,9 @@ export function AnalyticsDashboard({
   hideFinancials?: boolean;
 }) {
   const [days, setDays] = useState<number | null>(14);
+  const [dateMode, setDateMode] = useState<"preset" | "custom">("preset");
+  const [startDate, setStartDate] = useState<string>("");
+  const [endDate, setEndDate] = useState<string>("");
   const [eventId, setEventId] = useState<string>("all");
   const [metric, setMetric] = useState<"revenue" | "votes" | "tickets">(
     hideFinancials ? "votes" : "revenue"
@@ -45,8 +48,14 @@ export function AnalyticsDashboard({
   const [hoveredBucket, setHoveredBucket] = useState<DailyAnalyticsBucket | null>(null);
 
   const computed = useMemo(
-    () => computeAnalytics(data, { days, eventId }),
-    [data, days, eventId]
+    () =>
+      computeAnalytics(data, {
+        days,
+        eventId,
+        startDate: dateMode === "custom" ? startDate : null,
+        endDate: dateMode === "custom" ? endDate : null,
+      }),
+    [data, days, eventId, dateMode, startDate, endDate]
   );
 
   const maxChartValue = useMemo(() => {
@@ -69,8 +78,12 @@ export function AnalyticsDashboard({
   );
 
   const exportDailyCsv = () => {
+    const rangeTag =
+      dateMode === "custom" && (startDate || endDate)
+        ? `${startDate || "start"}-to-${endDate || "today"}`
+        : `${days ?? "all"}d`;
     downloadCsv(
-      `tekvotes-${scope}-analytics-${days ?? "all"}d.csv`,
+      `tekvotes-${scope}-analytics-${rangeTag}.csv`,
       [
         "Date",
         "Vote Orders",
@@ -133,9 +146,12 @@ export function AnalyticsDashboard({
               <button
                 key={String(opt.val)}
                 type="button"
-                onClick={() => setDays(opt.val)}
+                onClick={() => {
+                  setDateMode("preset");
+                  setDays(opt.val);
+                }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                  days === opt.val
+                  dateMode === "preset" && days === opt.val
                     ? "bg-[#2E269E] text-white"
                     : "text-[#575B70] hover:text-[#11131C]"
                 }`}
@@ -143,7 +159,47 @@ export function AnalyticsDashboard({
                 {opt.label}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => {
+                setDateMode("custom");
+                if (!startDate && !endDate) {
+                  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Accra" });
+                  setStartDate(today);
+                  setEndDate(today);
+                }
+              }}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                dateMode === "custom"
+                  ? "bg-[#2E269E] text-white"
+                  : "text-[#575B70] hover:text-[#11131C]"
+              }`}
+            >
+              Dates
+            </button>
           </div>
+
+          {dateMode === "custom" && (
+            <div className="flex flex-wrap items-center gap-1.5 bg-[#F7F6F2] px-2.5 py-1 rounded-xl border border-[#E2E0D8]">
+              <input
+                type="date"
+                aria-label="From date"
+                value={startDate}
+                max={endDate || undefined}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="bg-transparent text-xs font-semibold text-[#11131C] focus:outline-none"
+              />
+              <span className="text-[11px] font-bold text-[#575B70]">to</span>
+              <input
+                type="date"
+                aria-label="To date"
+                value={endDate}
+                min={startDate || undefined}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="bg-transparent text-xs font-semibold text-[#11131C] focus:outline-none"
+              />
+            </div>
+          )}
 
           <select
             aria-label="Filter by event"

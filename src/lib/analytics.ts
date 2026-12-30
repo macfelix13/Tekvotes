@@ -179,15 +179,29 @@ function normalizeChannel(raw: string | null | undefined): { key: string; label:
 
 export function computeAnalytics(
   payload: AnalyticsPayload,
-  opts: { days: number | null; eventId: string }
+  opts: {
+    days: number | null;
+    eventId: string;
+    startDate?: string | null;
+    endDate?: string | null;
+  }
 ): ComputedAnalytics {
   const nowMs = Date.now();
-  const cutoffMs = opts.days != null ? nowMs - opts.days * 86_400_000 : null;
+  const cleanStart = opts.startDate?.trim() || null;
+  const cleanEnd = opts.endDate?.trim() || null;
+  const hasCustomRange = Boolean(cleanStart || cleanEnd);
+  const cutoffMs = !hasCustomRange && opts.days != null ? nowMs - opts.days * 86_400_000 : null;
   const eventFilter = opts.eventId !== "all" ? opts.eventId : null;
 
   const eventMap = new Map(payload.events.map((e) => [e.id, e]));
 
   const inScopeTime = (iso: string) => {
+    if (hasCustomRange) {
+      const dayKey = toAccraDateKey(iso);
+      if (cleanStart && dayKey < cleanStart) return false;
+      if (cleanEnd && dayKey > cleanEnd) return false;
+      return true;
+    }
     if (cutoffMs == null) return true;
     const t = new Date(iso).getTime();
     return Number.isFinite(t) && t >= cutoffMs;
@@ -205,7 +219,37 @@ export function computeAnalytics(
 
   const dailyMap = new Map<string, DailyAnalyticsBucket>();
 
-  if (opts.days != null) {
+  if (hasCustomRange) {
+    const startStr = cleanStart || cleanEnd!;
+    const endStr = cleanEnd || new Date(nowMs).toLocaleDateString("en-CA", { timeZone: "Africa/Accra" });
+    const startDt = new Date(`${startStr}T00:00:00Z`);
+    const endDt = new Date(`${endStr}T00:00:00Z`);
+    if (!Number.isNaN(startDt.getTime()) && !Number.isNaN(endDt.getTime()) && startDt <= endDt) {
+      const maxSpanDays = 365;
+      let cursor = startDt.getTime();
+      let count = 0;
+      while (cursor <= endDt.getTime() && count < maxSpanDays) {
+        const key = new Date(cursor).toISOString().slice(0, 10);
+        dailyMap.set(key, {
+          date: key,
+          label: formatShortDate(key),
+          voteOrders: 0,
+          votesCast: 0,
+          voteBaseMinor: 0,
+          voteGrossMinor: 0,
+          voteCommissionMinor: 0,
+          ticketOrders: 0,
+          ticketsSold: 0,
+          ticketBaseMinor: 0,
+          ticketGrossMinor: 0,
+          ticketCommissionMinor: 0,
+          totalGrossMinor: 0,
+        });
+        cursor += 86_400_000;
+        count += 1;
+      }
+    }
+  } else if (opts.days != null) {
     for (let i = opts.days - 1; i >= 0; i--) {
       const dt = new Date(nowMs - i * 86_400_000);
       const key = dt.toLocaleDateString("en-CA", { timeZone: "Africa/Accra" });
